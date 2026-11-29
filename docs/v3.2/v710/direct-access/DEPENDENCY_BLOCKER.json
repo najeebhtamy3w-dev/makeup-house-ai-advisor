@@ -1,0 +1,16 @@
+{
+  "run_id": 46303806532,
+  "job_id": 141474496395,
+  "source_commit": "6ded02cdde544ad30a533e76540e6353ae3fa974",
+  "status": "BLOCKED_EXTERNAL_DEPENDENCY_HTTP_429",
+  "cause": "repo.maven.apache.org/org/robolectric/nativeruntime-dist-compat/1.0.16/nativeruntime-dist-compat-1.0.16.jar returned429 before compilation/tests",
+  "retry_after_seconds_first": 77411,
+  "maven_backoff_seconds": 300,
+  "attempts_observed": 3,
+  "job_timeout": "15minutes",
+  "tests_executed": 0,
+  "native_compile_started": false,
+  "artifact_id": 15327403918,
+  "artifact_sha256": "ea597a63bf748b162f63ece21df0780f7ee1aaf56294458167ed2018cbf38ba2",
+  "action": "No immediate retry of rate-limited dependency. Native-only verification runs independently; provider status stays BLOCKED, not PASS."
+}

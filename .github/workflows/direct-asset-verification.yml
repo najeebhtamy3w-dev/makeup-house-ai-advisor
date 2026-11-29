@@ -14,8 +14,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Verify updated descriptor tests and native cancellation build
+      - name: Compile native cancellation independently of blocked provider dependencies
         timeout-minutes: 10
+        env:
+          MH_DIRECT_NATIVE_ONLY: "1"
         run: bash .github/probes/direct-asset-verify.sh
       - name: Preserve focused evidence
         if: always()
