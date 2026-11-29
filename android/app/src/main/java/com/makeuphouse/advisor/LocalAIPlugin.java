@@ -206,7 +206,7 @@ public class LocalAIPlugin extends Plugin {
                 visionAsset.verify(cancelDownload);
                 if(model.isFile()&&getContext().getSharedPreferences("local-ai",0).getBoolean("active",false)){requireRuntime();verify(model);requireMemory(false);nativeLoad(model.getAbsolutePath());loaded=true;requireMemory(true);nativeLoadVision(target.getAbsolutePath());visionLoaded=true;}
             }
-            JSObject result=statusObject();result.put("import_mode","INTERNAL_IMPORT");result.put("source_preserved",true);result.put("source_required_for_future_inference",false);result.put("imported_asset",asset);return result;
+            JSObject output=statusObject();output.put("import_mode","INTERNAL_IMPORT");output.put("source_preserved",true);output.put("source_required_for_future_inference",false);output.put("imported_asset",asset);return output;
         });
     }
 
