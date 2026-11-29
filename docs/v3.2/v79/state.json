@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover dev11 CI build/provider/native compile results before any rerun; fix actual failures only. Direct mode still experimental until approved-model FD generation and Samsung acceptance. Gate02 FAIL. No promotion of Granite or Gemma. Dev10 remains last verified delivered APK until dev11 succeeds.",
+  "next": "Recover run46303130959 before rerunning. Newer grouped cancellation/reconnect/fixture fixes require exact-source native/provider verification before dev11 delivery. Last delivered APK dev10. Gate02FAIL; Samsung acceptance not passed.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -116,12 +116,16 @@
     "internal_import_default": true,
     "direct_projector": "NOT_SUPPORTED",
     "validation": "TypeScript/mobilebundle/websyntax PASS; new four provider contracts and native host/Android compile pending CI",
-    "next_build": "dev11/code16"
+    "next_build": "dev11/code16",
+    "newer_source_fixes": "Availability error propagation, real host seek boundary in descriptor fixture, direct native load cancellation callback, constructor-error descriptor cleanup; typecheck PASS, native/provider execution pending"
   },
   "dev11_ci": {
-    "run_id": 46295511257,
-    "source_commit": "ed3761ac849895edf44a538d78d8c26d136f4cd5",
+    "run_id": 46303130959,
+    "source_commit": "ee96f75484af05192696d48d30852b1e5efcac8e",
     "status": "IN_PROGRESS_NOT_ACCEPTED",
-    "url": "https://github.com/najeebhtamy3w-dev/makeup-house-ai-advisor/actions/runs/46295511257"
+    "previous_run": 46295511257,
+    "previous_failure": "DocumentsProvider fixture permission setup; native/APK build not reached",
+    "previous_regression": "378/378 PASS",
+    "url": "https://github.com/najeebhtamy3w-dev/makeup-house-ai-advisor/actions/runs/46303130959"
   }
 }

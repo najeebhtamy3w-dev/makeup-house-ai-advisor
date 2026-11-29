@@ -1,3 +1,7 @@
+# Latest recovery checkpoint
+
+Active run46303130959/sourceee96f75484af05192696d48d30852b1e5efcac8e follows fixture permission fix. Prior46295511257 failed setup;378 software tests passed before failure. Newer source adds direct load cancel callback, reconnect error propagation, real FileChannel lseek test boundary and descriptor cleanup. These changes NOT native/device accepted. Do not deliver source-mismatched APK. Recover active CI first, then verify grouped fixes once. No weight downloads or owner uninstall.
+
 # Active verification — recover before repeating
 
 Dev11/code16 CI run 46295511257 is IN_PROGRESS for exact source ed3761ac849895edf44a538d78d8c26d136f4cd5. Recover its result/artifacts and address failures before any rebuild. No dev11 delivery claimed. Last verified delivery dev10.

@@ -25,9 +25,13 @@ void LocalRuntime::load(const std::string &path, bool mmap) {
     llama_backend_init();
     auto mp=llama_model_default_params(); mp.n_gpu_layers=0; mp.load_mode=mmap ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
     // Shared source weights must be fully owned in RAM: lazy tensors can mmap even with load mode NONE.
-    if(!mmap) mp.lazy_mode=LLAMA_LAZY_MODE_OFF;
+    if(!mmap) {
+        mp.lazy_mode=LLAMA_LAZY_MODE_OFF;
+        mp.progress_callback=[](float,void *p) { return !static_cast<LocalRuntime*>(p)->cancelled.load(); };
+        mp.progress_callback_user_data=this;
+    }
     model=llama_model_load_from_file(path.c_str(),mp);
-    if(!model) throw std::runtime_error("MODEL_INVALID");
+    if(!model) throw std::runtime_error(!mmap && cancelled ? "CANCELLED" : "MODEL_INVALID");
     auto cp=llama_context_default_params(); cp.n_ctx=4096; cp.n_batch=128;
     cp.n_threads=std::min(4u,std::max(1u,std::thread::hardware_concurrency())); cp.n_threads_batch=cp.n_threads;
     cp.abort_callback=[](void *p) { return static_cast<LocalRuntime*>(p)->cancelled.load(); }; cp.abort_callback_data=this;

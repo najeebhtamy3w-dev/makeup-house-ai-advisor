@@ -83,7 +83,7 @@ export const localAI = {
           const status = await native.status({ token });
           phase(status.loaded?'understanding':'loading',status.loaded?'جار فهم السؤال والتخطيط':'جار تحميل النموذج المحلي');
           if (status.error) throw new Error(String(status.error));
-          if (!status.installed) throw new Error(String(status.last_operation_error || 'MODEL_MISSING'));
+          if (!status.installed) throw new Error(String(status.availability_error || status.last_operation_error || 'MODEL_MISSING'));
           if (!status.active) throw new Error('MODEL_NOT_ACTIVE');
           phase(current.task,current.task==='plan'?'جار فهم السؤال والتخطيط':'جار تحليل الأدلة وتوليد الإجابة');
           const output = await native.generate({ token, prompt: current.prompt, task: current.task, max_tokens: current.max_tokens, allowed_product_ids: current.allowed_product_ids ?? [], allowed_claim_ids: current.allowed_claim_ids ?? [] });

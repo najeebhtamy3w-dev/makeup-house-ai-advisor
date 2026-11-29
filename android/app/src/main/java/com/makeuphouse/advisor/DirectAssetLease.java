@@ -22,8 +22,8 @@ public final class DirectAssetLease implements AutoCloseable {
         ParcelFileDescriptor fd;
         try {fd=resolver.openFileDescriptor(uri,"r");} catch(Exception e){throw new IOException("DIRECT_SOURCE_RECONNECT_REQUIRED",e);}
         if(fd==null)throw new IOException("DIRECT_SOURCE_RECONNECT_REQUIRED");
-        DirectAssetLease lease=new DirectAssetLease(fd);
-        try {lease.verify(spec,cancelled);return lease;}catch(Exception e){lease.close();throw e;}
+        try {DirectAssetLease lease=new DirectAssetLease(fd);lease.verify(spec,cancelled);return lease;}
+        catch(Exception failure){try{fd.close();}catch(IOException closeFailure){failure.addSuppressed(closeFailure);}throw failure;}
     }
     public void verify(JSONObject spec,AtomicBoolean cancelled) throws Exception {
         try {Os.lseek(descriptor.getFileDescriptor(),0,OsConstants.SEEK_SET);}catch(Exception e){throw new IOException("DIRECT_SOURCE_NOT_SEEKABLE",e);}

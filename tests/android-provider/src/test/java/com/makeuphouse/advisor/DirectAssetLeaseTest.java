@@ -4,6 +4,9 @@ import android.content.ContentResolver;
 import android.content.pm.ProviderInfo;
 import android.net.Uri;
 import android.provider.DocumentsContract;
+import android.system.ErrnoException;
+import android.system.OsConstants;
+import java.nio.channels.FileChannel;
 import java.io.*;
 import java.nio.file.Files;
 import java.security.MessageDigest;
@@ -14,11 +17,14 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.shadows.ShadowLinux;
 import static org.junit.Assert.*;
 
 /** Real host descriptor/file bytes through Android provider dispatch; no native inference or USB acceptance. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk=35,manifest=Config.NONE)
+@Config(sdk=35,manifest=Config.NONE,shadows=DirectAssetLeaseTest.SeekLinuxShadow.class)
 public class DirectAssetLeaseTest {
     private ContentResolver resolver;
     private PersistentModelStoreProviderTest.FixtureProvider provider;
@@ -32,7 +38,7 @@ public class DirectAssetLeaseTest {
         StringBuilder sha=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))sha.append(String.format(Locale.ROOT,"%02x",b));
         spec=new JSONObject().put("size",bytes.length).put("sha256",sha.toString());
     }
-    @After public void noSourceMutations(){if(provider==null)return;assertEquals(0,provider.writeOpens);assertEquals(0,provider.deletes);assertEquals(0,provider.creates);assertEquals(0,provider.renames);}
+    @After public void noSourceMutations()throws Exception{SeekLinuxShadow.closeBorrowed();if(provider==null)return;assertEquals(0,provider.writeOpens);assertEquals(0,provider.deletes);assertEquals(0,provider.creates);assertEquals(0,provider.renames);}
     private interface Work{void run()throws Exception;}
     private void fails(String code,Work work)throws Exception{try{work.run();fail(code);}catch(IOException e){assertEquals(code,e.getMessage());}}
     @Test public void heldDescriptorSurvivesProviderPathRemovalAndClosesOnlyOnLeaseClose()throws Exception{
@@ -59,4 +65,26 @@ public class DirectAssetLeaseTest {
         byte[] changed=bytes.clone();changed[5]^=1;Files.write(source.toPath(),changed);
         fails("DIRECT_SOURCE_HASH_MISMATCH",()->DirectAssetLease.open(resolver,uri,spec,new AtomicBoolean()));
     }
+    /** Robolectric 4.14.1 has no Linux.lseek implementation. Delegate only that OS boundary
+     * to the actual host FileChannel for the exact owned descriptor, without a source copy. */
+    @Implements(className="libcore.io.Linux",isInAndroidSdk=false)
+    public static class SeekLinuxShadow extends ShadowLinux {
+        // Borrowed streams must stay alive until owner close: premature GC could close the PFD.
+        private static final List<FileInputStream> borrowed=new ArrayList<>();
+        @Implementation protected long lseek(FileDescriptor fd,long offset,int whence)throws ErrnoException{
+            FileInputStream stream=new FileInputStream(fd);borrowed.add(stream);
+            try{
+                FileChannel channel=stream.getChannel();long base;
+                if(whence==OsConstants.SEEK_SET)base=0;
+                else if(whence==OsConstants.SEEK_CUR)base=channel.position();
+                else if(whence==OsConstants.SEEK_END)base=channel.size();
+                else throw new ErrnoException("lseek",OsConstants.EINVAL);
+                channel.position(Math.addExact(base,offset));return channel.position();
+            }catch(IOException|ArithmeticException|IllegalArgumentException failure){throw new ErrnoException("lseek",OsConstants.ESPIPE,failure);}
+        }
+        static void closeBorrowed()throws IOException{
+            try{for(FileInputStream stream:borrowed)stream.close();}finally{borrowed.clear();}
+        }
+    }
+
 }

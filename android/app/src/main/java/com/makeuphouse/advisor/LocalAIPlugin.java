@@ -107,7 +107,7 @@ public class LocalAIPlugin extends Plugin {
     private JSObject statusObject(boolean diagnostics) throws Exception {
         boolean directAvailable=directSelected()&&directSourceAvailable();
         JSObject out=new JSObject();out.put("runtime",manifest==null?"unavailable":manifest.getString("runtime"));out.put("manifest",manifest);
-        out.put("installed",directSelected()?directAvailable:model.isFile());out.put("active",getContext().getSharedPreferences("local-ai",0).getBoolean("active",false));
+        out.put("installed",directSelected()?directAvailable:model.isFile());out.put("availability_error",directSelected()&&!directAvailable?"DIRECT_SOURCE_RECONNECT_REQUIRED":JSONObject.NULL);out.put("active",getContext().getSharedPreferences("local-ai",0).getBoolean("active",false));
         out.put("loaded",loaded);out.put("busy",busy.get());out.put("free_bytes",directory.getUsableSpace());out.put("downloaded",partial.length());out.put("error",runtimeError);
         out.put("abis",new JSArray(Arrays.asList(android.os.Build.SUPPORTED_ABIS)));
         boolean verified=directSelected()?loaded&&directLease!=null:model.isFile()&&verifiedHash!=null&&model.length()==verifiedLength&&model.lastModified()==verifiedModified;out.put("verified",verified);out.put("verified_sha256",verified?(directSelected()?manifest.getString("sha256"):verifiedHash):JSONObject.NULL);out.put("phase",runtimeError!=null?"unavailable":busy.get()?phase:lastOperationError!=null?"failed":loaded?"ready":(directSelected()?directAvailable:model.isFile())?"installed_unloaded":directSelected()?"source_reconnect_required":"not_installed");out.put("last_operation_error",lastOperationError);out.put("device",android.os.Build.MODEL);out.put("hardware",android.os.Build.HARDWARE);
