@@ -117,5 +117,11 @@
     "direct_projector": "NOT_SUPPORTED",
     "validation": "TypeScript/mobilebundle/websyntax PASS; new four provider contracts and native host/Android compile pending CI",
     "next_build": "dev11/code16"
+  },
+  "dev11_ci": {
+    "run_id": 46295511257,
+    "source_commit": "ed3761ac849895edf44a538d78d8c26d136f4cd5",
+    "status": "IN_PROGRESS_NOT_ACCEPTED",
+    "url": "https://github.com/najeebhtamy3w-dev/makeup-house-ai-advisor/actions/runs/46295511257"
   }
 }

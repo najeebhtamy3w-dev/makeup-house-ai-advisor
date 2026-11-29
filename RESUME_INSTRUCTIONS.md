@@ -1,3 +1,7 @@
+# Active verification — recover before repeating
+
+Dev11/code16 CI run 46295511257 is IN_PROGRESS for exact source ed3761ac849895edf44a538d78d8c26d136f4cd5. Recover its result/artifacts and address failures before any rebuild. No dev11 delivery claimed. Last verified delivery dev10.
+
 # Current functional slice
 
 Direct text SAF-to-native-RAM source implemented with pinned mmap/lazy mapping disabled, read-only held FD, full hash before/after load, explicit UI and conservative RAM guard. Internal import remains default; direct projector NOT_SUPPORTED. TypeScript/mobilebundle PASS, provider/native/Android compilation pending next CI. Version dev11/code16 prepared; dev10 remains latest delivered verified APK. Preserve source and all models; no owner uninstall.
