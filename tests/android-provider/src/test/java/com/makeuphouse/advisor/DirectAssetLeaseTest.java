@@ -25,14 +25,14 @@ public class DirectAssetLeaseTest {
     private File source;private Uri uri;private byte[] bytes;private JSONObject spec;
     @Before public void setup()throws Exception{
         resolver=RuntimeEnvironment.getApplication().getContentResolver();
-        ProviderInfo info=new ProviderInfo();info.authority="direct.fixture";info.exported=true;info.grantUriPermissions=true;
+        ProviderInfo info=new ProviderInfo();info.authority="direct.fixture";info.exported=true;info.grantUriPermissions=true;info.readPermission="android.permission.MANAGE_DOCUMENTS";info.writePermission="android.permission.MANAGE_DOCUMENTS";
         provider=Robolectric.buildContentProvider(PersistentModelStoreProviderTest.FixtureProvider.class).create(info).get();
         bytes=new byte[65536];new Random(715).nextBytes(bytes);System.arraycopy(new byte[]{'G','G','U','F'},0,bytes,0,4);
         source=provider.add("source.gguf",bytes);uri=DocumentsContract.buildDocumentUri(info.authority,"source.gguf");
         StringBuilder sha=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))sha.append(String.format(Locale.ROOT,"%02x",b));
         spec=new JSONObject().put("size",bytes.length).put("sha256",sha.toString());
     }
-    @After public void noSourceMutations(){assertEquals(0,provider.writeOpens);assertEquals(0,provider.deletes);assertEquals(0,provider.creates);assertEquals(0,provider.renames);}
+    @After public void noSourceMutations(){if(provider==null)return;assertEquals(0,provider.writeOpens);assertEquals(0,provider.deletes);assertEquals(0,provider.creates);assertEquals(0,provider.renames);}
     private interface Work{void run()throws Exception;}
     private void fails(String code,Work work)throws Exception{try{work.run();fail(code);}catch(IOException e){assertEquals(code,e.getMessage());}}
     @Test public void heldDescriptorSurvivesProviderPathRemovalAndClosesOnlyOnLeaseClose()throws Exception{
