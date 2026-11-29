@@ -12,6 +12,7 @@ static std::string utf8(JNIEnv *env,jstring s) {
 }
 static void error(JNIEnv *e,const std::exception &x){e->ThrowNew(e->FindClass("java/lang/IllegalStateException"),x.what());}
 extern "C" JNIEXPORT void JNICALL Java_com_makeuphouse_advisor_LocalAIPlugin_nativeLoad(JNIEnv* e,jclass,jstring p){try{runtime.load(utf8(e,p));}catch(const std::exception &x){error(e,x);}}
+extern "C" JNIEXPORT void JNICALL Java_com_makeuphouse_advisor_LocalAIPlugin_nativeLoadDirect(JNIEnv* e,jclass,jstring p){try{runtime.load(utf8(e,p),false);}catch(const std::exception &x){error(e,x);}}
 extern "C" JNIEXPORT void JNICALL Java_com_makeuphouse_advisor_LocalAIPlugin_nativeUnload(JNIEnv*,jclass){runtime.unload();}
 extern "C" JNIEXPORT void JNICALL Java_com_makeuphouse_advisor_LocalAIPlugin_nativeReset(JNIEnv*,jclass){runtime.cancelled=false;runtime.reset();}
 extern "C" JNIEXPORT void JNICALL Java_com_makeuphouse_advisor_LocalAIPlugin_nativeCancel(JNIEnv*,jclass){runtime.cancelled=true;}

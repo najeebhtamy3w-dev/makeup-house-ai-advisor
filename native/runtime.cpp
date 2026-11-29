@@ -19,11 +19,13 @@ void LocalRuntime::loadVision(const std::string &path) { vision.load(path,model,
 VisionResult LocalRuntime::describeImage(const unsigned char *bytes,size_t size,const std::string &question,int limit,const std::function<void(int)> &progress) {
     return vision.generate(context,model,bytes,size,question,limit,cancelled,progress);
 }
-void LocalRuntime::load(const std::string &path) {
+void LocalRuntime::load(const std::string &path, bool mmap) {
     auto start=Clock::now();
     unload(); cancelled=false;
     llama_backend_init();
-    auto mp=llama_model_default_params(); mp.n_gpu_layers=0; mp.load_mode=LLAMA_LOAD_MODE_MMAP;
+    auto mp=llama_model_default_params(); mp.n_gpu_layers=0; mp.load_mode=mmap ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
+    // Shared source weights must be fully owned in RAM: lazy tensors can mmap even with load mode NONE.
+    if(!mmap) mp.lazy_mode=LLAMA_LAZY_MODE_OFF;
     model=llama_model_load_from_file(path.c_str(),mp);
     if(!model) throw std::runtime_error("MODEL_INVALID");
     auto cp=llama_context_default_params(); cp.n_ctx=4096; cp.n_batch=128;

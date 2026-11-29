@@ -7,7 +7,7 @@ interface NativeAI {
   removeVision(o:{token:string}):Promise<any>;
   selectStorage(o:{token:string;asset:'model'|'vision'}):Promise<any>;
   reconnectStorage(o:{token:string;asset:'model'|'vision'}):Promise<any>;
-  importAsset(o:{token:string;asset:'model'|'vision'}):Promise<any>;
+  importAsset(o:{token:string;asset:'model'|'vision';access_mode?:'INTERNAL_IMPORT'|'DIRECT_READ_TO_NATIVE_RAM'}):Promise<any>;
   exportAsset(o:{token:string;asset:'model'|'vision'}):Promise<any>;
   recoverAsset(o:{token:string;asset:'model'|'vision'}):Promise<any>;
   describeImage(o:{token:string;image_base64:string;question:string}):Promise<any>;
@@ -29,13 +29,14 @@ export const localAI = {
     if (!Capacitor.isNativePlatform()) throw new Error('يتطلب تطبيق Android');
     return native.status({ token, diagnostics: true });
   },
-  async call(action: keyof NativeAI, token: string, options: {asset?:'model'|'vision'} = {}) {
+  async call(action: keyof NativeAI, token: string, options: {asset?:'model'|'vision';access_mode?:'INTERNAL_IMPORT'|'DIRECT_READ_TO_NATIVE_RAM'} = {}) {
     if (!Capacitor.isNativePlatform()) throw new Error('يتطلب تطبيق Android');
     if (!['status', 'install', 'activate', 'deactivate', 'remove', 'reset', 'cancel', 'test','installVision','removeVision','selectStorage','reconnectStorage','importAsset','exportAsset','recoverAsset'].includes(action)) throw new Error('عملية غير مسموحة');
     if(action==='cancel')cancellationEpoch++;
-    if (Object.keys(options).some(key=>key!=='asset') || (options.asset!==undefined && !['model','vision'].includes(options.asset))) throw Error('خيارات إدارة الملفات غير صالحة');
+    if (Object.keys(options).some(key=>!['asset','access_mode'].includes(key)) || (options.asset!==undefined && !['model','vision'].includes(options.asset))) throw Error('خيارات إدارة الملفات غير صالحة');
+    if(options.access_mode!==undefined&&(action!=='importAsset'||!['INTERNAL_IMPORT','DIRECT_READ_TO_NATIVE_RAM'].includes(options.access_mode)))throw Error('طريقة الوصول غير صالحة');
     const storageAction=['selectStorage','reconnectStorage','importAsset','exportAsset','recoverAsset'].includes(action);
-    const payload={token,...(storageAction?{asset:options.asset??'model'}:{})};
+    const payload={token,...(storageAction?{asset:options.asset??'model'}:{}),...(action==='importAsset'?{access_mode:options.access_mode??'INTERNAL_IMPORT'}:{})};
     const out = await (native[action] as (o: { token: string;asset?:'model'|'vision' }) => Promise<any>)(payload);
     if (['activate', 'deactivate', 'remove', 'install','importAsset'].includes(action)) {
       const r = await fetch('/api/local-ai/config', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ model_id: 'qwen35-2b-q4km', desired_active: Boolean(out?.active) }) });

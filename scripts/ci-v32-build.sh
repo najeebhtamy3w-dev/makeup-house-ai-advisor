@@ -70,6 +70,10 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee "$OUTPUT/logs
 npm run typecheck 2>&1 | tee "$OUTPUT/logs/typecheck.log"
 # Separate optional evidence: network failure never becomes source-reading acceptance or blocks Debug delivery.
 node --no-warnings --import tsx scripts/probe-licensed-source.mts --online-probe "$OUTPUT" 2>&1 | tee "$OUTPUT/logs/source-findings-live.log"
+# Focused descriptor/source lifecycle tests; synthetic bytes, no model download or inference claim.
+mvn -B -f tests/android-provider/pom.xml -Dtest=DirectAssetLeaseTest test 2>&1 | tee "$OUTPUT/logs/direct-asset-provider-tests.log"
+mkdir -p "$OUTPUT/logs/direct-asset-provider-reports"
+cp tests/android-provider/target/surefire-reports/*DirectAssetLeaseTest* "$OUTPUT/logs/direct-asset-provider-reports/"
 npm run android:sync 2>&1 | tee "$OUTPUT/logs/android-sync.log"
 python3 scripts/prepare-ocr-assets.py 2>&1 | tee "$OUTPUT/logs/ocr-assets.log"
 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1' 2>&1 | tee "$OUTPUT/logs/sdk-packages.log"
@@ -81,6 +85,9 @@ printf '%s  %s\n' ae8556670b17c25931cd39eb7c95617650eaf6091bbcff206750583ddde1ac
 mkdir -p "$TASK_TEMP/llama"
 tar -xzf "$TASK_TEMP/llama.tar.gz" -C "$TASK_TEMP/llama" --strip-components=1
 export MH_LLAMA_SOURCE_DIR="$TASK_TEMP/llama"
+# Compile the changed native RAM-load option on Host as well as Android; no weights are fetched.
+cmake -S native -B "$TASK_TEMP/direct-host-build" -DLLAMA_SOURCE_DIR="$MH_LLAMA_SOURCE_DIR" -DCMAKE_BUILD_TYPE=Release 2>&1 | tee "$OUTPUT/logs/direct-native-host-configure.log"
+cmake --build "$TASK_TEMP/direct-host-build" --target mh_runtime -j2 2>&1 | tee "$OUTPUT/logs/direct-native-host-build.log"
 # Invoke the repository wrapper: it pins Gradle8.14.3. No insecure TLS/proxy workarounds.
 (cd android && bash ./gradlew --no-daemon --max-workers=2 --console=plain :app:assembleDebug) 2>&1 | tee "$OUTPUT/logs/android-build.log"
 export OUTPUT REPO_ROOT

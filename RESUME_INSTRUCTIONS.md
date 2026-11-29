@@ -1,3 +1,7 @@
+# Current functional slice
+
+Direct text SAF-to-native-RAM source implemented with pinned mmap/lazy mapping disabled, read-only held FD, full hash before/after load, explicit UI and conservative RAM guard. Internal import remains default; direct projector NOT_SUPPORTED. TypeScript/mobilebundle PASS, provider/native/Android compilation pending next CI. Version dev11/code16 prepared; dev10 remains latest delivered verified APK. Preserve source and all models; no owner uninstall.
+
 # Latest continuation checkpoint
 
 Granite Host run 46294097082 completed 4 actual calls: semantic FAIL, critical fragrance-constraint failure; NOT ADOPTED. Evidence docs/v3.2/v710/granite3-host/results. No rerun without new hypothesis. Explicit direct SAF text access implementation in progress; do not claim device acceptance. Global review supplemental browser test BLOCKED: Chromium binary absent, zero UI steps; prior 378 software tests retained. Delivered APK remains dev10/code15/source1356.

@@ -16,7 +16,7 @@ public:
     double load_ms=0, first_token_ms=0, generation_ms=0;
     int generated_tokens=0, prompt_tokens=0, finish_reason=0; // 0 none, 1 stop, 2 length, 3 cancelled, 4 error
     ~LocalRuntime() { unload(); }
-    void load(const std::string &path);
+    void load(const std::string &path, bool mmap = true);
     void unload();
     void reset();
     void loadVision(const std::string &path);

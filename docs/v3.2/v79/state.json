@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Complete explicit direct read-only SAF-to-native-RAM access slice with conservative memory checks and held descriptor lifecycle; internal import remains default. Preserve Granite/Gemma failures without repeat. Gate02 FAIL; actual Samsung Gate05 offline detach/reinstall acceptance pending. Source newer than delivered dev10.",
+  "next": "Recover dev11 CI build/provider/native compile results before any rerun; fix actual failures only. Direct mode still experimental until approved-model FD generation and Samsung acceptance. Gate02 FAIL. No promotion of Granite or Gemma. Dev10 remains last verified delivered APK until dev11 succeeds.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -107,5 +107,15 @@
     "model_promoted": false,
     "critical_failure": "Parfum list incorrectly declared fragrance-avoidance compliant",
     "evidence": "docs/v3.2/v710/granite3-host/results/ASSESSMENT.md"
+  },
+  "direct_access": {
+    "status": "IMPLEMENTED_NOT_NATIVE_COMPILED_NOT_DEVICE_ACCEPTED",
+    "mode": "DIRECT_READ_TO_NATIVE_RAM",
+    "text_only": true,
+    "source_read_only": true,
+    "internal_import_default": true,
+    "direct_projector": "NOT_SUPPORTED",
+    "validation": "TypeScript/mobilebundle/websyntax PASS; new four provider contracts and native host/Android compile pending CI",
+    "next_build": "dev11/code16"
   }
 }

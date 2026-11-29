@@ -11,7 +11,7 @@
   <build>
     <sourceDirectory>${project.basedir}/../../android/app/src/main/java</sourceDirectory>
     <plugins>
-      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version><configuration><includes><include>com/makeuphouse/advisor/PersistentModelStore.java</include><include>com/makeuphouse/advisor/ModelDownloadService.java</include></includes></configuration></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version><configuration><includes><include>com/makeuphouse/advisor/PersistentModelStore.java</include><include>com/makeuphouse/advisor/DirectAssetLease.java</include><include>com/makeuphouse/advisor/ModelDownloadService.java</include></includes></configuration></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version><executions><execution><id>aar-runtime</id><phase>process-test-classes</phase><goals><goal>run</goal></goals><configuration><target>
         <unzip src="${settings.localRepository}/androidx/test/monitor/1.7.2/monitor-1.7.2.aar" dest="${project.build.directory}/aar-monitor"/>
         <unzip src="${settings.localRepository}/androidx/test/espresso/espresso-idling-resource/3.6.1/espresso-idling-resource-3.6.1.aar" dest="${project.build.directory}/aar-idling"/>
