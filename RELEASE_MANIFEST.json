@@ -26,7 +26,8 @@
     "offline_import": "9 Host PASS;NETWORK_REQUESTS=0",
     "android_provider": "8 RobolectricSDK35 PASS",
     "foreground_service": "8 RobolectricSDK35 PASS; simulated policy",
-    "direct_descriptor_provider": "4/4 PASS Robolectric API35 on APK source; real-seek fixture strengthening newer than APK"
+    "direct_descriptor_provider": "4/4 PASS Robolectric API35 on APK source; real-seek fixture strengthening newer than APK",
+    "latest_source_software": "385/385 PASS on newer source; delivered dev11 source retained378/378"
   },
   "open_work": [
     "V6.8: core sampling/native parity experiment, actual semantic embeddings and bounded multi-source research in independent tracks",
@@ -343,7 +344,7 @@
       "real host lseek test boundary",
       "failed descriptor construction cleanup"
     ],
-    "focused_verification_run": 46303806532,
-    "status": "IN_PROGRESS_NOT_ACCEPTED"
+    "focused_verification_run": 46305381396,
+    "status": "Native Host compile PASS; updated provider tests BLOCKED_MAVEN429; newer Java Android compile and actual FD generation NOT_TESTED"
   }
 }

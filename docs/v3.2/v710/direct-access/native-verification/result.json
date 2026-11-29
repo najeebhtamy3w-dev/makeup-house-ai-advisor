@@ -1,0 +1,12 @@
+{
+  "source_commit": "0258a6250525fc80e1ca82f0c48bd84005bbe8e7",
+  "run_id": "46305381396",
+  "descriptor_tests": "BLOCKED_MAVEN_CENTRAL_HTTP_429_NOT_RUN",
+  "native_host_compile": "PASS",
+  "android_compile": "NOT_RUN_FOR_THIS_SOURCE",
+  "real_model_fd_generation": "NOT_TESTED",
+  "samsung": "NOT_TESTED",
+  "model_downloads": 0,
+  "apk_builds": 0,
+  "scope": "Focused verification; does not grant intelligence or field acceptance"
+}

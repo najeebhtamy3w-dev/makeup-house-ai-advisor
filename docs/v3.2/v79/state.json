@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover independent native-only verification launched after Maven429 blocker. Provider4 strengthened seek tests NOT RUN; do not retry before rate-limit recovery/new valid cache. Source385softwarePASS; APKdev11/sourceee96 delivered, newer callback/gap changes not in APK. Gate02FAIL; SamsungNOTTESTED.",
+  "next": "Do not rerun rate-limited Maven dependency immediately (Retry-After77411s). Recover/provider-test new real-seek fixture when dependency/cache legitimately available. New native cancellation code Host compile PASS; source385softwarePASS; next meaningful Android build must use newVersionCode and retain exact source. Last delivered dev11/code16/sourceee96. Gate02FAIL; actual Samsung direct/USB/offline/reinstall tests pending.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -149,5 +149,18 @@
     "no_model_calls": true,
     "in_apk_dev11": false,
     "evidence": "docs/v3.2/v710/unified-retrieval-gaps/status.json"
+  },
+  "direct_native_compile": {
+    "run_id": 46305381396,
+    "job_id": 141479415119,
+    "source_commit": "0258a6250525fc80e1ca82f0c48bd84005bbe8e7",
+    "artifact_id": 15327787349,
+    "artifact_sha256": "b176fbd20cc3d65f6249d468c811d7073f237931a5b4ef4790b097c82b4c8576",
+    "native_host_compile": "PASS",
+    "provider_tests": "BLOCKED_MAVEN_HTTP429_NOT_RUN",
+    "android_for_newer_changes": "NOT_TESTED",
+    "real_model_fd_generation": "NOT_TESTED",
+    "model_downloads": 0,
+    "apk_builds": 0
   }
 }
