@@ -1,0 +1,38 @@
+{
+  "slice": "Privacy-safe knowledge-gap telemetry for actual empty unified scientific retrieval",
+  "status": "TESTED",
+  "before": "2new actualtool/SQLite tests FAIL: emptyretrieval recordednogap",
+  "after": "19/19 focusedPASS;7newgapcases+12existingknowledge/specialistregressions;0fail/skips",
+  "typecheck": "PASS;exit0",
+  "mobile_build": "PASS;exit0",
+  "contract": "Recordonlyafteractualscientificgraphretrievalandfacts.length===0. Nonemptyfacts skipgaps butarenot certifiedadequate. Auditswithretrieval not_requested andnon-scientifictoolresultsneverrecordgaps.",
+  "canonical_keys": "ExactstaticSEED_INGREDIENTS+KB aliases; canonicalnameswinoversynonyms; finiteconcerns/skin/hairmaps;normal/unknownexcluded. Setmax6;fixedsubject:scientific_evidence fallback.",
+  "privacy": "No query/originalquestion/memory/freeplanfragments persisted. No per-user/sessionids in gaprecord. Canonicalingredient fromstaticregistry only.",
+  "state": "ExistinglogGap upsert deduplicates rows, incrementsonehitperkeyperactualinvocation; covered/dismissedstatesunchanged.",
+  "invariants": [
+    "No knowledgeclaim/source/reviewmutation or publication",
+    "No ingestionjobs/networkrequests",
+    "No addedmodelnotes orprompt/schema/rankingchanges",
+    "No scientific/semantic/model/Samsungacceptance granted"
+  ],
+  "test_cases": [
+    "Canonicalingredientaliasdedup andper-callhitcount",
+    "Privatequery/question/memory andfreeingredientprose excluded;normal/unknownfixedfallback",
+    "Nonemptyunreviewedretrieval createsnogapanddoesnotpromoteclaims",
+    "Covered/dismissedstatesandreviewedclaimfixturesunchanged",
+    "Max6safeconceptsperinvocation",
+    "Emptycatalogue/context/image resultsandauditwithoutretrieval create nogap",
+    "Actualemptyspecialist,compatibilityandroutineretrievalsusecanonicalgaptelemetry"
+  ],
+  "commands": [
+    "node --no-warnings --import tsx --test tests/unified-retrieval-gaps.test.ts tests/intelligence-knowledge.test.ts tests/intelligence-scientific-specialists.test.ts",
+    "npm run typecheck",
+    "npm run build:mobile"
+  ],
+  "sha256": {
+    "server/src/intelligence/tools.ts": "450ba36bba93438b04568fc5644ba718fd1c63975841e6ae4768f1bb687ba904",
+    "server/src/intelligence/retrieval-gaps.ts": "3d350a7dd5a067e9fd74f6706ba0266318829f3c75f44b0eede728955d097bd8",
+    "tests/unified-retrieval-gaps.test.ts": "f56e86bfdc745d3924581bf1aaa1643754220f0801c85240cc91c259c918e655"
+  },
+  "full_regression": "385/385 PASS on integrated source"
+}

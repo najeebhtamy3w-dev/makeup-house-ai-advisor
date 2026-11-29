@@ -1,0 +1,63 @@
+✖ actual empty unified retrieval logs a canonical ingredient once per invocation and deduplicates aliases (42.599857ms)
+✖ empty evidence recording uses canonical bounded concepts, never query/user/memory/private ingredient prose (22.159475ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1059.650485
+
+✖ failing tests:
+
+test at tests/unified-retrieval-gaps.test.ts:1:631
+✖ actual empty unified retrieval logs a canonical ingredient once per invocation and deduplicates aliases (42.599857ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   [
+  -     'ingredient:glycerin',
+  -     1
+  -   ]
+  - ]
+
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/unified-retrieval-gaps.test.ts:9:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'ingredient:glycerin', 1 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unified-retrieval-gaps.test.ts:1:1329
+✖ empty evidence recording uses canonical bounded concepts, never query/user/memory/private ingredient prose (22.159475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'subject:scientific_evidence'
+  - ]
+
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/unified-retrieval-gaps.test.ts:14:309)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'subject:scientific_evidence' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

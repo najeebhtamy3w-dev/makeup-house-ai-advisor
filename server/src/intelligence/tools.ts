@@ -8,6 +8,7 @@ import { classifyIngredients, inciList } from '../enrichment/identity.ts';
 import { parseNeed, norm } from '../advisor.ts';
 import { retrieveKnowledgeGraph } from './knowledge-links.ts';
 import { checkValidBatches } from './inventory.ts';
+import {recordEmptyScientificRetrieval} from './retrieval-gaps.ts';
 import type { ConsultationPlan,ConsultationMemory,ToolObservation,SafeToolCall,ProductFact,EvidenceFact,UserContextFact } from './contracts.ts';
 
 export interface ContextFactScope {id:string;storedMemory:ConsultationMemory;}
@@ -97,6 +98,7 @@ function searchProducts(db:DB,q:string,plan:ConsultationPlan,original:string,glo
 }
 export function executeTool(db:DB,call:SafeToolCall,plan:ConsultationPlan,memory:ConsultationMemory,original:string,contextScope?:ContextFactScope):ToolObservation {
  const start=performance.now();let facts:EvidenceFact[]=[],products:ProductFact[]=[],notes:string[]=[],status:ToolObservation['status']='ok';
+ let scientificRetrieval=false;
  const query=call.query.trim();
  if(call.name==='get_system_capabilities'){
   const specs=[['sys_scope','أساعد في فهم احتياجات البشرة والشعر والمكونات ومقارنة المنتجات وبناء روتين ضمن المعرفة المتاحة.'],['sys_limits','لا أشخص الأمراض ولا أصف الأدوية ولا أختلق المكونات أو التركيز أو الدراسات، وعند نقص الدليل أو الغموض أطلب توضيحًا.'],['sys_inventory','الكتالوج العالمي مستقل عن مخزون المحل؛ لا أقول إن المنتج متوفر محليًا إلا وفق الدفعات الصالحة المسجلة.'],['sys_evidence','المعرفة المحلية محدودة، وبعض المراجع لم يراجعها مختص مؤهل. لا أجري بحثًا على الإنترنت إلا في الوضع المتصل المصرح به.'],['sys_memory','أتذكر سياق الاستشارة الحالية، ويمكن بدء محادثة جديدة لحذف سياقها. لا أدعي تذكر محادثة غير متاحة.']];
@@ -105,7 +107,7 @@ export function executeTool(db:DB,call:SafeToolCall,plan:ConsultationPlan,memory
  else if(call.name==='scientific_specialist'){
   const actual=call.product_ids.map(id=>readProduct(db,id,plan,original)).filter((p):p is ProductFact=>!!p);
   const result=analyzeScientificSpecialist(db,{specialist:call.specialist??'evidence',query:query||original,ingredients:actual.map(p=>p.ingredients).join('; ').slice(0,4000)||undefined,needs:[...plan.skin,...plan.hair,...plan.concerns]});
-  facts=result.facts;products=actual;
+  facts=result.facts;products=actual;scientificRetrieval=result.retrieval.method==='hybrid_alias_structured_bm25_rrf';
   notes=[JSON.stringify({specialist:result.specialist,findings:result.findings.slice(0,5),missing_information:result.missing_information,knowledge_profile:result.knowledge_profile}).slice(0,1800),...result.notes];
  }
  else if(call.name==='get_product_images'){
@@ -118,7 +120,7 @@ export function executeTool(db:DB,call:SafeToolCall,plan:ConsultationPlan,memory
   notes=[JSON.stringify(contextScope?.storedMemory??memory),'User context is reported testimony, never evidence for efficacy, safety, products or availability.'];
  }
  else if(['retrieve_scientific_evidence','analyze_ingredient_compatibility'].includes(call.name)){
-  const g=retrieveKnowledgeGraph(db,{query:query||plan.queries.join(' '),limit:8});
+  const g=retrieveKnowledgeGraph(db,{query:query||plan.queries.join(' '),limit:8});scientificRetrieval=true;
   facts=g.claims.map((c:any)=>({id:c.id,text:c.text_ar,source_ids:c.sources.map((s:any)=>s.id),review_level:c.review_level,topic:c.topic_id,kind:c.kind}));
   notes.push('Evidence status remains unchanged; curated references may be unreviewed.');
   if(call.name==='analyze_ingredient_compatibility')notes.push('An absent relationship is uncertainty, never evidence of compatibility.');
@@ -130,12 +132,13 @@ export function executeTool(db:DB,call:SafeToolCall,plan:ConsultationPlan,memory
   if(call.name==='check_valid_batches')for(const p of products)notes.push(JSON.stringify(p.id>0?checkValidBatches(db,p.id):{product_id:p.id,availability:'unknown',reason:'global_not_inventory'}));
  }
  else if(call.name==='build_cosmetic_routine'){
-  const g=retrieveKnowledgeGraph(db,{query:query||'روتين صباح مساء',topic_id:'routine',limit:6});
+  const g=retrieveKnowledgeGraph(db,{query:query||'روتين صباح مساء',topic_id:'routine',limit:6});scientificRetrieval=true;
   facts=g.claims.map((c:any)=>({id:c.id,text:c.text_ar,source_ids:c.sources.map((s:any)=>s.id),review_level:c.review_level,topic:c.topic_id,kind:c.kind}));
   products=call.product_ids.map(id=>readProduct(db,id,plan,original)).filter((p):p is ProductFact=>Boolean(p));
   notes.push('Model chooses steps; independent validation checks evidence and ordering.');
  }
  else status='unsupported';
+ if(scientificRetrieval&&!facts.length)recordEmptyScientificRetrieval(db,plan);
  if(!facts.length&&!products.length&&!notes.length&&status==='ok')status='empty';
  return {name:call.name,query,product_ids:call.product_ids,status,facts,products,notes,ms:performance.now()-start};
 }

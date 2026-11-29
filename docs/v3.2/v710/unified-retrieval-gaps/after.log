@@ -1,0 +1,27 @@
+✔ graph resolves Arabic ingredient and carries source and unreviewed labels without mutation (76.780649ms)
+✔ missing context yields no catalogue dump; limit and hostile input bounded (46.058922ms)
+✔ enrichment is explicit idempotent pending review and preserves human edits (19.247336ms)
+✔ closed claims excluded and unlinked scientific relations never marked supported (50.495502ms)
+✔ new manual summaries remain unavailable to advisor until reviewed (27.411009ms)
+✔ alias-aware RRF retrieves the same ingredient topic across Arabic and documented Latin synonyms (76.421714ms)
+✔ multi-concern retrieval preserves at least one independent structured result per need (39.187053ms)
+✔ INCI/formulation reuses recorded identities without inventing concentrations, pH or review (38.06975ms)
+✔ skin/hair agents have different domain retrieval and expose uncovered needs (35.878066ms)
+✔ evidence audit rejects invented IDs and distinguishes usable seed from scientific approval (18.785111ms)
+✔ primary-source pack adds genuine provenance-linked drafts idempotently and cannot bypass review (24.268184ms)
+✔ specialist input is strict bounded and never allows arbitrary capabilities (17.736971ms)
+✔ actual empty unified retrieval logs a canonical ingredient once per invocation and deduplicates aliases (42.405088ms)
+✔ empty evidence recording uses canonical bounded concepts, never query/user/memory/private ingredient prose (36.954033ms)
+✔ nonempty retrieval does not log a gap or promote unreviewed retrieved claims (25.2153ms)
+✔ covered and dismissed gaps retain their state; reviewed knowledge stays unchanged (27.62956ms)
+✔ one invocation records at most six finite canonical concepts and no raw plan fragments (25.564191ms)
+✔ empty catalogue/context/image results and audits without retrieval never manufacture scientific gaps (20.521611ms)
+✔ actual empty specialist, ingredient-compatibility and routine retrievals share safe gap telemetry only (21.762114ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1057.757533

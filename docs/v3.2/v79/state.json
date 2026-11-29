@@ -136,5 +136,17 @@
     "status": "IN_PROGRESS_NOT_ACCEPTED",
     "no_apk_build": true,
     "no_model_download": true
+  },
+  "latest_source_regression": "385/385 PASS after privacy-safe empty scientific retrieval gap integration",
+  "unified_retrieval_gaps": {
+    "status": "TESTED",
+    "new_tests": 7,
+    "focused": "19/19 PASS",
+    "full_regression": "385/385 PASS",
+    "typecheck": "PASS",
+    "mobile_bundle": "PASS",
+    "no_model_calls": true,
+    "in_apk_dev11": false,
+    "evidence": "docs/v3.2/v710/unified-retrieval-gaps/status.json"
   }
 }
