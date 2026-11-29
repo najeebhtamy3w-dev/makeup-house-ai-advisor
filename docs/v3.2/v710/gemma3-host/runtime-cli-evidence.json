@@ -1,0 +1,48 @@
+{
+  "llama_commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+  "checked_from_pinned_source": [
+    "--threads",
+    "--threads-batch",
+    "--ctx-size",
+    "--parallel",
+    "--host",
+    "--port",
+    "--n-gpu-layers",
+    "--jinja",
+    "--no-webui"
+  ],
+  "perf_flag": "--perf documented but omitted as unnecessary; API response timings retained",
+  "cmake_options": [
+    "LLAMA_BUILD_SERVER",
+    "LLAMA_BUILD_TOOLS",
+    "LLAMA_BUILD_COMMON",
+    "LLAMA_BUILD_APP",
+    "LLAMA_BUILD_UI",
+    "LLAMA_USE_PREBUILT_UI",
+    "LLAMA_OPENSSL"
+  ],
+  "source_files": [
+    {
+      "path": "common_arg.cpp",
+      "sha256": "010823f370c875a8685ee06b8ce4994408e091aab4bfff9e5b6a2d73646bd1e0"
+    },
+    {
+      "path": "tools_server_CMakeLists.txt",
+      "sha256": "1974622da49a72c8f9e244ad70d70c42a913ab390ef705985e7bdb763230e737"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "ede5bbf33de939489087579c2b212a097d3bbb208146b12077d375ae5ee7dc58"
+    },
+    {
+      "path": "tools_server_README.md",
+      "sha256": "0d16e91b78b8fe1306e6f0dc69b0bd8571f0fa2dbc1ef10252299a67db9dcdbf"
+    }
+  ],
+  "server_endpoints": [
+    "GET /health",
+    "GET /props",
+    "POST /apply-template (no inference)",
+    "POST /v1/chat/completions (SSE/raw inference)"
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "gemma3-LICENSE.md",
+    "url": "https://gemma.ai/resources/terms.md.txt",
+    "bytes": 10162,
+    "sha256": "62ecf72b0b40271d6ef66d49368be0cfafe66ecb3b98a39ef0e9746af5983ba3"
+  },
+  {
+    "file": "gemma3-USE-POLICY.md",
+    "url": "https://gemma.ai/resources/prohibited-use.md.txt",
+    "bytes": 3891,
+    "sha256": "d3ef3b21a7c5c291b15fcdbc1de75505d2e98ffd8b6f7fe191fcb0a9de4c4dfc"
+  }
+]

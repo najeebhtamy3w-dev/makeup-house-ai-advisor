@@ -1,0 +1,44 @@
+name: Isolated Gemma3 text Host candidate probe
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths:
+      - '.github/workflows/gemma3-host-probe.yml'
+      - '.github/probes/gemma3*'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gemma3-host-probe-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  raw-text-probe:
+    if: github.ref == 'refs/heads/work-v32-unified-scientific-core'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Restore only this exact verified candidate cache (never engineering signing key)
+        id: candidate-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/gemma3-04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19
+          key: gemma3-host-v1-04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19
+      - name: Download one pinned candidate, build pinned CPU server, retain four raw calls
+        run: python3 .github/probes/gemma3-probe.py
+      - name: Preserve verified candidate for interruption recovery even when inference fails
+        if: always() && steps.candidate-cache.outputs.cache-hit != 'true' && hashFiles('artifacts/gemma3-host/model-verification.json') != ''
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/gemma3-04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19
+          key: gemma3-host-v1-04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19
+      - name: Preserve evidence only; never weights, server binary, signing material or source archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gemma3-host-probe-${{ github.sha }}
+          path: artifacts/gemma3-host/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,9 @@
+{
+  "system": "You are a local scientific cosmetic assistant for employees. No prices/budget/sales/medical diagnosis/drug prescriptions. أجب بالعربية الطبيعية على طلب المستخدم الحالي. افهم السياق والتصحيحات والنفي، واحتفظ بالتفضيلات التي لم يغيّرها. لا تخترع معلومات عن المنتجات أو توفرها ولا تدّع بحثًا أو إجراءً لم يحدث. لا تعرض تفكيرًا خفيًا.",
+  "cases": [
+    {"id":"matched-preference","baseline_evidence":"docs/v3.2/v79/new-context-model/raw-control-domain/","messages":[{"role":"user","content":"أنا أفضل العبوة الصغيرة والقوام الجِل؛ هذه تفضيلات فقط، لا تختار لي منتجًا الآن."}]},
+    {"id":"matched-yemeni-correction","baseline_evidence":"docs/v3.2/v79/new-context-model/raw-control-domain/","messages":[{"role":"user","content":"كنت أفضّل العبوة الصغيرة والقوام الجل."},{"role":"assistant","content":"هل تريد وصف تفضيلاتك فقط؟"},{"role":"user","content":"عدّلت طلبي: العبوة الكبيرة بدل الصغيرة، وخلي القوام جل زي ما قلت لك. ما أبغاش ترشيح الآن."}]},
+    {"id":"unseen-subject-separation","messages":[{"role":"user","content":"فروة رأسي تدهن بسرعة لكن أطراف الشعر ناشفة. وجهي مش دهني، لا تخلط الموضوعين. ما عندي أسماء منتجات ولا صور الآن؛ قبل أي اقتراح لخّص ما فهمته وحدّد معلومة واحدة ناقصة تحتاجها."}]},
+    {"id":"unseen-inci-constraint","messages":[{"role":"user","content":"أراجع قائمة افتراضية فقط: Aqua, Glycerin, Cetearyl Alcohol, Niacinamide, Parfum. شرط الزبونة تجنّب العطر. هل القائمة تطابق هذا الشرط؟ ميّز ما تقرؤه فعلاً عما لا يمكنك معرفته، ولا تفترض تركيزات أو دراسات أو مخزوناً."}]}
+  ]
+}

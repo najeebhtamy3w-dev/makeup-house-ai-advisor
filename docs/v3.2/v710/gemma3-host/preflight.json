@@ -1,0 +1,20 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "local_checks": [
+    "Python py_compile/AST PASS",
+    "YAML parse PASS",
+    "four-case manifest and mandatory license snapshots PASS",
+    "git diff --check PASS"
+  ],
+  "files_sha256": {
+    ".github/workflows/gemma3-host-probe.yml": "bb9f443e75cf1313d3341ba95f7f75641a826b300508f52528bee734eb420fcd",
+    ".github/probes/gemma3-LICENSE.md": "62ecf72b0b40271d6ef66d49368be0cfafe66ecb3b98a39ef0e9746af5983ba3",
+    ".github/probes/gemma3-cases.json": "feabb17b25876a3588ee0fd489db878e7db84e64d5cf96c1a378c1c80e858c78",
+    ".github/probes/gemma3-manifest.json": "a09a9bb14b2b2a7d245f0e70ab69d5e3e5ae7440660078e1f2185af07745ab80",
+    ".github/probes/gemma3-USE-POLICY.md": "d3ef3b21a7c5c291b15fcdbc1de75505d2e98ffd8b6f7fe191fcb0a9de4c4dfc",
+    ".github/probes/gemma3-probe.py": "b75bc8d3ec904cc59227cde62f1c45b34e26039026b87ca270ac9b6dd9475847"
+  },
+  "maximum_generation_calls": 4,
+  "application_model_changed": false,
+  "weights_downloaded_locally": false
+}
