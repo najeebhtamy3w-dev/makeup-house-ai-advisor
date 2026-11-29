@@ -1,0 +1,53 @@
+{
+  "llama_commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+  "mode": "READ_ONLY_SOURCE_INSPECTION_NO_MODEL_EXECUTION",
+  "files": [
+    {
+      "source_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/src/llama-arch.cpp",
+      "sha256": "d7a123dc2e146d09a3d17bc751020e0e669e72534867d18da8eb3afbb454dc57",
+      "snippets": [
+        {
+          "line": 139,
+          "text": "    { LLM_ARCH_LFM2,             \"lfm2\"             },"
+        },
+        {
+          "line": 1358,
+          "text": "        case LLM_ARCH_LFM2:"
+        },
+        {
+          "line": 1408,
+          "text": "        case LLM_ARCH_LFM2:"
+        }
+      ]
+    },
+    {
+      "source_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/src/models/lfm2.cpp",
+      "sha256": "c15ad7e53d2c6c459f0621276e2d2390ed05f1c0138f99322e79e6fa940f6a66",
+      "snippets": [
+        {
+          "line": 10,
+          "text": "void llama_model_lfm2::load_arch_hparams(llama_model_loader & ml) {"
+        },
+        {
+          "line": 15,
+          "text": "        hparams.is_recr_impl[il] = hparams.n_head_kv(il) == 0;"
+        },
+        {
+          "line": 41,
+          "text": "            hparams.is_swa_impl[il] = !hparams.is_recr_impl[il];"
+        }
+      ]
+    },
+    {
+      "source_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/src/CMakeLists.txt",
+      "sha256": "3ad358fcd78137c551bdcd0b79698881d1515026ff2585693e898e3b85b3bec3",
+      "snippets": [
+        {
+          "line": 9,
+          "text": "file(GLOB LLAMA_MODELS_SOURCES \"models/*.cpp\")"
+        }
+      ]
+    }
+  ],
+  "limit": "Compile-time architecture present; no actual new GGUF load, ARM64/JNI inference, cancellation/reset or device memory measurement."
+}

@@ -1,0 +1,29 @@
+✔ manager can find drafts and rejected records while staff can only read reviewed global products (135.589101ms)
+✔ confirmed manager correction preserves ID, increments version and audits actual before/after (99.459994ms)
+✔ corrections require manager role, explicit confirmation, strict fields and an existing version (102.097704ms)
+✔ stale version never overwrites a newer correction or writes an audit entry (103.88495ms)
+[internal] synthetic update audit failure
+✔ audit failure rolls back corrected data, status and version atomically (95.357527ms)
+✔ source selector is explicit, changes are dirty, and save carries only a declared category (2.485071ms)
+✔ legacy and manager-declared provenance are visible without claiming independent verification (0.872506ms)
+✔ manager can select a draft then preview and explicitly confirm correction through actual HTTP/SQLite (138.923485ms)
+✔ legacy labels load as unknown and every field edit invalidates the previous preview/confirmation (1.380818ms)
+✔ a stale UI edit keeps its unsaved data and cannot overwrite an independently corrected record (106.107348ms)
+[internal] deferred test failure
+[internal] deferred test failure
+✔ pending HTTP writes lock all form edits and new-draft action, then restore controls without bypassing confirmation (395.179594ms)
+✔ global catalogue: manager writes; drafts/rejections never retrieved, no financial fields or unsafe source URLs (144.394431ms)
+✔ reviewed global source stays source information and never claims local availability (100.033984ms)
+[internal] synthetic global audit failure
+✔ global catalogue create rolls back when audit fails (138.551708ms)
+✔ a retailer URL is not silently classified as manufacturer information (93.762303ms)
+✔ explicit source kinds remain declarations, not scientific verification or inventory (105.299669ms)
+✔ legacy source labels and human transcription review are preserved but not certified (97.447602ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1121.303399

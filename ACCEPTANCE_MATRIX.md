@@ -42,3 +42,5 @@ V7.6 current status: docs/v3.2/v76/state.json. New storage Gate05 PARTIAL pendin
 V7.9 delta:339/339 software tests retained; offline import9 realHost checks with NETWORK_REQUESTS=0; PersistentModelStore8 RobolectricSDK35 provider cases PASS. Context provenance15focusedPASS does not establish modelsemanticquality. Gate01PARTIAL,Gate02FAIL,Gate03/04PARTIAL,Gate05PARTIAL. ActualSamsung USBdetach/reboot/reinstall/airplaneinference NOTTESTED. SSOT docs/v3.2/v79/state.json.
 
 Post-dev8: onboarding19focusedPASS; licensedretrieval12modulePASS, sourceUI/routes/SHA256 testsPASS; no scientific promotion. ActualJSON-order experiment2callsFAIL andNOTADOPTED; templateparityreuse confirmsno justifiedNativechange. Gate02FAIL; Gate01/03/04/05PARTIAL; fieldNOTTESTED.
+
+Latestunreleasedsource378/378softwarePASS; globaldraftreview/CAS/pendinginputprotectiontested. Model/Gate02FAIL retained; noGatepromotionfromsoftwarecount. Dev10/source1356 islastdeliveredAPK.

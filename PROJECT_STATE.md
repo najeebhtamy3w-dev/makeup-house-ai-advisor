@@ -1,3 +1,7 @@
+# Latest completed code unit
+
+Global draft review/versioned corrections/pending-write UI locks completed:17focused+378fullregression PASS,TypeScript/mobilebundlePASS. These changesare newerthan delivereddev10/source1356. Liquid licence eligibilityunverified; no weightsdownload. Gemma4calls completed/notadopted; do notrerunoldQwen/Gemmatemplateprobes. NextboundedcandidateApache2Granite3.3-2B onlyafterofficialpins/runtimeverification. SSOT docs/v3.2/v79/state.json. No owneruninstall/production signing.
+
 # Current model decision — Gemma completed, not adopted
 
 Run46247392526/artifact15305066315 completed4actualrawcalls; one narrowacceptableack, onepartial andtwo semanticFAIL. No modelpromotion; Gate02FAIL. Hostpeak5.09GiB isnotAndroidmemoryproof. Allrawresults+priorQwen3correcttemplateproof in docs/v3.2/v710/gemma3-host/results/. Do notrerunGemma/Qwen due totemplate. Dev10/source1356 delivered; globaldraftreview source isnewer,377integratedtestsPASS beforefinalpending-fieldprotection. SSOT docs/v3.2/v79/state.json.

@@ -1,0 +1,48 @@
+✖ manager can find drafts and rejected records while staff can only read reviewed global products (131.454309ms)
+✖ confirmed manager correction preserves ID, increments version and audits actual before/after (103.443285ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 668.165156
+
+✖ failing tests:
+
+test at tests/global-draft-review.test.ts:1:606
+✖ manager can find drafts and rejected records while staff can only read reviewed global products (131.454309ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-draft-review.test.ts:7:150)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/global-draft-review.test.ts:1:1701
+✖ confirmed manager correction preserves ID, increments version and audits actual before/after (103.443285ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-draft-review.test.ts:12:245)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

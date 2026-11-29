@@ -1,0 +1,26 @@
+✔ manager can find drafts and rejected records while staff can only read reviewed global products (145.524442ms)
+✔ confirmed manager correction preserves ID, increments version and audits actual before/after (103.943445ms)
+✔ corrections require manager role, explicit confirmation, strict fields and an existing version (104.423636ms)
+✔ stale version never overwrites a newer correction or writes an audit entry (106.01289ms)
+[internal] synthetic update audit failure
+✔ audit failure rolls back corrected data, status and version atomically (114.103458ms)
+✔ source selector is explicit, changes are dirty, and save carries only a declared category (2.23394ms)
+✔ legacy and manager-declared provenance are visible without claiming independent verification (0.801389ms)
+✔ manager can select a draft then preview and explicitly confirm correction through actual HTTP/SQLite (154.757265ms)
+✔ legacy labels load as unknown and every field edit invalidates the previous preview/confirmation (1.351226ms)
+✔ a stale UI edit keeps its unsaved data and cannot overwrite an independently corrected record (107.392954ms)
+✔ global catalogue: manager writes; drafts/rejections never retrieved, no financial fields or unsafe source URLs (174.226437ms)
+✔ reviewed global source stays source information and never claims local availability (98.877304ms)
+[internal] synthetic global audit failure
+✔ global catalogue create rolls back when audit fails (90.080585ms)
+✔ a retailer URL is not silently classified as manufacturer information (90.205665ms)
+✔ explicit source kinds remain declarations, not scientific verification or inventory (112.144456ms)
+✔ legacy source labels and human transcription review are preserved but not certified (107.121321ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1046.479667

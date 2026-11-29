@@ -43,3 +43,5 @@ Post-dev8: exact-template/tokenizer/EOG parity reusedandverified, no newtemplate
 Gemma3-4B-it newcandidateprotocol inpreparation afterproven2Bsemanticfailure andtemplateparity. No baselinechange, noAndroidacceptance, no promotion; source/licence/weights pinneddocumentation precedesboundedHostcalls.
 
 IsolatedGemma3Host probe run46247392526/source94073f3e/job141297502039 IN_PROGRESS. Fourfrozencases, officialembeddedtemplate, pinnedquantization/licence, CPUHostonly. Retrieveactualartifacts beforeanyrerun; no adoption or qualityPASS currently.
+
+Liquid officialArabic/runtimeevidence recoveredread-only, butcommerciallicence eligibilityunverified; BLOCKED/noassetsorinference. See docs/v3.2/v710/liquid-candidate-check/. No baselinechange.

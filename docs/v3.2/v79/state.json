@@ -19,7 +19,7 @@
     "debug_key_fixtures": "8 PASS",
     "mobile_build": "PASS",
     "foreground_service_robolectric_sdk35": "8/8 PASS; simulation only",
-    "latest_source_regression": "369/369 PASS after unreleasedsourceprovenancefix;typecheck/mobilebuildPASS"
+    "latest_source_regression": "378/378 PASS afterglobaldraftreview;typecheck/mobilebuildPASS"
   },
   "build": {
     "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Finish pending-field UIfix and checkpoint globaldraftreview. Liquidcandidate sourcecheckONLY ifexplicitArabic/lowmemory/runtime evidence supports; no downloads/inference yet. PreserveGemmarejection/Gate02FAIL, dev10deliveredsource1356; actualSamsung/qualifiedscientificacceptance stillpending.",
+  "next": "Checkpoint completedglobaldraftreview andLiquidfacts. PrepareonlyboundedApache2Granite3.3-2BHostprobe ifofficialGGUF/runtimepinsverified; no baselineGemma/Qwenreruns. Dev10deliveredAPKsource1356 remainsseparatefromnewersource. Gate02FAIL and physicalSamsungacceptancepending.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -75,7 +75,8 @@
       "baseline": "Qwen3.5-2B unchanged",
       "evidence": "docs/v3.2/v710/gemma3-host/results/ASSESSMENT.md"
     },
-    "global_draft_review": "Versioned manager draft/rejectedreview+explicitconfirmation/audit implemented;377integratedPASS; pending-field editing protection under final focused test"
+    "global_draft_review": "TESTED: manager-onlydraft/rejectedlist; confirmedversionedPUT/CAS/auditrollback; UIpreview+freshconfirm+pendinglocks;17focusedPASS,378fullregressionPASS,typecheck/mobilePASS",
+    "liquid_candidate": "BLOCKED_LICENCE_ELIGIBILITY_UNVERIFIED; read-onlyfacts only,no weights/inference/workflow"
   },
   "built_not_delivered": {
     "version_name": "3.2.0-dev.9-test",

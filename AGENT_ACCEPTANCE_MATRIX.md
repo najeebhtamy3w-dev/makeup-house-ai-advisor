@@ -38,3 +38,5 @@ V7.9: Memory/Context and CriticalReview distinguish typed user-context facts fro
 Post-dev8: ProductKnowledge/VisualMemory integration nowtests two separateconfirmedproducts/images andfailedimage replacement preservingidentity. DeepResearch source acquisition gains licensedabstract reading/cache andexplicitUI, not autonomoussynthesis. All affectedrolesremainPARTIAL; noModel/Samsung/scientificPASS.
 
 GlobalProductsourceprovenance8focusedsoftwaretestsPASS; allsourcekinds aremanagerdeclared, notindependentscientificverification. DeepResearchsourceacquisitionlive/offlinepassed; autonomoussynthesis andmodelreasoningremainPARTIAL.
+
+GlobalProductKnowledge manualreview/correction lifecycle functionaltests17PASS/378integratedPASS, includingstaffdenial and auditrollback. Thisisadministrativetranscriptionreview, notscientificapproval or generativeagentacceptance; overallrole remainsPARTIAL.

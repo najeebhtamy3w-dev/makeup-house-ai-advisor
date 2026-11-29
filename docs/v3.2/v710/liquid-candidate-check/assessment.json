@@ -1,0 +1,86 @@
+{
+  "status": "READ_ONLY_CHECK_COMPLETE;NO_DOWNLOAD_OR_TEST_AUTHORISED_BY_THIS_CHECK",
+  "candidate_if_root_resolves_license": "LiquidAI/LFM2.5-1.2B-Instruct, one quantization only",
+  "hypothesis": "Explicit Arabic plus instruction-focused post-training and hybrid short-convolution/GQA architecture may improve constraint fidelity within lower memory; must be tested, not assumed from size/publisher claims.",
+  "checkpoints_examined": [
+    "LiquidAI/LFM2-2.6B",
+    "LiquidAI/LFM2.5-1.2B-Instruct"
+  ],
+  "language_evidence": "Both official model cards and cardData.language explicitly include ar/Arabic; no Yemeni competence established.",
+  "source_urls": {
+    "lfm2_card": "https://huggingface.co/LiquidAI/LFM2-2.6B",
+    "lfm25_card": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct",
+    "lfm25_license": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/b9d816ab510f9a28dca37cb182e9da8b0226e13c/LICENSE",
+    "official_gguf": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF"
+  },
+  "license": {
+    "name": "LFM Open License v1.0",
+    "unconditional_apache_or_mit": false,
+    "commercial_eligibility_verified": false,
+    "material_condition": "Commercial grant subject to annual revenue US$10M threshold for You/Your Legal Entity; commercial use includes direct or indirect advantage. Qualified nonprofit research exemption cannot simply be assumed for store software R&D.",
+    "activation": "Do not activate paid services, assume legal-entity eligibility or download under an unverified commercial entitlement. Root/owner must resolve applicable terms separately.",
+    "redistribution": "Licence/attribution/notices/modification requirements apply; exact pinned licence snapshots retained.",
+    "both_examined_checkpoints_conditioned": true,
+    "snapshots": [
+      {
+        "checkpoint": "LFM2-2.6B",
+        "licence_sha256": "4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c",
+        "commercial_use_limitation_present": true,
+        "annual_revenue_threshold_usd": 10000000
+      },
+      {
+        "checkpoint": "LFM2.5-1.2B-Instruct",
+        "licence_sha256": "61d7e939a05911c765b7e98ffaa1ab5ca6c0174a65350766c25cb10197d19fc8",
+        "commercial_use_limitation_present": true,
+        "annual_revenue_threshold_usd": 10000000
+      }
+    ]
+  },
+  "memory": {
+    "publisher_claim": "Official card reports low memory on different hardware/framework/quantization, including S25 Ultra Q4_0 CPU. Not a SamsungS22/SM8450 measurement.",
+    "our_measured_peak": null,
+    "8gb_12gb_feasibility": "UNPROVEN; smaller pinned assets support a resource hypothesis only."
+  },
+  "runtime": {
+    "gguf_architecture": "lfm2",
+    "native_checkpoint_architecture": "Lfm2ForCausalLM / model_type lfm2",
+    "pinned_llama_source_support": "LLM_ARCH_LFM2 + models/lfm2.cpp + model source GLOB present",
+    "bos": "<|startoftext|> (native config token1)",
+    "eos": "<|im_end|> (native config token7)",
+    "template": "Use embedded official Jinja; do not reuse Qwen3.5 closed-think prefix. Tool calls normally Pythonic delimiters, never eval generated calls; any later app integration needs validated adapter.",
+    "context_metadata_difference": "Card32768 versus config/GGUF128000; any permitted probe should remain4096, not assume maximumcontext support."
+  },
+  "files": [
+    {
+      "file_name": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+      "size": 730895168,
+      "sha256": "b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5",
+      "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "file_name": "LFM2.5-1.2B-Instruct-Q8_0.gguf",
+      "size": 1246253888,
+      "sha256": "f6b981dcb86917fa463f78a362320bd5e2dc45445df147287eedb85e5a30d26a",
+      "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-Q8_0.gguf"
+    }
+  ],
+  "proposed_only_if_root_authorizes": "At most4 same frozen raw cases from Gemma protocol, no repairs/model tournament; preserve native prompts/output/tokens/finish/TTFT/Host memory. No current workflow edits/download/inference.",
+  "knowledge_limit": "Publisher recommends agentic/extraction/RAG and advises against knowledge-intensive tasks; not scientific evidence or sufficient beauty-science competence.",
+  "baseline_changed": false,
+  "model_adopted": false,
+  "files_sha256": {
+    "LFM2-2.6B-LICENSE": "4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c",
+    "LFM2.5-1.2B-Instruct-LICENSE": "61d7e939a05911c765b7e98ffaa1ab5ca6c0174a65350766c25cb10197d19fc8",
+    "LFM2.5-1.2B-Instruct-metadata.json": "7120a9cd35fd601069fc2246e809edcbf883211d0b40dda171b5f3c40475caaa",
+    "LFM2-2.6B-chat_template.jinja": "5504d163d879bfb6fd4135b7fa3d56768b2e69dd718338f7b146750289f46ab0",
+    "LFM2.5-1.2B-Instruct-chat_template.jinja": "ba551d58630afa3190b1be3602e28301f3d2e9bbac978dfc49d6d825171648b6",
+    "LFM2-2.6B-config.json": "68695d4ae8c0db817eec056380741d3e74886c7be310168dfa1f07592653e517",
+    "LFM2-2.6B-metadata.json": "32e639abb6a955f37314cd37c8f2ea49ec13104b00ddc7733785c00771894093",
+    "LFM2.5-1.2B-Instruct-config.json": "15d6157fb6df3f8272e2fe90e18f57727ccf02a125c94469198b0f3281510185",
+    "pinned-runtime-proof.json": "67b933cfa9781248f573fef9a8190f0d3703f562a8b657b01d3531d7880f9ab6",
+    "LFM2.5-1.2B-GGUF-metadata.json": "af152b6e16939a732cc47e40143ac05e4088f2ea0e3e882629945f770b12b521"
+  },
+  "component_status": "BLOCKED: commercial licence eligibility unverified; no execution/download approved"
+}

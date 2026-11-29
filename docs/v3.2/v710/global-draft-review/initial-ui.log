@@ -1,0 +1,45 @@
+✔ manager can find drafts and rejected records while staff can only read reviewed global products (134.172823ms)
+✔ confirmed manager correction preserves ID, increments version and audits actual before/after (110.593084ms)
+✖ source selector is explicit, changes are dirty, and save carries only a declared category (3.450815ms)
+✖ legacy and manager-declared provenance are visible without claiming independent verification (1.68397ms)
+✔ global catalogue: manager writes; drafts/rejections never retrieved, no financial fields or unsafe source URLs (140.737645ms)
+✔ reviewed global source stays source information and never claims local availability (107.144171ms)
+[internal] synthetic global audit failure
+✔ global catalogue create rolls back when audit fails (94.773204ms)
+✔ a retailer URL is not silently classified as manufacturer information (96.487991ms)
+✔ explicit source kinds remain declarations, not scientific verification or inventory (100.820821ms)
+✔ legacy source labels and human transcription review are preserved but not certified (92.357275ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 994.032876
+
+✖ failing tests:
+
+test at tests/global-source-provenance-ui.test.ts:1:1732
+✖ source selector is explicit, changes are dirty, and save carries only a declared category (3.450815ms)
+  TypeError [Error]: field.addEventListener is not a function
+      at Object.globalProductsView (evalmachine.<anonymous>:30:96)
+      at ui (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-source-provenance-ui.test.ts:5:666)
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-source-provenance-ui.test.ts:7:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests/global-source-provenance-ui.test.ts:1:2467
+✖ legacy and manager-declared provenance are visible without claiming independent verification (1.68397ms)
+  TypeError [Error]: field.addEventListener is not a function
+      at Object.globalProductsView (evalmachine.<anonymous>:30:96)
+      at ui (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-source-provenance-ui.test.ts:5:666)
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-source-provenance-ui.test.ts:10:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

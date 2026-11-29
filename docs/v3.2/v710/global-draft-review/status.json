@@ -1,0 +1,49 @@
+{
+  "slice": "Manager draft discovery and confirmed versioned global-product correction",
+  "base_progress_commit": "47941cce00faecaaa65ceaf2f867cbd037c91adc",
+  "status": "TESTED",
+  "before": "2 new actualHTTP/SQLite tests FAIL: draft filter returned no draft; PUT missing404",
+  "after": "17/17 focusedPASS afterpending-write follow-up;0fail/skips",
+  "typecheck": "PASS;exit0",
+  "mobile_build": "PASS;exit0",
+  "api_contract": {
+    "GET": "review_status=reviewed(default)|draft|rejected; drafts/rejected manager-only",
+    "PUT": "manager /api/intelligence/global-products/:id; strict{confirmed:true,expected_version,product}; existing full product validation",
+    "concurrency": "transactional compare-and-swap;version+1;stale409no data/audit mutation",
+    "audit": "actual before/after, actor, expected version and source declaration; auditfailure rolls back data/status/version"
+  },
+  "ui": "Manager filters records, selects existingID, previews exact current fields, confirms freshly then PUT. Changes invalidate preview/confirmation; staleerror preserves unsaved input. Legacy category loads unknown rather than certifying old manufacturer label. Stable global ID and inventoryunknown preserved.",
+  "tests": [
+    "ActualauthenticatedHTTP/SQLite managerdraft→reviewed sameID/version2",
+    "Staff/unauth write and draft/rejected visibility denial",
+    "Missingconfirmation/invalidversion/financialfields/emptyreviewedINCI/unsupportedscientificsource rejection",
+    "Optimisticstaleversion409with unchanged row/audit",
+    "Reviewed→rejected hides fromstaff and clears reviewer/time",
+    "Audit-trigger failure atomicrollback",
+    "Actualview VM→realHTTP→SQLite preview/confirmation workflow",
+    "Legacyunknownloading and field-change preview invalidation",
+    "StaleUI edit preserves local input and newer independent correction"
+  ],
+  "schema_migration": false,
+  "private_owner_data_changed": false,
+  "model_calls": 0,
+  "limitations": [
+    "DOM/image-free adapters for UI; no browser/Android/Samsung acceptance",
+    "Administrative source transcription review is not qualified scientific review or source authenticity verification",
+    "Source newer than dev10 APK; no APK build or version bump in this slice"
+  ],
+  "sha256": {
+    "server/src/intelligence/global-catalog.ts": "ea5c610761982169bfa018d76b95d2c64f06c204dac70cfa8917a841051a1768",
+    "web/js/views-global-products.js": "b95e4140f37f8cc31c099cfeb019fd9742dec9bef13888015e06d6f04215fae1",
+    "tests/global-draft-review.test.ts": "445495a10434656a19d10f99d5c0b6a96dc703279d7db238097e5611eae3aa49",
+    "tests/global-source-provenance-ui.test.ts": "fbdd0dfc9e7065de6e78104bf368f77b49ae7aec43bcf3eddabec78a97518047"
+  },
+  "pending_write_recovery": {
+    "before": "NewdeferredHTTP regression reproduced editablefields duringpendingwrite",
+    "fix": "Disableeditableformfields/newdraft/confirmation throughoutpendingwrite; restoreinputsafterresolution; confirmation remainsdisabledaftererror/reset untilfreshpreview",
+    "test": "ActualviewDOMadapter→deferredactualHTTP→SQLite; POSTandPUT successanderror variants; capturedrequestsnapshot, lock/restore, failureinputpreservation, no confirmationbypass",
+    "typecheck": "PASS;exit0",
+    "mobile_build": "PASS;exit0",
+    "full_regression": "Notrepeatedbychild; root377PASSbeforethissmallfixretained"
+  }
+}

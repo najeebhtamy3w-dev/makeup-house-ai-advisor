@@ -1,0 +1,31 @@
+✔ source selector is explicit, changes are dirty, and save carries only a declared category (2.425314ms)
+✔ legacy and manager-declared provenance are visible without claiming independent verification (0.890644ms)
+✔ manager can select a draft then preview and explicitly confirm correction through actual HTTP/SQLite (146.890926ms)
+✔ legacy labels load as unknown and every field edit invalidates the previous preview/confirmation (1.418715ms)
+✔ a stale UI edit keeps its unsaved data and cannot overwrite an independently corrected record (108.56641ms)
+✖ pending HTTP writes lock all form edits and new-draft action, then restore controls without bypassing confirmation (104.872857ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 676.024495
+
+✖ failing tests:
+
+test at tests/global-source-provenance-ui.test.ts:1:8553
+✖ pending HTTP writes lock all form edits and new-draft action, then restore controls without bypassing confirmation (104.872857ms)
+  AssertionError [ERR_ASSERTION]: visible form values must be immutable while awaiting HTTP
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/global-source-provenance-ui.test.ts:49:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
