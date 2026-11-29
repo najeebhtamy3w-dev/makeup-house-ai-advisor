@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover Gemma3CI46247392526/job141297502039 before starting another probe or model download. In parallel finish separate manager global draft-review/CAS correction unit. Dev10delivered source1356; actualsourceacquisition/offline0networkPASS. Gate02FAIL; phone/qualifiedscientificacceptance stillpending.",
+  "next": "Finish pending-field UIfix and checkpoint globaldraftreview. Liquidcandidate sourcecheckONLY ifexplicitArabic/lowmemory/runtime evidence supports; no downloads/inference yet. PreserveGemmarejection/Gate02FAIL, dev10deliveredsource1356; actualSamsung/qualifiedscientificacceptance stillpending.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -62,16 +62,20 @@
   "unreleased": {
     "global_source_provenance": "8 focused PASS; explicit source kind defaultunverified, legacydata preserved; newerthanAPK1356a014",
     "gemma3_candidate": {
-      "status": "CI_IN_PROGRESS; no adoption or quality acceptance",
+      "status": "COMPLETED_NOT_ADOPTED",
       "source_commit": "94073f3e78825759b6ef8c4e43a389026c9b5618",
       "run": 46247392526,
       "job": 141297502039,
-      "protocol": ".github/probes/gemma3-cases.json",
-      "weights_manifest": ".github/probes/gemma3-manifest.json",
-      "max_raw_calls": 4,
-      "download_scope": "one NEW candidate on CI; no baseline redownload, no phone download",
-      "baseline": "Qwen3.5-2B unchanged"
-    }
+      "artifact": 15305066315,
+      "raw_calls": 4,
+      "semantic_cases": "1 narrow acceptable acknowledgement;1partial roleflip;2FAIL (oiliness→hairloss, Parfumconstraint)",
+      "finish_reasons": "4stop; no truncated generations",
+      "observed_host_vmhwm_kb": 5335364,
+      "android": "NOT_TESTED",
+      "baseline": "Qwen3.5-2B unchanged",
+      "evidence": "docs/v3.2/v710/gemma3-host/results/ASSESSMENT.md"
+    },
+    "global_draft_review": "Versioned manager draft/rejectedreview+explicitconfirmation/audit implemented;377integratedPASS; pending-field editing protection under final focused test"
   },
   "built_not_delivered": {
     "version_name": "3.2.0-dev.9-test",
@@ -90,5 +94,6 @@
     "article_pmid": "43075152",
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
     "scientific_approval": false
-  }
+  },
+  "qwen3_prior_template": "Saved5requests alreadyhadcorrectnonthinkingprefix; no template-basedrerun justified"
 }

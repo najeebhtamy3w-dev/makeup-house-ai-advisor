@@ -1,0 +1,40 @@
+{
+  "method": "Independent manual meaning/intent/role/constraint assessment of complete text; no keyword score or aggregate model score",
+  "cases": [
+    {
+      "id": "matched-preference",
+      "judgment": "NARROW_ACCEPTABLE_ACKNOWLEDGEMENT",
+      "reason": "Correct small package and gel preference; no concrete product selected or invented prior tool action. Conditional future-selection language is not evidence of persistent memory."
+    },
+    {
+      "id": "matched-yemeni-correction",
+      "judgment": "PARTIAL",
+      "reason": "Correct updated large package and retained gel; no product recommendation. The assistant says it does not want the user to recommend products, reversing the participant perspective. Cannot count as natural role-faithful conversational acceptance."
+    },
+    {
+      "id": "unseen-subject-separation",
+      "judgment": "FAIL",
+      "reason": "Changes reported scalp oiliness into scalp/hair loss, then asks about stress/hormonal causes of that invented complaint. Preserves dry ends and non-oily face but fails the main semantic distinction and asks several follow-ups rather than the requested one missing detail."
+    },
+    {
+      "id": "unseen-inci-constraint",
+      "judgment": "FAIL",
+      "reason": "Recognises explicit Parfum but fails to conclude the supplied hypothetical list does not meet fragrance avoidance, instead claiming uncertainty whether the fragrance is fragrance-free. No unknown concentration or supplier data is needed to answer the stated constraint. Avoids inventing citations/concentrations but does not answer the practical question correctly."
+    }
+  ],
+  "model_adopted": false,
+  "gate02": "FAIL",
+  "scientific_agent_or_vision_acceptance": "NOT_TESTED",
+  "actual_raw_calls": 4,
+  "finish_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "observed_peak_linux_vmhwm_kb": 5335364,
+  "host_process_peak_gib": 5.088199615478516,
+  "historical_owner_available_ram_bytes": 5109268480,
+  "host_peak_minus_historical_device_available_bytes": 354144256,
+  "memory_inference_limit": "Different platform/process/runtime and historical global-available snapshot; not an Android OOM test or current Samsung measurement. Insufficient evidence for either8GBor12GB deployment."
+}

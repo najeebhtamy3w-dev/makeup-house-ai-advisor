@@ -1,0 +1,21 @@
+[
+  "/home/runner/work/_temp/makeuphouse-gemma3-probe/build/bin/llama-server",
+  "-m",
+  "/home/runner/.cache/makeup-house-probes/gemma3-04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19/gemma-3-4b-it-Q4_K_M.gguf",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "18081",
+  "--ctx-size",
+  "4096",
+  "--parallel",
+  "1",
+  "--threads",
+  "2",
+  "--threads-batch",
+  "2",
+  "--n-gpu-layers",
+  "0",
+  "--jinja",
+  "--no-webui"
+]

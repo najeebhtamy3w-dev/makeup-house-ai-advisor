@@ -1,0 +1,113 @@
+{
+  "run_id": 46247392526,
+  "artifact_id": 15305066315,
+  "source_commit": "94073f3e78825759b6ef8c4e43a389026c9b5618",
+  "scope": "Evidence files only; original artifact ZIP, model weights and server binary excluded",
+  "files": [
+    {
+      "file": "unseen-inci-constraint.sse",
+      "bytes": 34136,
+      "sha256": "cb86354fbe8a7293363b8578d5f717794c2b0faabccfe6e4d3164d267ed735d2"
+    },
+    {
+      "file": "build-commands.json",
+      "bytes": 758,
+      "sha256": "33935e5ccad6c4bed20d1c72952c37aae83c6dc53f0508735f8d6cd46c096a7f"
+    },
+    {
+      "file": "matched-yemeni-correction.sse",
+      "bytes": 17668,
+      "sha256": "c134410b46c9e3d8d411c02173c017866b658a1d6d644a429c773c840046bb4b"
+    },
+    {
+      "file": "template-identity.json",
+      "bytes": 1688,
+      "sha256": "c5efdcdad296f19881fd93c6b69ffac923cd416ea122fb62bbe9b55685410933"
+    },
+    {
+      "file": "cmake-build.log",
+      "bytes": 14906,
+      "sha256": "23c3f1ce2ad50dd5aad9179f08d70add44d30e0d0b2ca862cf9e910a342a771a"
+    },
+    {
+      "file": "download-state.json",
+      "bytes": 5720,
+      "sha256": "7d0d5ef24d7936605be7d3093f1a900ea5f4bd0b066ae03ce0a5a4f802e8fb25"
+    },
+    {
+      "file": "matched-preference.sse",
+      "bytes": 29031,
+      "sha256": "7f53835e056556824fbfda1c09af7ea52efc9a6264552a14f3a9cf62df68b7b5"
+    },
+    {
+      "file": "memory-samples.json",
+      "bytes": 16620,
+      "sha256": "204c7754bef9ed54198749adf1fb06fb4a881a20a30d13d1a26f540ce18a06d6"
+    },
+    {
+      "file": "responses.jsonl",
+      "bytes": 164279,
+      "sha256": "127f86aa93213deb919e79ff928f34716172959f14dc1594db838e33ac7e5d65"
+    },
+    {
+      "file": "server-ready.json",
+      "bytes": 96,
+      "sha256": "6c59ee21445a442477e71e1236459ffbd5952c4ea6f4c53402bc6ef0104bbeb8"
+    },
+    {
+      "file": "server-command.json",
+      "bytes": 436,
+      "sha256": "2ef750afbef7a8d52cc2354d8e65ac8f674d2726720b64db5dfb6c90e1437d89"
+    },
+    {
+      "file": "unseen-subject-separation.sse",
+      "bytes": 72530,
+      "sha256": "06575845701e4d7a94e8a0ca67af5bcb2d0b491def3200b6da4001589fdf79e1"
+    },
+    {
+      "file": "protocol.json",
+      "bytes": 4072,
+      "sha256": "bf28fa656b655123ee7e4f36f539ef5ba410bd1f5cff94a0c33bb81edb1d5746"
+    },
+    {
+      "file": "server.log",
+      "bytes": 5158,
+      "sha256": "5b5ba713398dc0d461f32e653e1906a4914b6785398f331a925b704f856866ad"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 454,
+      "sha256": "5218375f5f5c64526e73e00c74a438276d702b6a559e7d2809db49bc95dd2d97"
+    },
+    {
+      "file": "cmake-configure.log",
+      "bytes": 1756,
+      "sha256": "1f3cb2d5952ea232f5c5636a0463417b4657ad3e7a53b41a19c1be48017de8c7"
+    },
+    {
+      "file": "server-binary.json",
+      "bytes": 145,
+      "sha256": "360fcb35cb366efc6365a533c501251dcd9360caf4bc64a88de1907dc92f3d77"
+    },
+    {
+      "file": "server-props.json",
+      "bytes": 4279,
+      "sha256": "dfce46dd9403a444d3043f75e499e0c7c471ec4a740492d8471ed5f5059b3723"
+    },
+    {
+      "file": "model-verification.json",
+      "bytes": 217,
+      "sha256": "21ced02347f23e4feb2451677d8b88818a23c552b757ab8a314439fb968ae451"
+    },
+    {
+      "file": "rendered-prompts.json",
+      "bytes": 3758,
+      "sha256": "a69b0b8860868fdd601457d691d65c23bf57a2232ce4f3c449962096c11c4d8e"
+    },
+    {
+      "file": "requests.jsonl",
+      "bytes": 4457,
+      "sha256": "110b1a0778a2d0486ddd8d77924133fa695634f760a8a0ec08920a62eba55515"
+    }
+  ]
+}

@@ -1,3 +1,7 @@
+# Latest bounded candidate result
+
+Gemma3-4B-it Q4_K_M/94073f3e/run46247392526 completed4realHostcalls. Oneackacceptable, onepartialroleflip, twofailures (scalpoiliness→hairloss; Parfumconstraintlogic). NOTADOPTED; all4stop,TTFT2.255–3.171s,≈7.50–7.62tokens/s,HostVmHWM5,335,364KB≈5.09GiB. These are x86Hostmeasurements, notSamsung/8GBfit. PriorQwen3 savedfivecalls alreadyusedcorrectnonthinkingprefix, so no template-basedrerun. Raw+semanticassessment docs/v3.2/v710/gemma3-host/results/. Baselineunchanged,Gate02FAIL; no aggregatescoreor80/100claimed.
+
 # Measured model state
 
 The verified Qwen3.5-2B Q4_K_M baseline remains unchanged. Isolated Qwen3.5-4B and Phi-4-mini tests did not establish sufficient quality advantage to promote either model. All three produced actual Arabic text on Host; the hair question exposed length/repetition or comprehension defects. One 4B main-UI capability answer was grounded, but that single case is not broad acceptance.

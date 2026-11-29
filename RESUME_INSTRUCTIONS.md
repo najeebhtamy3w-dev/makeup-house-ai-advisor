@@ -1,3 +1,7 @@
+# Current model decision — Gemma completed, not adopted
+
+Run46247392526/artifact15305066315 completed4actualrawcalls; one narrowacceptableack, onepartial andtwo semanticFAIL. No modelpromotion; Gate02FAIL. Hostpeak5.09GiB isnotAndroidmemoryproof. Allrawresults+priorQwen3correcttemplateproof in docs/v3.2/v710/gemma3-host/results/. Do notrerunGemma/Qwen due totemplate. Dev10/source1356 delivered; globaldraftreview source isnewer,377integratedtestsPASS beforefinalpending-fieldprotection. SSOT docs/v3.2/v79/state.json.
+
 # Active isolated model job
 
 Recover Gemma3 Host run46247392526/job141297502039, source94073f3e. Four raw calls only; no adoption/Android acceptance. Do not repeat this job or download baseline weights. Dev10 delivery/source1356 preserved; source provenance checkpoint47941 is newer. Separate global draft-review unit currently IN_PROGRESS locally. SSOT docs/v3.2/v79/state.json.

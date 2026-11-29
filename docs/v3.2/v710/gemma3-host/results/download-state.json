@@ -1,0 +1,233 @@
+{
+  "bytes": 2489894016,
+  "segments": [
+    {
+      "offset": 0,
+      "status": 206,
+      "content_range": "bytes 0-67108863/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 67108864,
+      "status": 206,
+      "content_range": "bytes 67108864-134217727/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 134217728,
+      "status": 206,
+      "content_range": "bytes 134217728-201326591/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 201326592,
+      "status": 206,
+      "content_range": "bytes 201326592-268435455/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 268435456,
+      "status": 206,
+      "content_range": "bytes 268435456-335544319/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 335544320,
+      "status": 206,
+      "content_range": "bytes 335544320-402653183/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 402653184,
+      "status": 206,
+      "content_range": "bytes 402653184-469762047/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 469762048,
+      "status": 206,
+      "content_range": "bytes 469762048-536870911/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 536870912,
+      "status": 206,
+      "content_range": "bytes 536870912-603979775/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 603979776,
+      "status": 206,
+      "content_range": "bytes 603979776-671088639/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 671088640,
+      "status": 206,
+      "content_range": "bytes 671088640-738197503/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 738197504,
+      "status": 206,
+      "content_range": "bytes 738197504-805306367/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 805306368,
+      "status": 206,
+      "content_range": "bytes 805306368-872415231/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 872415232,
+      "status": 206,
+      "content_range": "bytes 872415232-939524095/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 939524096,
+      "status": 206,
+      "content_range": "bytes 939524096-1006632959/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1006632960,
+      "status": 206,
+      "content_range": "bytes 1006632960-1073741823/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1073741824,
+      "status": 206,
+      "content_range": "bytes 1073741824-1140850687/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1140850688,
+      "status": 206,
+      "content_range": "bytes 1140850688-1207959551/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1207959552,
+      "status": 206,
+      "content_range": "bytes 1207959552-1275068415/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1275068416,
+      "status": 206,
+      "content_range": "bytes 1275068416-1342177279/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1342177280,
+      "status": 206,
+      "content_range": "bytes 1342177280-1409286143/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1409286144,
+      "status": 206,
+      "content_range": "bytes 1409286144-1476395007/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1476395008,
+      "status": 206,
+      "content_range": "bytes 1476395008-1543503871/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1543503872,
+      "status": 206,
+      "content_range": "bytes 1543503872-1610612735/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1610612736,
+      "status": 206,
+      "content_range": "bytes 1610612736-1677721599/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1677721600,
+      "status": 206,
+      "content_range": "bytes 1677721600-1744830463/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1744830464,
+      "status": 206,
+      "content_range": "bytes 1744830464-1811939327/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1811939328,
+      "status": 206,
+      "content_range": "bytes 1811939328-1879048191/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1879048192,
+      "status": 206,
+      "content_range": "bytes 1879048192-1946157055/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 1946157056,
+      "status": 206,
+      "content_range": "bytes 1946157056-2013265919/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2013265920,
+      "status": 206,
+      "content_range": "bytes 2013265920-2080374783/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2080374784,
+      "status": 206,
+      "content_range": "bytes 2080374784-2147483647/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2147483648,
+      "status": 206,
+      "content_range": "bytes 2147483648-2214592511/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2214592512,
+      "status": 206,
+      "content_range": "bytes 2214592512-2281701375/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2281701376,
+      "status": 206,
+      "content_range": "bytes 2281701376-2348810239/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2348810240,
+      "status": 206,
+      "content_range": "bytes 2348810240-2415919103/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2415919104,
+      "status": 206,
+      "content_range": "bytes 2415919104-2483027967/2489894016",
+      "bytes": 67108864
+    },
+    {
+      "offset": 2483027968,
+      "status": 206,
+      "content_range": "bytes 2483027968-2489894015/2489894016",
+      "bytes": 6866048
+    }
+  ]
+}

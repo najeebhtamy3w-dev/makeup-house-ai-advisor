@@ -1,0 +1,13 @@
+{
+  "execution": "COMPLETED_FOUR_RAW_CALLS",
+  "completed_calls": 4,
+  "maximum_calls": 4,
+  "failure": null,
+  "observed_peak_linux_vmhwm_kb": 5335364,
+  "semantic_acceptance": "NOT_ASSESSED",
+  "model_promoted": false,
+  "android_samsung": "NOT_TESTED",
+  "comparison": "Not exact same-runtime/template/platform ablation of prior Qwen outputs",
+  "artifact_excludes_model_weights": true,
+  "source_commit": "94073f3e78825759b6ef8c4e43a389026c9b5618"
+}

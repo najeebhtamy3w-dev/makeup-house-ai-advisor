@@ -1,0 +1,60 @@
+{
+  "mode": "READ_ONLY_NO_MODEL_INFERENCE_OR_DOWNLOAD",
+  "source_files_sha256": {
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/comparison-metadata.json": "95aae0c5f4e4a275dc6a707874663b49b41edf1a20e6ca601ab26e1784299f87",
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/original-tokenizer_config.json": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/candidate-plans.jsonl": "98e03e4df12ecbd5169be7101c045216446beb449aff1c66bd680d0c346e72e2",
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/raw-diagnostic-control.jsonl": "a74a61e40d0e73fbc25b279b2c5e4f1db286ab03814b7865183660f46082600b",
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/candidate-native.stderr.log": "2fe91c061ac552035abc8c72fe4737482607633a6cfa44817b2b73f0f2b849da",
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/raw-control-native.stderr.log": "61917ba60c00d834adfbe5f6034039d4881724a9ab65c9ea901cae50bb4eb4c1",
+    "docs/v3.2/v68-core/qwen3-4b-instruct-2507/original-README.md": "8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd"
+  },
+  "original_template_string_sha256": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326",
+  "official_template_tail": "     {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+  "comparison_metadata_quote": "same production system/user; remove Qwen3.5 closed think prefix for non-thinking Qwen3 Instruct",
+  "executed_requests": [
+    {
+      "source_file": "docs/v3.2/v68-core/qwen3-4b-instruct-2507/candidate-plans.jsonl",
+      "case": "open-role",
+      "prompt_sha256": "434e701adf73b6761430b6021c68fcf59ecffad4f92ff5042da70e55584718d4",
+      "actual_prompt_tail": "ntific_specialist\", \"get_product_images\"]}\n/no_think<|im_end|>\n<|im_start|>assistant\n",
+      "final_assistant_suffix_contains_think": false,
+      "ends_with_official_generation_prefix": true
+    },
+    {
+      "source_file": "docs/v3.2/v68-core/qwen3-4b-instruct-2507/candidate-plans.jsonl",
+      "case": "mixed-skin-correction",
+      "prompt_sha256": "4a7dec24f4cff6ff2fa686ebba6ad7041f073b30ad0af95c0fa000d6bc1edd14",
+      "actual_prompt_tail": "ntific_specialist\", \"get_product_images\"]}\n/no_think<|im_end|>\n<|im_start|>assistant\n",
+      "final_assistant_suffix_contains_think": false,
+      "ends_with_official_generation_prefix": true
+    },
+    {
+      "source_file": "docs/v3.2/v68-core/qwen3-4b-instruct-2507/candidate-plans.jsonl",
+      "case": "context-short-reply",
+      "prompt_sha256": "a9d2f16675c1f3d2f02aaed81e6d1134948dd6fcc8e30bcf61467c9fc905d5bf",
+      "actual_prompt_tail": "ntific_specialist\", \"get_product_images\"]}\n/no_think<|im_end|>\n<|im_start|>assistant\n",
+      "final_assistant_suffix_contains_think": false,
+      "ends_with_official_generation_prefix": true
+    },
+    {
+      "source_file": "docs/v3.2/v68-core/qwen3-4b-instruct-2507/raw-diagnostic-control.jsonl",
+      "case": "scope-control",
+      "prompt_sha256": "93d0f8d0593f38b20e6979626f777b46ce49283349ce320c417adbfa2c13aed6",
+      "actual_prompt_tail": "ر أي منتج، قول لي كيف تساعدني هنا ومتى تقول ما أعرف؟<|im_end|>\n<|im_start|>assistant\n",
+      "final_assistant_suffix_contains_think": false,
+      "ends_with_official_generation_prefix": true
+    },
+    {
+      "source_file": "docs/v3.2/v68-core/qwen3-4b-instruct-2507/raw-diagnostic-control.jsonl",
+      "case": "followup-control",
+      "prompt_sha256": "e212d4603123a8eaf61ef2b0f5ef9af196435e36d95b1bda6d741e0e711fb820",
+      "actual_prompt_tail": "_start|>user\nمو بالتدريج؛ بدأ بشكل سريع قبل نصف شهر.<|im_end|>\n<|im_start|>assistant\n",
+      "final_assistant_suffix_contains_think": false,
+      "ends_with_official_generation_prefix": true
+    }
+  ],
+  "full_jinja_render_executed": false,
+  "render_limit": "Optional Jinja2 runtime absent; no dependency download or reconstructed original result. Inspected actual template branch and saved executed request suffixes directly.",
+  "recommendation": "DO_NOT_RERUN on the alleged wrong Qwen3.5 thinking-prefix hypothesis; old actual candidate requests already remove that prefix."
+}
