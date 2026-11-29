@@ -1,0 +1,17 @@
+✔ source selector is explicit, changes are dirty, and save carries only a declared category (2.66803ms)
+✔ legacy and manager-declared provenance are visible without claiming independent verification (1.172657ms)
+✔ global catalogue: manager writes; drafts/rejections never retrieved, no financial fields or unsafe source URLs (188.646736ms)
+✔ reviewed global source stays source information and never claims local availability (99.433759ms)
+[internal] synthetic global audit failure
+✔ global catalogue create rolls back when audit fails (90.876559ms)
+✔ a retailer URL is not silently classified as manufacturer information (93.128562ms)
+✔ explicit source kinds remain declarations, not scientific verification or inventory (100.845602ms)
+✔ legacy source labels and human transcription review are preserved but not certified (97.258616ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1097.505453

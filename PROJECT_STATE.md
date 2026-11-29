@@ -1,3 +1,7 @@
+# Latest delivered checkpoint — dev10
+
+Dev10/code15/source1356a014/build46246290344 PASS anddelivered. ActualEuropePMCsource retrieval+verifiedofflinecache0requests PASS aftergenericJATSfix; thisisnot scientificreasoningapproval. Sourceprovenancefix isnewerthanAPK and8focusedtestsPASS; do notattributeit todev10 orrebuildforit alone. Gemma3Hostcandidateprobe inpreparation, baselineunchanged/Gate02FAIL. SSOT docs/v3.2/v79/state.json. Neveruninstallownerapp; dev7certificate differs. Production signingdeferred.
+
 # Current post-dev9 recovery
 
 Dev9/source d31b91c9/build46223796122 PASS, certificate matches dev8. Separate real article probe rejected valid JATS variants; newer source fixes them and targets dev10/code15. Software364/364, source-parser14/14, typecheck/mobilebuild PASS. Actual-source replay/cacheoffline0requests PASS; real CI transport verification is separate. SSOT docs/v3.2/v79/state.json. Preserve all prior work; no owner uninstall or production signing.

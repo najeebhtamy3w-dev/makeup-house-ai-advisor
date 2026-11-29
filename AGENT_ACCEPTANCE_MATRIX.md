@@ -36,3 +36,5 @@ V7.6 current status: docs/v3.2/v76/state.json. New storage Gate05 PARTIAL pendin
 V7.9: Memory/Context and CriticalReview distinguish typed user-context facts from scientific claims. Usercontext cannot authorize recommendations/routines/inferences/scientific selections; focused15softwaretestsPASS. Both roles remainPARTIAL; otherroles unchanged. Actualmodel evaluation recorded separately when available.
 
 Post-dev8: ProductKnowledge/VisualMemory integration nowtests two separateconfirmedproducts/images andfailedimage replacement preservingidentity. DeepResearch source acquisition gains licensedabstract reading/cache andexplicitUI, not autonomoussynthesis. All affectedrolesremainPARTIAL; noModel/Samsung/scientificPASS.
+
+GlobalProductsourceprovenance8focusedsoftwaretestsPASS; allsourcekinds aremanagerdeclared, notindependentscientificverification. DeepResearchsourceacquisitionlive/offlinepassed; autonomoussynthesis andmodelreasoningremainPARTIAL.

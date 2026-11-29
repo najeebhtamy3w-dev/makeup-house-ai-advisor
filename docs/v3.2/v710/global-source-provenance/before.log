@@ -1,0 +1,35 @@
+✔ global catalogue: manager writes; drafts/rejections never retrieved, no financial fields or unsafe source URLs (136.775769ms)
+✔ reviewed global source stays manufacturer information and never claims local availability (101.295434ms)
+[internal] synthetic global audit failure
+✔ global catalogue create rolls back when audit fails (89.593948ms)
+✖ a retailer URL is not silently classified as manufacturer information (90.653444ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 837.43699
+
+✖ failing tests:
+
+test at tests/intelligence-global.test.ts:1:3396
+✖ a retailer URL is not silently classified as manufacturer information (90.653444ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'manufacturer_information'
+  - 'unverified_external_information'
+  
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/intelligence-global.test.ts:31:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'manufacturer_information',
+    expected: 'unverified_external_information',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

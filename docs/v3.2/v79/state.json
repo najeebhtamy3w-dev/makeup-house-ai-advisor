@@ -14,38 +14,42 @@
     "android_provider_robolectric_sdk35": "8 PASS; host rename adapter documented",
     "ui_import": "12 PASS",
     "context_authority": "15 PASS",
-    "regression": "339/339 PASS",
+    "regression": "364/364 PASS indev10",
     "typecheck": "PASS",
     "debug_key_fixtures": "8 PASS",
     "mobile_build": "PASS",
-    "foreground_service_robolectric_sdk35": "8/8 PASS; simulation only"
+    "foreground_service_robolectric_sdk35": "8/8 PASS; simulation only",
+    "latest_source_regression": "369/369 PASS after unreleasedsourceprovenancefix;typecheck/mobilebuildPASS"
   },
   "build": {
-    "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
-    "run": 46221924064,
-    "artifact": 15293974505,
+    "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
+    "run": 46246290344,
+    "artifact": 15304505922,
+    "version_name": "3.2.0-dev.10-test",
+    "version_code": 15,
     "status": "PASS",
-    "identity_reuse_job": 141219177400,
-    "separate_runner_certificate_match": "PASS",
-    "version_name": "3.2.0-dev.8-test",
-    "version_code": 13,
-    "apk_sha256": "c63d9342956c084ea87eb44a9254a4e72d2ec138b78541dcae2555e2230dfc0d",
+    "apk_sha256": "49e35e2781662d15ec866bacbda4a2ed20968ae0bfa907adea5b126d52f3d968",
     "certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
+    "certificate_matches_dev8_dev9": true,
+    "separate_runner_identity_reuse": "PASS",
     "dev7_update_compatible": false
   },
   "gates": {
     "Gate02": "FAIL; no new model quality evidence",
-    "Gate05": "PARTIAL; Samsung USB detach/reinstall/airplane inference NOT TESTED"
+    "Gate05": "PARTIAL; Samsung USB detach/reinstall/airplane inference NOT TESTED",
+    "Gate01": "PARTIAL; actualAPK+Hostproof, physicalSamsungnotaccepted",
+    "Gate03": "PARTIAL; reallicensedsource+offlinecachePASS isnotreasoningsynthesisacceptance",
+    "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover dev10 CI and exact source-reading live result, deliver verified APK. Native model cache unavailable in recreated Host environment; do not redownload verifiedGB assets unnecessarily. Gate02FAIL and Samsung gates unpassed.",
+  "next": "Publish isolatedGemma3Hostprobe aftersource/licence/protocolreview. Preservedev10 andnewersourceprovenancefix withoutanotherminorAPKbuild. Gate02FAIL; physicalSamsung/modelstorage/reinstall tests required. No owneruninstall/productionsigning.",
   "production_signing": "DEFERRED",
-  "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
+  "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
-    "apk_library_file_id": "libfile_b8785c7a292c81919d2af560938fae60",
-    "manifest_library_file_id": "libfile_4b07f6243f308191a473498178e8907a",
-    "report_library_file_id": "libfile_e90af3bfc3848191a7bb2488b2de0083",
-    "field_guide_library_file_id": "libfile_361385f2aee4819193d5b66165262f7f"
+    "apk_library_file_id": "libfile_dcf1a37a32488191b7edb0f87befcb4d",
+    "manifest_library_file_id": "libfile_ac5281c74e708191b1796bb6b3e6fb26",
+    "report_library_file_id": "libfile_32de16c3a1d48191939732bd98472846",
+    "field_guide_library_file_id": "libfile_e3d5293677dc8191a6e703f047be7ba0"
   },
   "intelligence_probe": {
     "evidence": "docs/v3.2/v79/new-context-model/ASSESSMENT.md",
@@ -53,21 +57,11 @@
     "context_only_candidate": "FAIL;NOT_ADOPTED",
     "model_promoted": false
   },
-  "latest_progress_base_commit": "76ee00c7c6e66cbc65d3ca08377c6e40f4d4c401",
-  "source_commit_role": "last delivered dev8 APK source",
+  "latest_progress_base_commit": "1356a014e590013ac27e1197497f653c8da19b96",
+  "source_commit_role": "delivered dev10 APK source",
   "unreleased": {
-    "product_onboarding": "19 focused PASS; safe second-product state, failed-image replacement retry, idempotent content conflict409",
-    "licensed_research_reading": "Actual JATS alias/nested-licence/typography failures fixed without dropping exactIDs or licence checks; actual-source recorded-response replay and offline0requests PASS; CI live verification pending",
-    "integration": "364/364 PASS;14 source-parser tests PASS; typecheck/mobilebuild PASS",
-    "target_debug": "dev9/code14 after this group is verified",
-    "model_prompt_changes": "NONE; order-alignment candidate rejected after2realcalls"
-  },
-  "pending_build": {
-    "version_name": "3.2.0-dev.10-test",
-    "version_code": 15,
-    "status": "SOURCE_FROZEN_AWAIT_CI",
-    "expected_certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
-    "optional_live_source_probe": "same fixed public PMID43075152, max2requests, different CI transport; NOT a build or intelligence acceptance gate"
+    "global_source_provenance": "8 focused PASS; explicit source kind defaultunverified, legacydata preserved; newerthanAPK1356a014",
+    "gemma3_candidate": "Preparation; no modeladoption; newephemeralHostCIplanned, baselineunchanged"
   },
   "built_not_delivered": {
     "version_name": "3.2.0-dev.9-test",
@@ -78,5 +72,13 @@
     "apk_sha256": "c880692c0280b638ba449ae778bb044308f0988d6501756dc1ada5b33dde26e4",
     "certificate_matches_dev8": true,
     "source_probe": "identity_mismatch; root cause now fixed in newer source"
+  },
+  "research_source_acquisition": {
+    "live_status": "ok",
+    "offline_status": "ok",
+    "offline_requests": 0,
+    "article_pmid": "43075152",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "scientific_approval": false
   }
 }

@@ -35,3 +35,5 @@ V7.0 resumed: six real Native planning calls/three development pairs tested only
 V7.9 targetednewcontextseam: cachedQwen3.5-2B baseline unchanged. Actualstart/advance decisioncalls withsyntheticplanfixtures failed2newcases; alternatecontext-onlyprompt failed2/2andNOTADOPTED. Realrawcontrols and domainframingcontrol retained separately; this is not a rerun ofthe oldmodelranking or finalacceptanceholdout. Hostonly; noSamsung/Androidscore/modelpromotion. Evidence docs/v3.2/v79/new-context-model/ASSESSMENT.md.
 
 Post-dev8: exact-template/tokenizer/EOG parity reusedandverified, no newtemplateinference. JSONexample-order-only candidate2newactualHostcalls produced0acceptedanswers, notadopted. See docs/v3.2/v710/decision-order; baselineunchanged, no broadbenchmarkrerun/modelpromotion.
+
+Gemma3-4B-it newcandidateprotocol inpreparation afterproven2Bsemanticfailure andtemplateparity. No baselinechange, noAndroidacceptance, no promotion; source/licence/weights pinneddocumentation precedesboundedHostcalls.

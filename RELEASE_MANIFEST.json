@@ -2,10 +2,10 @@
   "updated_at": "2026-11-29T03:52:39.032097+00:00",
   "branch": "work-v32-unified-scientific-core",
   "local_head_at_checkpoint_start": "6f49f95",
-  "verified_published_head": "952972cc9a6979b650870f174820f49645c290bc",
-  "published_tree": "20c8d39efd48cf3ab30b5e0ec344c44f167d5d96",
-  "version_name": "3.2.0-dev.8-test",
-  "version_code": 13,
+  "verified_published_head": "1356a014e590013ac27e1197497f653c8da19b96",
+  "published_tree": "595c381f4dcf3d236eb3e669044be8579f2e589f",
+  "version_name": "3.2.0-dev.10-test",
+  "version_code": 15,
   "production_approved": false,
   "gates": {
     "01_runtime": "PARTIAL: Host tests and real Android build/ARM64 ELF/ZIP checks PASS; device execution NOT TESTED",
@@ -15,7 +15,7 @@
     "05_model_persistence": "PARTIAL: verified offline importer and SAF provider/service simulation; Samsung detach/reinstall/airplane true inference NOT TESTED"
   },
   "test_evidence": {
-    "full_suite_last": "339/339 PASS; no failures/skips",
+    "full_suite_last": "364/364 PASS",
     "focused_after_loop_guard": "21/21 including application dialogue governance",
     "typecheck": "PASS",
     "mobile_assets": "PASS",
@@ -34,11 +34,11 @@
     "Complete qualified scientific/Arabic review, semantic retrieval and held-out acceptance without weakened guards"
   ],
   "build": {
-    "run_id": 46221924064,
+    "run_id": 46246290344,
     "status": "PASS",
-    "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
-    "artifact_id": 15293974505,
-    "identity_reuse_job": 141219177400,
+    "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
+    "artifact_id": 15304505922,
+    "identity_reuse_job": 141295159512,
     "separate_runner_certificate_match": "PASS"
   },
   "owner_field_evidence": {
@@ -85,16 +85,16 @@
   },
   "delivery": {
     "apk": {
-      "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV8_DEBUG_ISOLATED_TEST_ONLY.apk",
-      "bytes": 23804095,
-      "sha256": "c63d9342956c084ea87eb44a9254a4e72d2ec138b78541dcae2555e2230dfc0d"
+      "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV10_DEBUG_ISOLATED_TEST_ONLY.apk",
+      "bytes": 23810972,
+      "sha256": "49e35e2781662d15ec866bacbda4a2ed20968ae0bfa907adea5b126d52f3d968"
     },
     "application_id": "com.makeuphouse.advisor.engineering",
-    "actual_version_name": "3.2.0-dev.8-test",
-    "version_code": 13,
+    "actual_version_name": "3.2.0-dev.10-test",
+    "version_code": 15,
     "arm64_elf_16kb_zip_integrity": "PASS in CI",
-    "source_archive_sha256": "78267313f183ce1004f061c11a3bdcfcf626c552c4a3d58609d1f5f618a37e5a",
-    "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
+    "source_archive_sha256": "93e5c06b4bc756e5661a9633ef46a49f05814d9449c37dc4b733638471c33336",
+    "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
     "owner_installation": "DO_NOT_UNINSTALL_OWNER_APP; certificate differs fromdev7"
   },
   "authorization": "V7.9",
@@ -319,27 +319,21 @@
     "no_model_promotion": true,
     "field": "NOT TESTED"
   },
-  "pending_engineering": {
+  "latest_successful_build": {
+    "run_id": 46246290344,
+    "status": "PASS",
+    "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
+    "artifact_id": 15304505922,
+    "identity_reuse_job": 141295159512,
+    "separate_runner_certificate_match": "PASS",
     "version_name": "3.2.0-dev.10-test",
     "version_code": 15,
-    "status": "SOURCE_FROZEN_NOT_DELIVERED",
-    "base_progress_commit": "76ee00c7c6e66cbc65d3ca08377c6e40f4d4c401",
-    "software_regression": "364/364 PASS",
-    "functional_delta": [
-      "safe multi-product chat onboarding and image retries",
-      "explicit licensed research abstract reading with verified offline cache",
-      "mobile SHA256 compatibility"
-    ],
-    "model_quality": "Gate02 FAIL; failed JSONorder candidate NOTADOPTED",
-    "physical_samsung": "NOT TESTED"
+    "delivered": true
   },
-  "latest_successful_build": {
-    "source_commit": "d31b91c9a982b9292441b047d61094634e8a4b8f",
-    "run": 46223796122,
-    "artifact": 15295147114,
-    "version_name": "3.2.0-dev.9-test",
-    "version_code": 14,
-    "delivered": false,
-    "certificate_matches_dev8": true
-  }
+  "licensed_source_acquisition": {
+    "status": "PASS onactualpublicsource inCI",
+    "offline_network_requests": 0,
+    "scientific_approval": false
+  },
+  "unreleased_source": "Global source provenance default correction; no alternate model adopted; Gemma3 candidate preparation only"
 }

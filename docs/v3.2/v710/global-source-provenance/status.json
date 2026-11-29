@@ -1,0 +1,39 @@
+{
+  "slice": "Truthful global-product source declarations without scientific promotion",
+  "base_remote": "1356a014e590013ac27e1197497f653c8da19b96",
+  "status": "TESTED",
+  "before": "4 focused API tests:3PASS/1FAIL; actual retailer URL classified as manufacturer_information",
+  "after": "8/8 focused PASS;0fail/skips",
+  "commands": [
+    "node --no-warnings --import tsx --test tests/intelligence-global.test.ts tests/global-source-provenance-ui.test.ts",
+    "npm run typecheck",
+    "npm run build:mobile"
+  ],
+  "typecheck": "PASS;exit0",
+  "mobile_build": "PASS;exit0",
+  "changes": [
+    "Validated explicit evidence_kind defaults to unverified_external_information instead of inferring manufacturer from arbitrary URL",
+    "Allowed manufacturer/retailer/crowdsourced categories remain manager-declared and never independently verified",
+    "Audit records declaration and source-transcription-only scope",
+    "Legacy rows/ingredients/reviewers/review timestamps remain unchanged; GET/UI label legacy source assertions unverified",
+    "Arabic source selector participates in dirty/save/reset; cards display claimed category and provenance limits"
+  ],
+  "schema_migration": false,
+  "actual_db_api_checks": [
+    "role/auth/strict input and financial-field rejection preserved",
+    "source-kind storage and audit actual SQLite records",
+    "scientific/verified categories cannot be selected",
+    "legacy original row exactly unchanged after read",
+    "audit-trigger failure rolls back product insert",
+    "global availability remains unknown"
+  ],
+  "ui_test_boundary": "DOM/API adapters execute actual view, not browser/Android/source verification acceptance",
+  "built_apk_contains_this_slice": false,
+  "gates": "Scientific/agent acceptance unchanged PARTIAL; no new model or clinical/source-authenticity PASS",
+  "sha256": {
+    "server/src/intelligence/global-catalog.ts": "00a684285be8f4c0b636a79c1e317e720a98c8a77e8ee9594251b4db00f89184",
+    "web/js/views-global-products.js": "c92e7ffa4038ea101154e0662906e9dbb4bc5f5ebdf456663d48dca646aff4f4",
+    "tests/intelligence-global.test.ts": "3d18445e8c86410fb2899cc94cca8e514483ce369cd6f6527f42413447505919",
+    "tests/global-source-provenance-ui.test.ts": "00b114350009e1623fa360d0b2c162eeb9710f919a8259096ddcbc7900631178"
+  }
+}
