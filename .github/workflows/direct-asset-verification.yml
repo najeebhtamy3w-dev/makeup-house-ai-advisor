@@ -15,6 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify updated descriptor tests and native cancellation build
+        timeout-minutes: 10
         run: bash .github/probes/direct-asset-verify.sh
       - name: Preserve focused evidence
         if: always()
