@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover run46303130959 before rerunning. Newer grouped cancellation/reconnect/fixture fixes require exact-source native/provider verification before dev11 delivery. Last delivered APK dev10. Gate02FAIL; Samsung acceptance not passed.",
+  "next": "Recover focused run46303806532: updated seek test and native cancellation compile. Dev11/code16 delivered exact sourceee96; newer source464a fixes not in APK. Gate02FAIL and Samsungdirect/offlinerecovery NOT TESTED.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -122,10 +122,19 @@
   "dev11_ci": {
     "run_id": 46303130959,
     "source_commit": "ee96f75484af05192696d48d30852b1e5efcac8e",
-    "status": "IN_PROGRESS_NOT_ACCEPTED",
+    "status": "PASS_BUILD_NOT_FIELD_ACCEPTED",
     "previous_run": 46295511257,
     "previous_failure": "DocumentsProvider fixture permission setup; native/APK build not reached",
     "previous_regression": "378/378 PASS",
-    "url": "https://github.com/najeebhtamy3w-dev/makeup-house-ai-advisor/actions/runs/46303130959"
+    "url": "https://github.com/najeebhtamy3w-dev/makeup-house-ai-advisor/actions/runs/46303130959",
+    "artifact_id": 15326847848,
+    "apk_library_file_id": "libfile_0da1fdab3f888191ad80a66428db81f8"
+  },
+  "direct_access_focused_run": {
+    "id": 46303806532,
+    "source_commit": "6ded02cdde544ad30a533e76540e6353ae3fa974",
+    "status": "IN_PROGRESS_NOT_ACCEPTED",
+    "no_apk_build": true,
+    "no_model_download": true
   }
 }
