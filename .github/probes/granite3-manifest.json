@@ -1,0 +1,13 @@
+{
+  "id": "granite3.3-2b-instruct-q4km-host-candidate",
+  "repository": "ibm-granite/granite-3.3-2b-instruct-GGUF",
+  "revision": "7cdf86ccd1f1bb3491c9b7017b033f2e51367397",
+  "file_name": "granite-3.3-2b-instruct-Q4_K_M.gguf",
+  "size": 1545303328,
+  "sha256": "ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852",
+  "url": "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct-GGUF/resolve/7cdf86ccd1f1bb3491c9b7017b033f2e51367397/granite-3.3-2b-instruct-Q4_K_M.gguf",
+  "upstream": "ibm-granite/granite-3.3-2b-instruct",
+  "license": "Apache-2.0",
+  "model_card_url": "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct",
+  "scope": "NEW Host development filter only; no adoption, Android/JNI or agent acceptance"
+}

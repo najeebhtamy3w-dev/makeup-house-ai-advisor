@@ -1,0 +1,5 @@
+IBM Granite 3.3 2B Instruct; official quantized distribution ibm-granite/granite-3.3-2b-instruct-GGUF.
+Copyright IBM; distributed under Apache License 2.0 per official model metadata.
+GGUF revision: 7cdf86ccd1f1bb3491c9b7017b033f2e51367397
+Upstream revision inspected: 707f574c62054322f6b5b04b6d075f0a8f05e0f0
+Neither inspected repository lists a separate LICENSE or NOTICE file; Apache 2.0 standard license text is retained alongside official metadata. This provenance notice is authored for the probe, not represented as an upstream NOTICE.

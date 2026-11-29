@@ -1,0 +1,61 @@
+name: Isolated Granite3.3 2B Host candidate probe
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths:
+      - '.github/workflows/granite3-host-probe.yml'
+      - '.github/probes/granite3*'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: granite3-host-probe-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  raw-text-probe:
+    if: github.ref == 'refs/heads/work-v32-unified-scientific-core'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Fingerprint compatible native CPU runtime cache
+        run: |
+          cpu_key=$(python3 -c "import hashlib,platform,pathlib; s=pathlib.Path('/proc/cpuinfo').read_text(); print(hashlib.sha256((platform.machine()+next(x for x in s.splitlines() if x.startswith('flags'))).encode()).hexdigest())")
+          echo "GRANITE_CPU_KEY=$cpu_key" >> "$GITHUB_ENV"
+          echo "GRANITE_RUNTIME_CACHE=$HOME/.cache/makeup-house-probes/runtime-b1b770d-native-v1-$cpu_key" >> "$GITHUB_ENV"
+      - name: Restore compatible compiled runtime only
+        id: runtime-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.GRANITE_RUNTIME_CACHE }}
+          key: granite3-linux-x64-ubuntu24-release-native-cpu-no-ui-b1b770d-ae855667-v1-${{ env.GRANITE_CPU_KEY }}
+      - name: Restore only this exact verified candidate cache (never engineering signing key)
+        id: candidate-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/granite3-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852
+          key: granite3-host-v1-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852
+      - name: Build or reuse pinned CPU server, then verify one candidate and retain four calls
+        run: python3 .github/probes/granite3-probe.py
+      - name: Preserve verified candidate for interruption recovery even when inference fails
+        if: always() && steps.candidate-cache.outputs.cache-hit != 'true' && hashFiles('artifacts/granite3-host/model-verification.json') != ''
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/granite3-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852
+          key: granite3-host-v1-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852
+      - name: Preserve compatible compiled runtime with MIT license
+        if: always() && steps.runtime-cache.outputs.cache-hit != 'true' && hashFiles('artifacts/granite3-host/runtime-verification.json') != ''
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.GRANITE_RUNTIME_CACHE }}
+          key: granite3-linux-x64-ubuntu24-release-native-cpu-no-ui-b1b770d-ae855667-v1-${{ env.GRANITE_CPU_KEY }}
+      - name: Preserve evidence only; never weights, server binary, signing material or source archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: granite3-host-probe-${{ github.sha }}
+          path: artifacts/granite3-host/
+          if-no-files-found: error
+          retention-days: 30
