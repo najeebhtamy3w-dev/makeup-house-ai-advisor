@@ -1,0 +1,15 @@
+{
+  "source_files_sha256": {
+    "native/runtime.cpp": "7019266414fe1a38c15ad0561b0dcf86ab6e647c2d3b4d14fc6b0a4a7683fd27",
+    "native/runtime.hpp": "43481124aafa311e11e6ae21d0691a628853ad64cc0a2ca8dc2a7d6bcbddef6a",
+    "native/vision.cpp": "0698f9c180b10ddc1eb0f0baaf01bb108614c2ba0dec1c6c4618ca1210369268",
+    "native/vision.hpp": "6289812104dc090e45faf3140b941116e530ba594dc04152e09eb59f644142df",
+    "native/session.cpp": "26cc6ac4d8f224926b37ed844f39dffd8a06d965f5406750f50c5dd7b06244b9",
+    "server/src/intelligence/orchestrator.ts": "1533358fc934428064abaf694f969f88e4a9d7e33a066c611ab88c25e1742d2f",
+    "server/src/intelligence/contracts.ts": "e02c1c3f4fe2a1954c4804a490f33d1fa7f613c470f68702c7fe6e8119b864b0",
+    "server/src/intelligence/tools.ts": "3bd2d87c8b114b5a11d3c51e5a43c29636aae6947c93de48c1c207280078db66"
+  },
+  "binary_sha256": "84083a591c5db36b12ba271c4b4b0e985318e5378928a2fc4056497848f07b60",
+  "cached_model_bytes": 1280835840,
+  "model_hash_verification": "No redundant full-weight hash performed; reused existing pinned cached baseline asset; expected SHA256 aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223 from trusted manifest, not independently reattested by this probe."
+}

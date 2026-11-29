@@ -31,3 +31,5 @@ See `docs/v3.2/v70-resumed/state.json` and fresh logs for current source/limits.
 
 
 V7.0 resumed: six real Native planning calls/three development pairs tested only the authority-policy sentence. All responses stopped normally; no semantic repair, no adoption. New wording added an irrelevant geographic question in one case. This does not prove any single root cause or pass security/holdout/Android acceptance. Baseline unchanged. Raw evidence docs/v3.2/v70-authority-control.
+
+V7.9 targetednewcontextseam: cachedQwen3.5-2B baseline unchanged. Actualstart/advance decisioncalls withsyntheticplanfixtures failed2newcases; alternatecontext-onlyprompt failed2/2andNOTADOPTED. Realrawcontrols and domainframingcontrol retained separately; this is not a rerun ofthe oldmodelranking or finalacceptanceholdout. Hostonly; noSamsung/Androidscore/modelpromotion. Evidence docs/v3.2/v79/new-context-model/ASSESSMENT.md.

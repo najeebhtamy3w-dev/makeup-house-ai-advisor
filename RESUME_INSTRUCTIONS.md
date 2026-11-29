@@ -1,6 +1,6 @@
 # Active V7.9 checkpoint
 
-SSOT: `docs/v3.2/v79/state.json` supersedes earlier next-actions. Preserve verified V7.6/V7.8 work. New offline internal import, read-only SAF correction, FGS service, context provenance and Debug packaging fixes are additive. Source targets dev.8/code13; no new APK accepted yet. Prior run46030179459 assembled Android but packaging failed; no APK preserved. Gate02 FAIL and Gate05 PARTIAL retained. Physical Samsung/USB/airplane/reinstall acceptance remains NOT TESTED. Never uninstall owner app or delete weights.
+SSOT: `docs/v3.2/v79/state.json` supersedes earlier next-actions. Preserve verified V7.6/V7.8 work. New offline internal import, read-only SAF correction, FGS service, context provenance and Debug packaging fixes are additive. Source targets dev.8/code13; no new APK accepted yet. Run46127723597 then exposed a Java local-variable collision; corrected in952972cc. Run46221924064 PASS; dev8/code13 APK verified from source952972cc. Separate runner restored matching certificate; dev7 certificate DIFFERENT, no compatible update. Details docs/v3.2/v79/state.json. Gate02 FAIL and Gate05 PARTIAL retained. Physical Samsung/USB/airplane/reinstall acceptance remains NOT TESTED. Never uninstall owner app or delete weights.
 
 # Active V7.6 checkpoint
 

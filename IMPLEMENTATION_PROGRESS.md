@@ -66,3 +66,6 @@ See `docs/v3.2/v70-resumed/state.json` and fresh logs for current source/limits.
 
 
 V7.6 current status: docs/v3.2/v76/state.json. New storage Gate05 PARTIAL pending realAndroid provider/reinstall/airplaneinference. OwnerSamsung dev7 navigation reported successful, modelinstallation FAIL and no rawinference; not a device semantic-quality judgment. No agent/science/vision PASS is upgraded. alcohol_free/oil_free now conservatively checked; narrow semantics and uncertainties retained.
+
+## V7.9 continuation —2026-11-29
+Recovered5b088df6 and actualfailedCI46127723597. Corrected Java callbackvariablecollision in952972cc; CI46221924064 PASS, artifact15293974505 recovered/hashverified. Dev8/code13 APK certificate differsfromdev7; no uninstall/ownerdata change. Separate runner141219177400 restored matching Debugidentity; publicpin saved, externalkeybackup NOTPROVEN. Added8 actualserviceRobolectricSDK35 testsPASS withoutproductionchanges. Retained339software/9offlineimport/8provider results. Actualcached2B contextseam evaluation rawoutputs preserved; failedcontext-onlyprompt NOTADOPTED; Gate02FAIL.

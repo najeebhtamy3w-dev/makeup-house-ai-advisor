@@ -1,0 +1,20 @@
+{
+  "certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
+  "preflight": {
+    "certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
+    "expected_certificate_pin": null,
+    "key_preexisted": false,
+    "generated_new_engineering_key": true,
+    "path_source": "explicit TASK_DEBUG_KEYSTORE used by Gradle signingConfigs.debug",
+    "production_key_used": false
+  },
+  "cache_restored": false,
+  "expected_certificate_pin": null,
+  "dev7_certificate_sha256": "da9d4d6b4bdafec013c5b2963204b31dbfff7b016df648e13d03dd77c1272261",
+  "certificate_matches_dev7": false,
+  "dev7_private_key_recovered": false,
+  "identity_state": "BOOTSTRAP_UNPINNED",
+  "update_compatibility": "NOT_PROVEN: certificate match alone does not prove data/model migration",
+  "two_independent_runs_verified": false,
+  "cache_limit": "Cache can expire or be evicted. Preserve a secure external backup before claiming permanent key retention; a committed public pin makes subsequent cache loss fail closed."
+}

@@ -1,27 +1,31 @@
 {
-  "updated_at": "2026-11-27T03:51:58.798837+00:00",
+  "updated_at": "2026-11-29T03:52:39.032097+00:00",
   "branch": "work-v32-unified-scientific-core",
   "local_head_at_checkpoint_start": "6f49f95",
-  "verified_published_head": "ec7b34b84075fb175f4a81912ec42977e411ef8c",
-  "published_tree": "52903ca33e6e2c6e7569b6b31d00c309126295f6",
-  "version_name": "3.2.0-dev.5",
-  "version_code": 10,
+  "verified_published_head": "952972cc9a6979b650870f174820f49645c290bc",
+  "published_tree": "20c8d39efd48cf3ab30b5e0ec344c44f167d5d96",
+  "version_name": "3.2.0-dev.8-test",
+  "version_code": 13,
   "production_approved": false,
   "gates": {
     "01_runtime": "PARTIAL: Host tests and real Android build/ARM64 ELF/ZIP checks PASS; device execution NOT TESTED",
     "02_conversation": "FAIL: full JSON, minimal route and XML experimental final responses did not pass; do not replace production with isolated failed paths",
     "03_scientific": "PARTIAL / FAIL acceptance: independent checks active; reproduced negation drop vulnerability fixed with narrow anchor guard and regression tests; no full semantic entailment or qualified scientific review",
-    "04_multimodal_product": "PARTIAL: OCR and optional native vision Android build previously PASS; actual Samsung runtime/product accuracy NOT TESTED"
+    "04_multimodal_product": "PARTIAL: OCR and optional native vision Android build previously PASS; actual Samsung runtime/product accuracy NOT TESTED",
+    "05_model_persistence": "PARTIAL: verified offline importer and SAF provider/service simulation; Samsung detach/reinstall/airplane true inference NOT TESTED"
   },
   "test_evidence": {
-    "full_suite_last": "288/288 PASS, 0 failed, 0 skipped",
+    "full_suite_last": "339/339 PASS; no failures/skips",
     "focused_after_loop_guard": "21/21 including application dialogue governance",
     "typecheck": "PASS",
     "mobile_assets": "PASS",
     "host_native_lifecycle": "11/11 rerun after vision integration",
     "native_constraints": "13/13 rerun after vision integration",
     "native_parser": "9/9",
-    "python": "16/16 tests PASS: OCR integrity 5, signing 10, VisionAsset integrity suite 1 (22 Java boundary checks)"
+    "python": "16/16 tests PASS: OCR integrity 5, signing 10, VisionAsset integrity suite 1 (22 Java boundary checks)",
+    "offline_import": "9 Host PASS;NETWORK_REQUESTS=0",
+    "android_provider": "8 RobolectricSDK35 PASS",
+    "foreground_service": "8 RobolectricSDK35 PASS; simulated policy"
   },
   "open_work": [
     "V6.8: core sampling/native parity experiment, actual semantic embeddings and bounded multi-source research in independent tracks",
@@ -30,43 +34,12 @@
     "Complete qualified scientific/Arabic review, semantic retrieval and held-out acceptance without weakened guards"
   ],
   "build": {
-    "run_id": 45831293938,
+    "run_id": 46221924064,
     "status": "PASS",
-    "source_commit": "899df0253dabe0e023ac661386cb80d387973441",
-    "artifact_id": 15121519592,
-    "archive_sha256": "5ca8b7df94fbbe86df3c86111319e9013c362f9360ee877e7b8430db0556f0c9",
-    "debug_apk_sha256": "510826082059808dbe21dfdf74c29e5b6fa181b3fcbded9b2b2fcb1f8bb17fc9",
-    "unsigned_apk_sha256": "7248c65f0c268d55d9157dc79bca3a42fb2fecad72008f1c5212425e832eed4e",
-    "permanent_signing": "BLOCKED: owner key on phone, certificate not matched yet",
-    "debug_certificate_sha256": "8d511afe34f1a3e7d7b9662432087c90773b51b79ba188aad0029645669a14b9",
-    "dev3_previous_failures": [
-      {
-        "run": 45837208602,
-        "cause": "duplicate native vision JNI definitions during merge; corrected locally"
-      },
-      {
-        "run": 45837341117,
-        "cause": "same duplicate JNI source; corrected locally"
-      }
-    ],
-    "dev3_latest": "PASS: Android build, exact APK/source SHA verification, signatures, ARM64 and 16KiB checks; device execution NOT TESTED",
-    "dev3_current_run": 45881131718,
-    "dev3_current_source": "917d85c96488512681c1100c8af4eb78133e8391",
-    "dev3_artifact_id": 15147271806,
-    "dev3_archive_sha256": "4cd37db6ebc323fbb08cddd0384ab6a410899dbd14222d1a4be49d10c32962a7",
-    "dev3_apks": {
-      "UNSIGNED_ENGINEERING": {
-        "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV3_UNSIGNED_ENGINEERING.apk",
-        "bytes": 22496254,
-        "sha256": "b30c0e2ba88bc9a79a63c1fbbf7858a90d8dca7cfe579ddb2759470c6cbecce6"
-      },
-      "DEBUG_ISOLATED_TEST_ONLY": {
-        "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV3_DEBUG_ISOLATED_TEST_ONLY.apk",
-        "bytes": 23752759,
-        "sha256": "8f6d929745555448eef437a443241373d56c04812be143675443f6b14276a54d"
-      }
-    },
-    "dev3_debug_certificate_sha256": "ac81957ac45f0359e8c147e9dba2a89cfd9b90d2418285037455566a526eb740"
+    "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
+    "artifact_id": 15293974505,
+    "identity_reuse_job": 141219177400,
+    "separate_runner_certificate_match": "PASS"
   },
   "owner_field_evidence": {
     "device": "SM-S908E",
@@ -101,21 +74,30 @@
     "projector_sha256": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
   },
   "signing": {
-    "historical_permanent_certificate_sha256": "b51bf9b042277cf4fd0c36837c5a93d77cb673feb1c6ee9e57bd6026504d6386",
-    "installed_phone_certificate": "NOT VERIFIED",
-    "owner_reported_jks": "makeuphouse-release.jks, two copies on owner phone; file hashes/aliases/certificates NOT VERIFIED",
-    "secrets_access": "Existing source has no secrets-based signing workflow; connector cannot read secret configuration/values; never infer configured secrets",
-    "pipeline": "IMPLEMENTED protected owner-signing workflow + existing-artifact checks + local JKS preflight; actual owner verification/setup/signing BLOCKED",
-    "production_status": "DEFERRED BY OWNER — NOT A CURRENT DEVELOPMENT BLOCKER"
+    "production": "DEFERRED_BY_OWNER",
+    "certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
+    "dev7_certificate_matches": false,
+    "dev7_update_compatible": false,
+    "public_pin_committed_in_next_checkpoint": true,
+    "separate_runner_cache_restore": "PASS",
+    "private_key_in_repository": false,
+    "external_secure_backup": "NOT_PROVEN; cache eviction possible; missing pinned key fails closed"
   },
   "delivery": {
-    "debug_apk_library_file_id": "libfile_3198a2873dfc8191ba5eba570c9a2663",
-    "unsigned_apk_library_file_id": "libfile_d9e4f3a47a6881918e1c3718eaf06425",
-    "source_library_file_id": "libfile_cee5b75ae49c8191b703ddf9e50360f8",
-    "evidence_library_file_id": "libfile_355325136590819195d8c5d28a320540",
-    "scope": "Engineering preview, not accepted production or compatible permanent update"
+    "apk": {
+      "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV8_DEBUG_ISOLATED_TEST_ONLY.apk",
+      "bytes": 23804095,
+      "sha256": "c63d9342956c084ea87eb44a9254a4e72d2ec138b78541dcae2555e2230dfc0d"
+    },
+    "application_id": "com.makeuphouse.advisor.engineering",
+    "actual_version_name": "3.2.0-dev.8-test",
+    "version_code": 13,
+    "arm64_elf_16kb_zip_integrity": "PASS in CI",
+    "source_archive_sha256": "78267313f183ce1004f061c11a3bdcfcf626c552c4a3d58609d1f5f618a37e5a",
+    "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
+    "owner_installation": "DO_NOT_UNINSTALL_OWNER_APP; certificate differs fromdev7"
   },
-  "authorization": "V6.8 — INTELLIGENCE FIRST / DEBUG FIRST",
+  "authorization": "V7.9",
   "active_source_checkpoint_v69": {
     "version_name": "3.2.0-dev.4",
     "version_code": 9,
@@ -329,5 +311,12 @@
     "debug_identity": "dev7privatekey notfound; branch-scoped CIcache+publicpin+independentrunner restore check implemented; notyetexecuted",
     "production_signing": "DEFERRED_BY_OWNER",
     "next": "Publish checkpoint and run actual Android Gradle/build/provider instrumentation where available; recover exact APK. Preserve first bootstrap public debug certificate pin. Continue raw LayerA and remaining independent scientific/runtime work; no Gate05PASS without actual Android restore/inference."
+  },
+  "v79": {
+    "ssot": "docs/v3.2/v79/state.json",
+    "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
+    "build_run": 46221924064,
+    "no_model_promotion": true,
+    "field": "NOT TESTED"
   }
 }

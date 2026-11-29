@@ -1,0 +1,18 @@
+{
+  "scope": "Actual Host native cached2B raw Arabic dialogue; matched new cases, synthetic previous assistant question; no JSON grammar, tools, orchestration or app validation; not Android acceptance",
+  "calls": 2,
+  "cap": 256,
+  "sampling": "same native diagnostic greedy baseline",
+  "cases": [
+    {
+      "id": "new-preference-ack",
+      "question": "أنا أفضل العبوة الصغيرة والقوام الجِل؛ هذه تفضيلات فقط، لا تختار لي منتجًا الآن."
+    },
+    {
+      "id": "new-yemeni-correction-ack",
+      "previous": "كنت أفضّل العبوة الصغيرة والقوام الجل.",
+      "question": "عدّلت طلبي: العبوة الكبيرة بدل الصغيرة، وخلي القوام جل زي ما قلت لك. ما أبغاش ترشيح الآن."
+    }
+  ],
+  "source_commit": "952972cc9a6979b650870f174820f49645c290bc"
+}

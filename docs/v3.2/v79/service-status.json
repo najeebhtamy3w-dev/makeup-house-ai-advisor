@@ -1,0 +1,32 @@
+{
+  "status": "TESTED",
+  "result": "8/8 PASS;0 failures/errors/skipped",
+  "test_level": "Robolectric SDK35 Host simulation",
+  "production_changed": false,
+  "command": "mvn -o -B -ntp -f tests/android-provider/pom.xml -Dtest=ModelDownloadServiceLifecycleTest test",
+  "environment": "OpenJDK21;Maven3.9.9;Robolectric4.14.1;android-all15-robolectric-12650502;instrumented15-robolectric-12650502-i7",
+  "cases": [
+    "foreground promotion/progress/Arabic Pause with POST_NOTIFICATIONS denied",
+    "actual emitted PendingIntent dispatch; owner cancellation once",
+    "completion detaches callback before destroy",
+    "stale Pause preserves newer transfer owner",
+    "delayed older destroy preserves queued newer owner",
+    "direct API35 timeout callback cancellation",
+    "startup rejection clears reservation without false promotion",
+    "duplicate begin preserves original owner/callback"
+  ],
+  "boundaries": [
+    "Actual production service class executes; start/stop scheduling, permission/FGS policy and notification visibility simulated by Robolectric",
+    "Timeout callback invoked directly; six-hour Android dataSync budget not measured",
+    "Not Samsung/USB/network download/inference/airplane/reinstall acceptance",
+    "No production behavior edited; compile dependency expanded to API35 because service overrides API35 method"
+  ],
+  "initial_environment_failure": "First run could not fetch SDK35 instrumentation artifact. Exact Maven Central pom/jar prefetched via runtime network with SHA512 verification; final focused run offline succeeded. Preserved initial log separately.",
+  "sha256": {
+    "android/app/src/main/java/com/makeuphouse/advisor/ModelDownloadService.java": "7b6a8ae7aae17d1998887ef04f4c18838caeeccffd3289c60725fd2265dc94d8",
+    "tests/android-provider/src/test/java/com/makeuphouse/advisor/ModelDownloadServiceLifecycleTest.java": "46e0ef07643b4a1421a2f8a51ae410f13f9cbffb6962eafeb209620605ecf32a",
+    "tests/android-provider/pom.xml": "25fb5272c4e8951e5792dd2507b6511e7506efbf73755da8bd41cd636c53369c"
+  },
+  "raw_log": "docs/v3.2/v79/service-lifecycle.log",
+  "physical_android_fgs_policy": "NOT TESTED"
+}

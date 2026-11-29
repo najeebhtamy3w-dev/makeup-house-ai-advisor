@@ -32,3 +32,5 @@ See `docs/v3.2/v70-resumed/state.json` and fresh logs for current source/limits.
 
 
 V7.6 current status: docs/v3.2/v76/state.json. New storage Gate05 PARTIAL pending realAndroid provider/reinstall/airplaneinference. OwnerSamsung dev7 navigation reported successful, modelinstallation FAIL and no rawinference; not a device semantic-quality judgment. No agent/science/vision PASS is upgraded. alcohol_free/oil_free now conservatively checked; narrow semantics and uncertainties retained.
+
+V7.9: Memory/Context and CriticalReview distinguish typed user-context facts from scientific claims. Usercontext cannot authorize recommendations/routines/inferences/scientific selections; focused15softwaretestsPASS. Both roles remainPARTIAL; otherroles unchanged. Actualmodel evaluation recorded separately when available.

@@ -1,0 +1,119 @@
+{
+  "platform": "Host CPU, not Android/JNI/Samsung",
+  "calls": [
+    {
+      "route": "baseline",
+      "id": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 9600.052156,
+      "generation_ms": 23019.125895,
+      "input_tokens": 800,
+      "model_load_ms": 1467.178655,
+      "tokens": 170
+    },
+    {
+      "route": "baseline",
+      "id": 2,
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 9038.590887,
+      "generation_ms": 32318.334207,
+      "input_tokens": 819,
+      "model_load_ms": 1467.178655,
+      "tokens": 251
+    },
+    {
+      "route": "baseline",
+      "id": 3,
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 11273.221362,
+      "generation_ms": 28065.846168,
+      "input_tokens": 975,
+      "model_load_ms": 1467.178655,
+      "tokens": 214
+    },
+    {
+      "route": "baseline",
+      "id": 4,
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 10212.628669,
+      "generation_ms": 14063.306466,
+      "input_tokens": 1000,
+      "model_load_ms": 1467.178655,
+      "tokens": 54
+    },
+    {
+      "route": "candidate_not_adopted",
+      "id": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 7656.457876,
+      "generation_ms": 12974.298441,
+      "input_tokens": 663,
+      "model_load_ms": 2067.363294,
+      "tokens": 72
+    },
+    {
+      "route": "candidate_not_adopted",
+      "id": 2,
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 9135.612593,
+      "generation_ms": 13874.903913,
+      "input_tokens": 840,
+      "model_load_ms": 2067.363294,
+      "tokens": 62
+    },
+    {
+      "route": "raw_control",
+      "id": "new-preference-ack",
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 1182.108076,
+      "generation_ms": 11368.081797,
+      "input_tokens": 107,
+      "model_load_ms": 2678.870668,
+      "tokens": 201
+    },
+    {
+      "route": "raw_control",
+      "id": "new-yemeni-correction-ack",
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 1457.149973,
+      "generation_ms": 5607.844841,
+      "input_tokens": 143,
+      "model_load_ms": 2678.870668,
+      "tokens": 93
+    },
+    {
+      "route": "raw_control_domain_only",
+      "id": "new-preference-ack",
+      "error": null,
+      "finish_reason": "length",
+      "first_token_ms": 1471.443373,
+      "generation_ms": 12400.873393,
+      "input_tokens": 130,
+      "model_load_ms": 2860.774084,
+      "tokens": 256
+    },
+    {
+      "route": "raw_control_domain_only",
+      "id": "new-yemeni-correction-ack",
+      "error": null,
+      "finish_reason": "stop",
+      "first_token_ms": 1704.441197,
+      "generation_ms": 5307.993743,
+      "input_tokens": 166,
+      "model_load_ms": 2860.774084,
+      "tokens": 88
+    }
+  ],
+  "native_call_count": 10,
+  "candidate_adopted": false,
+  "Gate02": "FAIL",
+  "domain_control_result": "lexical/scope improvement; first case still fabricates action and truncates, correction acknowledgement succeeds narrowly"
+}
