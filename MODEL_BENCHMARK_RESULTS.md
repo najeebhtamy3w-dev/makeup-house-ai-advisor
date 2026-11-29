@@ -37,3 +37,5 @@ V7.9 targetednewcontextseam: cachedQwen3.5-2B baseline unchanged. Actualstart/ad
 Post-dev8: exact-template/tokenizer/EOG parity reusedandverified, no newtemplateinference. JSONexample-order-only candidate2newactualHostcalls produced0acceptedanswers, notadopted. See docs/v3.2/v710/decision-order; baselineunchanged, no broadbenchmarkrerun/modelpromotion.
 
 Gemma3-4B-it newcandidateprotocol inpreparation afterproven2Bsemanticfailure andtemplateparity. No baselinechange, noAndroidacceptance, no promotion; source/licence/weights pinneddocumentation precedesboundedHostcalls.
+
+IsolatedGemma3Host probe run46247392526/source94073f3e/job141297502039 IN_PROGRESS. Fourfrozencases, officialembeddedtemplate, pinnedquantization/licence, CPUHostonly. Retrieveactualartifacts beforeanyrerun; no adoption or qualityPASS currently.

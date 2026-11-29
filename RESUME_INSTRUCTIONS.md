@@ -1,3 +1,7 @@
+# Active isolated model job
+
+Recover Gemma3 Host run46247392526/job141297502039, source94073f3e. Four raw calls only; no adoption/Android acceptance. Do not repeat this job or download baseline weights. Dev10 delivery/source1356 preserved; source provenance checkpoint47941 is newer. Separate global draft-review unit currently IN_PROGRESS locally. SSOT docs/v3.2/v79/state.json.
+
 # Latest delivered checkpoint — dev10
 
 Dev10/code15/source1356a014/build46246290344 PASS anddelivered. ActualEuropePMCsource retrieval+verifiedofflinecache0requests PASS aftergenericJATSfix; thisisnot scientificreasoningapproval. Sourceprovenancefix isnewerthanAPK and8focusedtestsPASS; do notattributeit todev10 orrebuildforit alone. Gemma3Hostcandidateprobe inpreparation, baselineunchanged/Gate02FAIL. SSOT docs/v3.2/v79/state.json. Neveruninstallownerapp; dev7certificate differs. Production signingdeferred.

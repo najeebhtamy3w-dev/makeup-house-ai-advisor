@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Publish isolatedGemma3Hostprobe aftersource/licence/protocolreview. Preservedev10 andnewersourceprovenancefix withoutanotherminorAPKbuild. Gate02FAIL; physicalSamsung/modelstorage/reinstall tests required. No owneruninstall/productionsigning.",
+  "next": "Recover Gemma3CI46247392526/job141297502039 before starting another probe or model download. In parallel finish separate manager global draft-review/CAS correction unit. Dev10delivered source1356; actualsourceacquisition/offline0networkPASS. Gate02FAIL; phone/qualifiedscientificacceptance stillpending.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -61,7 +61,17 @@
   "source_commit_role": "delivered dev10 APK source",
   "unreleased": {
     "global_source_provenance": "8 focused PASS; explicit source kind defaultunverified, legacydata preserved; newerthanAPK1356a014",
-    "gemma3_candidate": "Preparation; no modeladoption; newephemeralHostCIplanned, baselineunchanged"
+    "gemma3_candidate": {
+      "status": "CI_IN_PROGRESS; no adoption or quality acceptance",
+      "source_commit": "94073f3e78825759b6ef8c4e43a389026c9b5618",
+      "run": 46247392526,
+      "job": 141297502039,
+      "protocol": ".github/probes/gemma3-cases.json",
+      "weights_manifest": ".github/probes/gemma3-manifest.json",
+      "max_raw_calls": 4,
+      "download_scope": "one NEW candidate on CI; no baseline redownload, no phone download",
+      "baseline": "Qwen3.5-2B unchanged"
+    }
   },
   "built_not_delivered": {
     "version_name": "3.2.0-dev.9-test",
