@@ -1,3 +1,7 @@
+# Post-dev8 continuation — V7.9
+
+SSOT remains `docs/v3.2/v79/state.json`. New source fixes multi-product chat onboarding and adds explicitly requested licensed abstract reading with offline cache; these are newer than delivered dev8/source952972cc. Source now targets dev9/code14; integrated362/362, typecheck andmobilebuild PASS. Next: recover pinned DebugCI andoptional live-source result; HostXMLtransport timedout withoutcachingtext. Do not rerun completed template/failed prompt probes; Gate02 remains FAIL. No owner app uninstall/data deletion.
+
 # Active V7.9 checkpoint
 
 SSOT: `docs/v3.2/v79/state.json` supersedes earlier next-actions. Preserve verified V7.6/V7.8 work. New offline internal import, read-only SAF correction, FGS service, context provenance and Debug packaging fixes are additive. Source targets dev.8/code13; no new APK accepted yet. Run46127723597 then exposed a Java local-variable collision; corrected in952972cc. Run46221924064 PASS; dev8/code13 APK verified from source952972cc. Separate runner restored matching certificate; dev7 certificate DIFFERENT, no compatible update. Details docs/v3.2/v79/state.json. Gate02 FAIL and Gate05 PARTIAL retained. Physical Samsung/USB/airplane/reinstall acceptance remains NOT TESTED. Never uninstall owner app or delete weights.

@@ -1,0 +1,10 @@
+{
+  "production_source_sha256": "1533358fc934428064abaf694f969f88e4a9d7e33a066c611ab88c25e1742d2f",
+  "isolated_source_sha256": "411e2efe437158fc290a807cb44d46e91b59c091e7ddf0ce76f80fb2e5d279a8",
+  "binary_sha256": "84083a591c5db36b12ba271c4b4b0e985318e5378928a2fc4056497848f07b60",
+  "expected_baseline_binary_sha256": "84083a591c5db36b12ba271c4b4b0e985318e5378928a2fc4056497848f07b60",
+  "baseline_evidence": "docs/v3.2/v79/new-context-model/",
+  "max_calls": 2,
+  "production_changed": false,
+  "production_source_unchanged_after_probe": true
+}

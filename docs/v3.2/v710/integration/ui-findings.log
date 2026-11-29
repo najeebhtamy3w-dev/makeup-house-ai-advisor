@@ -1,0 +1,11 @@
+✔ licensed source panel fetches only after click and labels offline text as unreviewed data (3.968251ms)
+✔ blocked, missing and mismatched source text cannot be displayed as a licensed abstract (3.320481ms)
+✔ conflicted or missing publication identity blocks source retrieval before any request (1.648649ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.230441

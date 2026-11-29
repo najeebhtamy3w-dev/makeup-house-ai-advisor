@@ -1,0 +1,38 @@
+✔ phone SHA256 matches standard vectors and Node for Arabic and byte chunks (4.739703ms)
+✔ phone SHA256 rejects unknown algorithms and reuse after digest (0.614287ms)
+✔ licensed findings route requires authentication, strict public identifiers and external consent (252.756888ms)
+✔ authenticated HTTP reads verified licensed cached text with zero external requests and no scientific promotion (207.64691ms)
+✔ licensed source panel fetches only after click and labels offline text as unreviewed data (4.391894ms)
+✔ blocked, missing and mismatched source text cannot be displayed as a licensed abstract (5.007653ms)
+✔ conflicted or missing publication identity blocks source retrieval before any request (2.476335ms)
+✔ licensed exact-identity abstract is unreviewed source text; offline cache revalidates and opens zero network connections (39.128069ms)
+✔ consent disabled, invalid identifier, pre-abort and metadata conflict never open network (20.187005ms)
+✔ OA alone, NC/ND, mixed licensing and differing explicit licence version cannot authorise reuse (121.201874ms)
+✔ core and XML PMID/PMC/DOI/title identities must agree, even if file claims an allowed licence (97.825081ms)
+✔ retraction, corrections, concerns and existing cross-index quarantine block text, including cached text (70.460518ms)
+✔ cached body corruption or a requested DOI mismatch never yields offline text (17.234501ms)
+✔ body fetch cancellation/deadline is bounded even if a fetch implementation ignores its signal (35.808323ms)
+✔ XML subset rejects entities, duplicate IDs and missing abstract; CC0 metadata and article terms must agree (1.269792ms)
+✔ real existing metadata uses semicolon publication types; normal rows stay usable and correction rows quarantine (16.57522ms)
+✔ daily request cap blocks before network and oversized XML is never cached (18.447356ms)
+✔ actual streaming Response cancels on byte overflow before buffering whole XML and never caches (28.170749ms)
+✔ stream content-length precheck and external abort both cancel body readers (33.18825ms)
+✔ main navigation and historical intel alias resolve the same consultation function (2.810299ms)
+✔ primary UI submits to unified endpoint, retains returned session, and never uses legacy status (19.700376ms)
+✔ native actual status controls activation text and manager-only settings link (19.669289ms)
+✔ unknown native status stays unknown instead of claiming a missing or active model (3.024971ms)
+✔ fallback is explicit and zero model calls are never presented as generated success (1.935996ms)
+✔ safety referral remains visible before conversational text and evidence stays collapsed (3.379882ms)
+✔ reset deletes owned consultation session and clears the visible conversation (10.330805ms)
+✔ recommendations use actual stored local thumbnail IDs and never invent global product images (3.230304ms)
+✔ last operation failure cannot be presented as ready despite loaded weights (3.041741ms)
+✔ saved context UI explicitly saves, restores archived turns and uses the restored session on follow-up (11.626026ms)
+✔ research metadata is rendered once and excluded integrity records have a visible warning (2.196893ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1126.911321

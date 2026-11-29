@@ -1,0 +1,30 @@
+{
+  "status": "READ_ONLY_PARITY_CHECK",
+  "model_bytes": 1280835840,
+  "metadata": {
+    "general.architecture": "qwen35",
+    "tokenizer.ggml.model": "gpt2",
+    "tokenizer.ggml.pre": "qwen35",
+    "tokenizer.ggml.eos_token_id": 248046,
+    "tokenizer.ggml.padding_token_id": 248055
+  },
+  "template_sha256": "7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67",
+  "matches_preserved_v64_template": true,
+  "current_request_closed_think_prefix_matches_embedded_default": true,
+  "template_enable_thinking_control": "explicit true opens think; false/undefined emits closed prefix",
+  "no_think_marker": "application adds literal user data; not a Qwen3.5 Jinja control; no evidence it is the root cause",
+  "tokenizer_add_bos_metadata": null,
+  "tokenizer_add_eos_metadata": null,
+  "native_tokenizer": "llama_tokenize(add_special=true,parse_special=true) both sizing and actual calls",
+  "native_stop": "llama_vocab_is_eog(vocab,tok), pinned backend recognizes im_end",
+  "retained_load_log": "docs/v3.2/v79/new-context-model/native-stderr.log lines143-158: EOS/EOT248046im_end; EOG includesim_end",
+  "no_template_or_native_fix_justified": true,
+  "new_model_calls": 0,
+  "downloads": 0,
+  "production_changes": 0,
+  "scope": "Current text system/user path; not Native XML tools, Android/JNI or intelligence acceptance",
+  "prior_findings_reused": [
+    "docs/v3.2/native-grounded-dialogue-v64-evidence/template-inspection.json",
+    "docs/v3.2/native-grounded-dialogue-v64-evidence/GROUNDED_DIALOGUE_REPORT_AR.md"
+  ]
+}

@@ -318,5 +318,19 @@
     "build_run": 46221924064,
     "no_model_promotion": true,
     "field": "NOT TESTED"
+  },
+  "pending_engineering": {
+    "version_name": "3.2.0-dev.9-test",
+    "version_code": 14,
+    "status": "SOURCE_FROZEN_NOT_DELIVERED",
+    "base_progress_commit": "76ee00c7c6e66cbc65d3ca08377c6e40f4d4c401",
+    "software_regression": "362/362 PASS",
+    "functional_delta": [
+      "safe multi-product chat onboarding and image retries",
+      "explicit licensed research abstract reading with verified offline cache",
+      "mobile SHA256 compatibility"
+    ],
+    "model_quality": "Gate02 FAIL; failed JSONorder candidate NOTADOPTED",
+    "physical_samsung": "NOT TESTED"
   }
 }

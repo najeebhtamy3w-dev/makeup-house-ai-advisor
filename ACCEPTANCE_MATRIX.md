@@ -40,3 +40,5 @@ See `docs/v3.2/v70-resumed/state.json` and fresh logs for current source/limits.
 V7.6 current status: docs/v3.2/v76/state.json. New storage Gate05 PARTIAL pending realAndroid provider/reinstall/airplaneinference. OwnerSamsung dev7 navigation reported successful, modelinstallation FAIL and no rawinference; not a device semantic-quality judgment. No agent/science/vision PASS is upgraded. alcohol_free/oil_free now conservatively checked; narrow semantics and uncertainties retained.
 
 V7.9 delta:339/339 software tests retained; offline import9 realHost checks with NETWORK_REQUESTS=0; PersistentModelStore8 RobolectricSDK35 provider cases PASS. Context provenance15focusedPASS does not establish modelsemanticquality. Gate01PARTIAL,Gate02FAIL,Gate03/04PARTIAL,Gate05PARTIAL. ActualSamsung USBdetach/reboot/reinstall/airplaneinference NOTTESTED. SSOT docs/v3.2/v79/state.json.
+
+Post-dev8: onboarding19focusedPASS; licensedretrieval12modulePASS, sourceUI/routes/SHA256 testsPASS; no scientific promotion. ActualJSON-order experiment2callsFAIL andNOTADOPTED; templateparityreuse confirmsno justifiedNativechange. Gate02FAIL; Gate01/03/04/05PARTIAL; fieldNOTTESTED.

@@ -20,7 +20,8 @@ function harness(options:any={}) {
     thumb:(product:any)=>new Element('img',{src:'/api/images/'+product.primary_image_id+'?size=thumb'}),h:(tag:string,props:any,...children:any[])=>new Element(tag,props??{},...children),fill:(e:Element,...children:any[])=>e.replaceChildren(...children),skeleton:()=>new Element('skeleton'),errorBox:(message:any)=>new Element('error',{},message),toast:()=>{},busy:async(_b:any,f:Function)=>f(),emptyState:()=>new Element('empty'),
     window:{addEventListener:(n:any,f:any)=>listeners.set(n,f),removeEventListener:(n:any)=>listeners.delete(n),...(options.native?{MHLocalAI:{available:true,call:async(action:string)=>{nativeCalls.push(action);if(action==='status'){if(options.statusError)throw Error('status failed');return latestStatus;}return{};}}}:{})},
   };
-  const source=readFileSync(new URL('../web/js/views-intel.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/export /g,'');vm.runInNewContext(source+'\nthis.show=intel;this.render=renderUnifiedAnswer;',context);
+  const helper=readFileSync(new URL('../web/js/research-findings-panel.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/export /g,'');
+  const source=readFileSync(new URL('../web/js/views-intel.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/export /g,'');vm.runInNewContext(helper+'\n'+source+'\nthis.show=intel;this.render=renderUnifiedAnswer;',context);
   return{context,calls,nativeCalls,root:new Element('root'),text,walk};
 }
 test('main navigation and historical intel alias resolve the same consultation function',()=>{

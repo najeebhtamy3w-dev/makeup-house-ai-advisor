@@ -1,0 +1,48 @@
+{
+  "status": "IMPLEMENTED;focusedTESTED",
+  "tests": "12/12 PASS;0fail/errors/skips",
+  "scope": "Licensed source abstract retrieval/cache, not autonomous synthesis or scientific acceptance",
+  "files": [
+    "server/src/intelligence/research-findings.ts",
+    "tests/research-findings.test.ts"
+  ],
+  "sha256": {
+    "server/src/intelligence/research-findings.ts": "d41970d79a9b3ccb939902dee028f68e37de5a10f332d6f8abeaa5c9c55062df",
+    "tests/research-findings.test.ts": "e5dd10d5b60b61090875b25d51b6db35f5c1d0e8fc5cbe528871d6708ff849a2"
+  },
+  "rights_policy": "Only matching explicit CC-BY or CC0 metadata and fullTextXML terms; NC/ND/SA/unknown excluded by this implementation",
+  "identity": "MED PMID + PMC + DOI if present + title; flagged/retracted/corrected/conflicted records quarantined",
+  "storage": "Existing knowledge_cache namespace findings:v1; no migration or approved knowledge writes. Reparse/hash/license/identity/age checks on offline reuse; local checksum is not remote provenance attestation.",
+  "network": "Official EuropePMC REST URLs only, max2requests/document;300dailyrequestcap;8-30sdeadline;realReadableStream incrementalbytecap core250KB/XML1MB; legacytext-only adapters postreadlimit",
+  "live_observation": {
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39113291%20AND%20SRC:MED&format=json&resultType=core",
+    "method": "One actual urllib officialAPI request; response inspected, abstract intentionally not persisted",
+    "pmid": "39113291",
+    "doi": "10.1111/ics.12972",
+    "isOpenAccess": "N",
+    "license": "cc by-nc-nd",
+    "pmcid": "not supplied",
+    "conclusion": "Negative rights sample: not eligible. Not a live successful module/XML fetch. No extra article request performed."
+  },
+  "positive_xml_acceptance": "Synthetic licensed JATS fixtures only; no live positive article/qualified review/model-synthesis/device acceptance",
+  "official_sources": [
+    "https://dev.europepmc.org/RestfulWebService",
+    "https://dev.europepmc.org/Copyright",
+    "https://dev.europepmc.org/downloads/openaccess"
+  ],
+  "positive_live_attempt": {
+    "status": "BLOCKED:actual30seconddeadline",
+    "discovery_requests": 1,
+    "module_requests": 2,
+    "selected": {
+      "pmid": "43075152",
+      "doi": "10.1039/d6ra05909k"
+    },
+    "core": "HTTP200;eligiblemetadata parsed before requesting XML",
+    "fullTextXML": "Attempted; no response before deadline; no XML parsing success asserted",
+    "result": "cancelled_or_deadline;documentnull;no source cached",
+    "offline_reuse": "NOT_RUN because no successful live document",
+    "retry_or_second_candidate": false,
+    "request_log_limit": "transportwrapper persisted HTTP response metadata only; pending fullTextXML request did not reach that logging point. Final module request counter2 and run.log count2 preserve attempted budget."
+  }
+}

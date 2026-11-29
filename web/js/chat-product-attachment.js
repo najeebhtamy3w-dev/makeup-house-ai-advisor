@@ -28,7 +28,7 @@ export async function detectAttachmentBarcodes(blob) {
 export async function openChatProductAttachment({ onContext = () => {}, onStored = () => {} } = {}) {
   const me = await api('GET', '/api/auth/me');
   const isManager = me?.user?.role === 'manager';
-  let selected, origin = 'upload', previewUrl, prepared, requestRef, savedProduct, uploaded = false, running = false, closed = false;
+  let selected, origin = 'upload', previewUrl, prepared, requestRef, savedProduct, uploaded = false, completed = false, running = false, closed = false;
   const note = h('p', { role: 'status', 'aria-live': 'polite' }), photo = h('div', { id: 'chat-attachment-preview' }), matches = h('div', { id: 'chat-attachment-matches' }), draftSummary = h('div', { id: 'chat-attachment-draft' }), stored = h('div', { id: 'chat-attachment-stored' });
   const name = h('input', { maxlength: 200, id: 'chat-product-name' }), brand = h('input', { maxlength: 120, id: 'chat-product-brand' }), barcode = h('input', { maxlength: 40, inputmode: 'text', id: 'chat-product-barcode' }), size = h('input', { maxlength: 60, id: 'chat-product-size' }), ingredients = h('textarea', { maxlength: 5000, rows: 4, id: 'chat-product-inci', placeholder: 'انسخ قائمة INCI كما تظهر على العبوة؛ لا تستنتج بيانات غير مقروءة.' }), sourceUrl = h('input', { type: 'url', maxlength: 500, id: 'chat-product-source', placeholder: 'رابط HTTPS اختياري من الشركة أو مصدر موثق' });
   const dataOrigin = select([['employee_input','إدخال الموظف'],['package_transcription','نقل يدوي من العبوة'],['manufacturer_information','معلومات الشركة']], 'employee_input', { id: 'chat-data-origin' });
@@ -39,6 +39,16 @@ export async function openChatProductAttachment({ onContext = () => {}, onStored
   const visionOutput=h('div',{id:'chat-vision-output'});
   const fields = [name,brand,barcode,size,ingredients,sourceUrl];
   const invalidate = () => { prepared = undefined; requestRef = undefined; confirmed.checked = false; fill(draftSummary); };
+  const resetForAnotherProduct = () => {
+    savedProduct = undefined; uploaded = false; completed = false; selected = undefined; origin = 'upload';
+    for (const f of fields) { f.value = ''; f.disabled = false; }
+    dataOrigin.value = 'employee_input'; dataOrigin.disabled = false; kind.value = 'front'; ocrText.value = '';
+    if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = undefined;
+    invalidate(); fill(photo); fill(matches); fill(stored); fill(ocrOutput); fill(visionOutput);
+    newProductButton.disabled = true; fill(note, 'بدأت مسودة منتج آخر؛ المنتج والصور المحفوظة سابقًا لم تتغير.');
+  };
+  const newProductButton = h('button', { type: 'button', class: 'btn sm out', disabled: true, onclick: () => { if (!running) resetForAnotherProduct(); } }, 'إضافة منتج آخر');
+  newProductButton.disabled = true;
   for (const f of fields) f.addEventListener('input', invalidate);
   dataOrigin.addEventListener('change', invalidate);
   const readDraft = () => ({ name: name.value.trim(), brand: brand.value.trim(), barcode: barcode.value.trim(), size: size.value.trim(), ingredients: ingredients.value.trim(), source_url: sourceUrl.value.trim(), origin: dataOrigin.value });
@@ -78,9 +88,11 @@ export async function openChatProductAttachment({ onContext = () => {}, onStored
     if (!processed?.blob?.size || processed.blob.size > PROCESSED_MAX) throw new Error('حجم الصورة بعد الضغط يجب ألا يتجاوز 2 ميغابايت.');
     const inspection = await api('POST', '/api/intelligence/attachments/inspect-image', processed.blob, { raw: true });
     if (closed) return;
+    if (savedProduct && (completed || uploaded)) resetForAnotherProduct();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     selected = processed; origin = from; invalidate(); fill(matches); fill(stored); fill(ocrOutput); fill(visionOutput); previewUrl = URL.createObjectURL(processed.blob);
     fill(photo, h('img', { src: previewUrl, alt: 'معاينة محلية للصورة المختارة', style: 'max-width:100%;max-height:220px;object-fit:contain' }), h('p', { class: 'tiny muted' }, `${inspection.width ?? '?'}×${inspection.height ?? '?'} · ${Math.round(inspection.size / 1024)} ك.ب — فحص ملف فقط؛ لم يُستخرج اسم أو INCI من الصورة.`));
+    if (savedProduct) { fill(note, 'هذه صورة بديلة للمنتج المحفوظ الذي تعذر رفع صورته. راجع مطابقتها ثم أعد المعاينة والتأكيد؛ لن يُنشأ منتج آخر.'); return; }
     const decoded = await detectAttachmentBarcodes(processed.blob);
     if (closed) return;
     if (decoded.codes.length === 1) { barcode.value = decoded.codes[0]; await lookup(); fill(note, 'فُك كود من الصورة وبُحث عنه محليًا. لم يُنفذ OCR أو فهم بصري للمكونات.'); }
@@ -110,9 +122,9 @@ export async function openChatProductAttachment({ onContext = () => {}, onStored
     if (!isManager) throw new Error('حفظ المسودة للمدير فقط.');
     if (!prepared || !confirmed.checked) throw new Error('عاين المسودة وأكد بياناتها صراحة قبل الحفظ.');
     if (prepared.duplicate?.length) throw new Error('الكود موجود مسبقًا؛ ابحث عن السجل الموجود واربط الصورة به.');
-    if (!savedProduct) { savedProduct = await api('POST', '/api/intelligence/product-drafts/confirm', { confirmed: true, client_ref: requestRef, draft: prepared.draft }); fields.forEach(f => { f.disabled = true; }); dataOrigin.disabled = true; }
+    if (!savedProduct) { savedProduct = await api('POST', '/api/intelligence/product-drafts/confirm', { confirmed: true, client_ref: requestRef, draft: prepared.draft }); fields.forEach(f => { f.disabled = true; }); dataOrigin.disabled = true; newProductButton.disabled = false; }
     if (selected && !uploaded) { await uploadImage(savedProduct.id, { blob: selected.blob, origin, kind: kind.value }); uploaded = true; }
-    const images = await showStored(savedProduct.id); fill(note, 'حُفظت مسودة تحتاج مراجعة' + (uploaded ? ' مع صورة فعلية.' : '.') + ' لا يثبت الحفظ أصالة المنتج أو توفره أو اعتماده العلمي.');
+    const images = await showStored(savedProduct.id); completed = true; fill(note, 'حُفظت مسودة تحتاج مراجعة' + (uploaded ? ' مع صورة فعلية.' : '.') + ' لا يثبت الحفظ أصالة المنتج أو توفره أو اعتماده العلمي.');
     onStored({ product_id: savedProduct.id, name: prepared.draft.name, images, verification: 'review' });
   };
   const useContext = () => { if (!name.value.trim() && !ingredients.value.trim()) { fill(note, 'أدخل اسمًا أو قائمة مكونات مقروءة قبل استخدام المعلومات.'); return; } const context = attachmentConsultationText(readDraft()); if (context.length > 1000) { fill(note, 'المعلومات أطول من حد رسالة الاستشارة (1000 حرف). لم تُختصر أو تُرسل خفية؛ راجع الحقول واستخدم سؤالًا أقصر، ويمكن للمدير حفظ المسودة الكاملة للمراجعة.'); return; } onContext(context); close(); };
@@ -124,7 +136,7 @@ export async function openChatProductAttachment({ onContext = () => {}, onStored
     field('الباركود أو الكود', barcode), h('button', { type: 'button', class: 'btn sm out', onclick: () => run(lookup) }, 'بحث الكود محليًا'), matches,
     field('اسم المنتج المنقول من العبوة', name), field('العلامة', brand), field('الحجم', size), field('المكونات INCI كما نُقلت', ingredients), field('رابط مصدر اختياري', sourceUrl), field('مصدر البيانات الذي تؤكده', dataOrigin),
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn sm out', onclick: () => run(previewDraft) }, 'معاينة مسودة المعلومات'), h('button', { type: 'button', class: 'btn sm', onclick: useContext }, 'استخدام المعلومات في السؤال')), draftSummary,
-    isManager ? h('div', {}, h('label', {}, confirmed, ' أؤكد صحة نقل البيانات وأريد حفظ مسودة تحتاج مراجعة.'), h('button', { type: 'button', class: 'btn sm out', onclick: () => run(saveDraft) }, 'حفظ المسودة والصورة بعد التأكيد')) : h('p', { class: 'tiny muted' }, 'يمكنك الفحص والبحث واستخدام المعلومات؛ حفظ المسودة والصورة من هذه الشاشة للمدير فقط.'),
+    isManager ? h('div', {}, h('label', {}, confirmed, ' أؤكد صحة نقل البيانات وربط الصورة المحددة بهذا المنتج، وأريد حفظ مسودة تحتاج مراجعة.'), h('button', { type: 'button', class: 'btn sm out', onclick: () => run(saveDraft) }, 'حفظ المسودة والصورة بعد التأكيد'), newProductButton) : h('p', { class: 'tiny muted' }, 'يمكنك الفحص والبحث واستخدام المعلومات؛ حفظ المسودة والصورة من هذه الشاشة للمدير فقط.'),
     note, stored, h('button', { type: 'button', class: 'btn out', onclick: close }, 'إغلاق')));
   document.body.append(sheet); window.addEventListener('hashchange', onLeave, { once: true });
   return { element: sheet, close };

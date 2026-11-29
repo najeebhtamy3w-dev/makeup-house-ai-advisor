@@ -1,0 +1,26 @@
+{
+  "slice": "Safe multi-product chat onboarding continuation and retry content identity",
+  "base_remote": "76ee00c7c6e66cbc65d3ca08377c6e40f4d4c401",
+  "status": "TESTED",
+  "focused_tests": "19/19 PASS;0fail/skips",
+  "before_fix": "Two new regression assertions reproduced stale saved-product state and mismatched idempotency request returning200",
+  "actual_integration": "VM DOM/image-processing adapter→real HTTP route→isolated SQLite DB;two products,two image BLOB rows,audit;interrupted first upload replaced and reconfirmed with same productID",
+  "ui": "Completed product→new image starts fresh editable draft. Incomplete image upload→replacement image retains productID/identity, requires new preview+confirmation. Explicitnew-product action resets. Original products/images untouched.",
+  "server": "Existing audit stores deterministic HMAC-SHA256 fingerprint with public domain separator; same-ref changed validated fields reject409; identical retries and legacy audit records preserved. No migration. Existing mobile crypto subset used.",
+  "production_models": "No model calls/prompt changes",
+  "acceptance_limits": [
+    "Synthetic header-only PNG fixtures and image/DOM adapters; not decoded real photos",
+    "No OCR/VLM identity or scientific quality acceptance",
+    "Not physical Samsung/device migration acceptance"
+  ],
+  "files_sha256": {
+    "web/js/chat-product-attachment.js": "ca710e4f20f349f77f21e089efe59678b8b23afece464e8c73050167ae6c76b8",
+    "server/src/intelligence/product-attachments.ts": "7c92f9317a8d6c3d148b3029d73b40b4a148d98fd0d4a4e4a61912ce2f4750c3",
+    "tests/chat-product-attachment-ui.test.ts": "4f632d6214053a43f42f9b2a2832e4b20a67cb2cb401c1687fe261a0ab034df7",
+    "tests/intelligence-product-attachments.test.ts": "ca4827c268699418919d041fd76aec93772311094e8485770e5dc2405d6b1375"
+  },
+  "typecheck": "PASS;exit0",
+  "mobile_build": "PASS;exit0",
+  "focused_command": "node --no-warnings --import tsx --test tests/intelligence-product-attachments.test.ts tests/chat-product-attachment-ui.test.ts",
+  "focused_exit": 0
+}

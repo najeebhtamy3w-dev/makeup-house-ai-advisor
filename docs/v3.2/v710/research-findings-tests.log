@@ -1,0 +1,20 @@
+✔ licensed exact-identity abstract is unreviewed source text; offline cache revalidates and opens zero network connections (34.313739ms)
+✔ consent disabled, invalid identifier, pre-abort and metadata conflict never open network (20.404055ms)
+✔ OA alone, NC/ND, mixed licensing and differing explicit licence version cannot authorise reuse (107.56847ms)
+✔ core and XML PMID/PMC/DOI/title identities must agree, even if file claims an allowed licence (112.597907ms)
+✔ retraction, corrections, concerns and existing cross-index quarantine block text, including cached text (67.551899ms)
+✔ cached body corruption or a requested DOI mismatch never yields offline text (28.708037ms)
+✔ body fetch cancellation/deadline is bounded even if a fetch implementation ignores its signal (102.017582ms)
+✔ XML subset rejects entities, duplicate IDs and missing abstract; CC0 metadata and article terms must agree (1.580893ms)
+✔ real existing metadata uses semicolon publication types; normal rows stay usable and correction rows quarantine (19.375554ms)
+✔ daily request cap blocks before network and oversized XML is never cached (22.311178ms)
+✔ actual streaming Response cancels on byte overflow before buffering whole XML and never caches (31.301072ms)
+✔ stream content-length precheck and external abort both cancel body readers (41.901523ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1040.865964

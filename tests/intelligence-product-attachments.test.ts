@@ -74,3 +74,26 @@ test('product/image memory persists after DB close and reopen; no model-specific
  db.close();db=openDb(path);assert.equal(resolveBarcodeIdentity(db,EAN).matches[0]?.id,saved.id);const restored=getStoredProductImages(db,saved.id);assert.equal(restored.status,'stored');assert.equal(restored.images[0]?.id,imageId);assert.deepEqual(new Uint8Array((db.prepare('SELECT bytes FROM product_images WHERE id=?').get(imageId) as {bytes:Uint8Array}).bytes),new Uint8Array(bytes));
  }finally{db.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('confirmed draft idempotency cannot reuse a prior product for changed supplied information',async()=>{
+ const t=await boot();try{
+  const body={confirmed:true,client_ref:'confirmed-content-key-001',draft};
+  const first=await t.call('POST','/api/intelligence/product-drafts/confirm',{token:t.manager,body});assert.equal(first.status,200);
+  for(const change of [{name:'منتج مختلف'},{ingredients:'Aqua, Parfum'},{source_url:'https://example.test/other'},{origin:'employee_input'}]){
+   const altered=await t.call('POST','/api/intelligence/product-drafts/confirm',{token:t.manager,body:{...body,draft:{...draft,...change}}});assert.equal(altered.status,409,'a content-changed retry must not resolve the first product');
+  }
+  const retry=await t.call('POST','/api/intelligence/product-drafts/confirm',{token:t.manager,body});assert.equal(retry.status,200);assert.equal(retry.json.id,first.json.id);
+  assert.equal((t.db.prepare('SELECT count(*) n FROM products').get() as {n:number}).n,1);
+  assert.equal((t.db.prepare("SELECT count(*) n FROM audit_log WHERE action='confirmed_attachment_draft'").get() as {n:number}).n,1);
+ }finally{await t.close();}
+});
+
+test('legacy confirmed drafts retain identical retry support without admitting changed content',async()=>{
+ const t=await boot();try{
+  const body={confirmed:true,client_ref:'legacy-draft-retry-001',draft};const first=await t.call('POST','/api/intelligence/product-drafts/confirm',{token:t.manager,body});assert.equal(first.status,200);
+  const row=t.db.prepare("SELECT id,detail FROM audit_log WHERE action='confirmed_attachment_draft'").get() as {id:number;detail:string};const detail=JSON.parse(row.detail);delete detail.draft_fingerprint;t.db.prepare('UPDATE audit_log SET detail=? WHERE id=?').run(JSON.stringify(detail),row.id);
+  const repeat=await t.call('POST','/api/intelligence/product-drafts/confirm',{token:t.manager,body});assert.equal(repeat.status,200);assert.equal(repeat.json.id,first.json.id);
+  const changed=await t.call('POST','/api/intelligence/product-drafts/confirm',{token:t.manager,body:{...body,draft:{...draft,brand:'ANOTHER'}}});assert.equal(changed.status,409);
+  assert.equal((t.db.prepare('SELECT count(*) n FROM products').get() as {n:number}).n,1);
+ }finally{await t.close();}
+});

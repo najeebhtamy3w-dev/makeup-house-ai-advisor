@@ -68,6 +68,8 @@ bash scripts/test-resumable-download.sh 2>&1 | tee "$OUTPUT/logs/resumable-downl
 bash scripts/test-offline-import.sh 2>&1 | tee "$OUTPUT/logs/offline-import-tests.log"
 python3 -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee "$OUTPUT/logs/ocr-integrity-tests.log"
 npm run typecheck 2>&1 | tee "$OUTPUT/logs/typecheck.log"
+# Separate optional evidence: network failure never becomes source-reading acceptance or blocks Debug delivery.
+node --no-warnings --import tsx scripts/probe-licensed-source.mts --online-probe "$OUTPUT" 2>&1 | tee "$OUTPUT/logs/source-findings-live.log"
 npm run android:sync 2>&1 | tee "$OUTPUT/logs/android-sync.log"
 python3 scripts/prepare-ocr-assets.py 2>&1 | tee "$OUTPUT/logs/ocr-assets.log"
 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1' 2>&1 | tee "$OUTPUT/logs/sdk-packages.log"

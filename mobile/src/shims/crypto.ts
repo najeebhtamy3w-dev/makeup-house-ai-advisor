@@ -24,8 +24,30 @@ export function createHmac(alg: string, key: string | Uint8Array) {
   };
   return api;
 }
+/** Streaming SHA-256 for source-text/cache integrity; byte-compatible with Node. */
+class SHA256Hash {
+  private readonly state = sha256.create();
+  private finished = false;
+  update(data: string | Uint8Array): this {
+    if (this.finished) throw new Error('Hash already finalized');
+    this.state.update(bytes(data));
+    return this;
+  }
+  digest(): Buffer;
+  digest(encoding: 'hex' | 'base64url'): string;
+  digest(encoding?: 'hex' | 'base64url'): Buffer | string {
+    if (this.finished) throw new Error('Hash already finalized');
+    this.finished = true;
+    const result = Buffer.from(this.state.digest());
+    return encoding ? result.toString(encoding) : result;
+  }
+}
+export function createHash(algorithm: string): SHA256Hash {
+  if (algorithm.toLowerCase() !== 'sha256') throw new Error('only sha256 is supported');
+  return new SHA256Hash();
+}
 export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) throw new RangeError('Input buffers must have the same byte length');
   let d = 0; for (let i = 0; i < a.length; i++) d |= a[i]! ^ b[i]!; return d === 0;
 }
-export default { randomBytes, scryptSync, createHmac, timingSafeEqual };
+export default { randomBytes, scryptSync, createHmac, createHash, timingSafeEqual };

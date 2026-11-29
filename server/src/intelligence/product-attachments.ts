@@ -1,6 +1,7 @@
 /** Product memory helpers: actual stored images/identity and explicitly confirmed drafts.
  * Camera bytes are not interpreted as vision/OCR. Existing image storage/limits/auth remain authoritative. */
 import { z } from 'zod';
+import { createHmac } from 'node:crypto';
 import { audit, now, type DB } from '../db.ts';
 import { HttpError, route, type User } from '../http.ts';
 import { listImages, validateImage, MAX_IMAGE_BYTES, MAX_IMAGES_PER_PRODUCT } from '../images.ts';
@@ -17,6 +18,8 @@ const Draft=z.object({
  origin:z.enum(['package_transcription','manufacturer_information','employee_input']).default('employee_input'),
 }).strict();
 export type ProductAttachmentDraft=z.infer<typeof Draft>;
+// Public domain separation for content identity, not authentication. Uses the existing Node/Android crypto subset.
+const draftFingerprint=(draft:ProductAttachmentDraft)=>createHmac('sha256','makeup-house:confirmed-attachment:v1').update(JSON.stringify(draft)).digest('hex');
 
 function safeId(id:number){if(!Number.isSafeInteger(id)||!id)throw new HttpError(400,'معرّف منتج غير صالح');return id;}
 function validPrimaryBarcode(raw:string){const code=normalizeBarcode(raw);if(code&&!gtinValid(code))throw new HttpError(400,'الباركود غير صالح؛ تأكد من النص ورقم التحقق');return code;}
@@ -62,7 +65,15 @@ export function saveConfirmedProductAttachmentDraft(db:DB,user:User,input:unknow
  const request=z.object({confirmed:z.literal(true),client_ref:z.string().regex(/^[A-Za-z0-9-]{8,64}$/),draft:Draft}).strict().parse(input);
  const prepared=buildProductAttachmentDraft(db,request.draft),d=prepared.draft;
  const prior=db.prepare('SELECT id,verification FROM products WHERE client_ref=?').get(request.client_ref) as {id:number;verification:string}|undefined;
- if(prior)return {id:prior.id,duplicate_request:true,verification:prior.verification,availability:checkValidBatches(db,prior.id).availability};
+ if(prior){
+  const logged=db.prepare("SELECT detail FROM audit_log WHERE action='confirmed_attachment_draft' AND entity='product' AND entity_id=? ORDER BY id DESC LIMIT 1").get(String(prior.id)) as {detail:string}|undefined;
+  let original:{draft_fingerprint?:string;origin?:string}={};try{const parsed=JSON.parse(logged?.detail??'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))original=parsed;}catch{/* Missing legacy provenance cannot authorize an unrelated retry. */}
+  const stored=db.prepare('SELECT name,brand,barcode,size,ingredients,source_url,name_ar,name_en,manufacturer,variant FROM products WHERE id=?').get(prior.id) as Record<string,unknown>;
+  const legacy=Draft.safeParse({...stored,barcode:stored.barcode??'',origin:original.origin});
+  const fingerprint=original.draft_fingerprint??(logged&&legacy.success?draftFingerprint(legacy.data):null);
+  if(!fingerprint||fingerprint!==draftFingerprint(d))throw new HttpError(409,'مرجع الحفظ مرتبط بمعلومات مختلفة؛ ابدأ مسودة جديدة بدل ربطها بالمنتج السابق');
+  return {id:prior.id,duplicate_request:true,verification:prior.verification,availability:checkValidBatches(db,prior.id).availability};
+ }
  const archivedOrExisting=d.barcode?(db.prepare('SELECT id FROM products WHERE barcode=?').get(d.barcode)??db.prepare('SELECT product_id AS id FROM product_codes WHERE code=?').get(d.barcode)) as {id:number}|undefined:undefined;
  if(archivedOrExisting)throw Object.assign(new HttpError(409,'الكود مرتبط بسجل موجود؛ راجعه أو استعده بدل تكراره'),{existingId:archivedOrExisting.id});
  if(prepared.duplicate.length)throw Object.assign(new HttpError(409,'الكود مسجل مسبقًا؛ راجع المنتج الموجود بدل إنشاء نسخة مكررة'),{existingId:prepared.duplicate[0]!.id});
@@ -71,7 +82,7 @@ export function saveConfirmedProductAttachmentDraft(db:DB,user:User,input:unknow
   const {origin,...fields}=d;
   const created=createProductRecord({db,user},{...fields,verification:'review',availability:'unknown',client_ref:request.client_ref});
   const id=created.id;
-  audit(db,user.id,'confirmed_attachment_draft','product',id,JSON.stringify({origin:d.origin,verification:'review',source_url:d.source_url,fields:Object.keys(d).filter(k=>k!=='origin')}));
+  audit(db,user.id,'confirmed_attachment_draft','product',id,JSON.stringify({draft_fingerprint:draftFingerprint(d),origin:d.origin,verification:'review',source_url:d.source_url,fields:Object.keys(d).filter(k=>k!=='origin')}));
   db.exec('RELEASE confirmed_attachment_draft');
   return {id,duplicate_request:false,verification:'review',availability:'unknown',images_endpoint:`/api/products/${id}/images`,note:'حُفظت مسودة تحتاج مراجعة؛ الصور تُرفع عبر مسار الصور المحمي الحالي. لا يثبت الحفظ وجود مخزون أو اعتماد علمي.'};
  }catch(e){db.exec('ROLLBACK TO confirmed_attachment_draft');db.exec('RELEASE confirmed_attachment_draft');throw e;}

@@ -1,0 +1,20 @@
+{
+  "scope": "Host actual cached Qwen3.5-2B, actual start/advance tools and validation; SYNTHETIC plan routing and seeded previous clarification; not autonomous planning, Android/JNI, full advisor or field acceptance",
+  "candidate": "ONLY decisionSchema JSON example key order aligned to native GBNF; all production instructions and guards unchanged",
+  "hypothesis": "The JSON example lists response_segments before next_tools, but the native grammar requires next_tools then optional response_segments. Aligning example order may reduce omitted segments without changing policy or grammar.",
+  "cases": [
+    {
+      "id": "new-preference-ack",
+      "question": "أنا أفضل العبوة الصغيرة والقوام الجِل؛ هذه تفضيلات فقط، لا تختار لي منتجًا الآن."
+    },
+    {
+      "id": "new-yemeni-correction-ack",
+      "previous": "كنت أفضّل العبوة الصغيرة والقوام الجل.",
+      "question": "عدّلت طلبي: العبوة الكبيرة بدل الصغيرة، وخلي القوام جل زي ما قلت لك. ما أبغاش ترشيح الآن."
+    }
+  ],
+  "max_native_calls": 2,
+  "model": "/workspace/scratch/921845f84f0b/toolchain/native-recovery/qwen35-2b.gguf",
+  "binary": "/workspace/scratch/94abed0b16f7/context-probe-bin/mh-ai-session",
+  "source_commit": "952972cc9a6979b650870f174820f49645c290bc"
+}

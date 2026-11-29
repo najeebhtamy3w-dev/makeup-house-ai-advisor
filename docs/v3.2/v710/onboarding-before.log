@@ -1,0 +1,63 @@
+✔ attachment intake labels absent OCR/VLM and supports JPEG/PNG camera/files (6.201532ms)
+✔ employee can inspect local photo and lookup barcode but cannot confirm/write a product (10.171317ms)
+✔ invalid or oversized source photo is rejected before any inspection/upload (7.472004ms)
+✔ manager save requires preview and checked human confirmation then stores actual image (9.408924ms)
+✔ using manual information pre-fills consultation only; never implies image interpretation or persists automatically (2.392429ms)
+✔ oversized consultation context is rejected rather than silently truncating the INCI list (1.861016ms)
+✔ unsupported barcode decoder returns no claimed recognition (1.404293ms)
+✔ OCR candidate remains separate until employee explicitly transfers reviewed text (5.235168ms)
+✔ visual observations stay unvalidated and do not auto-fill or save product facts (4.752717ms)
+✖ a second photographed product starts fresh and cannot reuse a saved product or skip its image (8.921022ms)
+✔ attachment intake validates bytes and explicitly does not claim OCR, vision or barcode recognition (2.882744ms)
+✔ draft preview never saves data or invents missing fields; strict finance/approval/source restrictions (294.037368ms)
+✔ save requires manager confirmation; review-only record/audit; repeat and barcode aliases prevent duplicates (207.514256ms)
+[internal] synthetic audit failure
+✔ confirmed draft audit failure rolls back product creation (199.786718ms)
+✔ stored image lookup returns actual images and protected URLs, global/draft/archived identities kept separate (203.25713ms)
+✔ product/image memory persists after DB close and reopen; no model-specific tables required (20.30338ms)
+✖ confirmed draft idempotency cannot reuse a prior product for changed supplied information (217.378493ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1944.722073
+
+✖ failing tests:
+
+test at tests/chat-product-attachment-ui.test.ts:1:10734
+✖ a second photographed product starts fresh and cannot reuse a saved product or skip its image (8.921022ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/chat-product-attachment-ui.test.ts:50:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/intelligence-product-attachments.test.ts:1:7917
+✖ confirmed draft idempotency cannot reuse a prior product for changed supplied information (217.378493ms)
+  AssertionError [ERR_ASSERTION]: a content-changed retry must not resolve the first product
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/intelligence-product-attachments.test.ts:83:149)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

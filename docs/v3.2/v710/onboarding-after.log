@@ -1,0 +1,28 @@
+✔ attachment intake labels absent OCR/VLM and supports JPEG/PNG camera/files (5.49934ms)
+✔ employee can inspect local photo and lookup barcode but cannot confirm/write a product (20.126968ms)
+✔ invalid or oversized source photo is rejected before any inspection/upload (9.421655ms)
+✔ manager save requires preview and checked human confirmation then stores actual image (9.262898ms)
+✔ using manual information pre-fills consultation only; never implies image interpretation or persists automatically (3.08984ms)
+✔ oversized consultation context is rejected rather than silently truncating the INCI list (3.012376ms)
+✔ unsupported barcode decoder returns no claimed recognition (2.266342ms)
+✔ OCR candidate remains separate until employee explicitly transfers reviewed text (3.768668ms)
+✔ visual observations stay unvalidated and do not auto-fill or save product facts (6.759975ms)
+✔ a second photographed product starts fresh and cannot reuse a saved product or skip its image (7.41088ms)
+✔ chat onboarding persists two separately confirmed products and images through real API/DB; upload retry is idempotent (743.744328ms)
+✔ attachment intake validates bytes and explicitly does not claim OCR, vision or barcode recognition (1.716376ms)
+✔ draft preview never saves data or invents missing fields; strict finance/approval/source restrictions (301.368313ms)
+✔ save requires manager confirmation; review-only record/audit; repeat and barcode aliases prevent duplicates (250.787338ms)
+[internal] synthetic audit failure
+✔ confirmed draft audit failure rolls back product creation (198.055319ms)
+✔ stored image lookup returns actual images and protected URLs, global/draft/archived identities kept separate (213.825977ms)
+✔ product/image memory persists after DB close and reopen; no model-specific tables required (22.881059ms)
+✔ confirmed draft idempotency cannot reuse a prior product for changed supplied information (191.613157ms)
+✔ legacy confirmed drafts retain identical retry support without admitting changed content (189.645952ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2408.221886

@@ -17,3 +17,5 @@ See `docs/v3.2/v70-resumed/state.json` and fresh logs for current source/limits.
 
 
 V7.6 current status: docs/v3.2/v76/state.json. New storage Gate05 PARTIAL pending realAndroid provider/reinstall/airplaneinference. OwnerSamsung dev7 navigation reported successful, modelinstallation FAIL and no rawinference; not a device semantic-quality judgment. No agent/science/vision PASS is upgraded. alcohol_free/oil_free now conservatively checked; narrow semantics and uncertainties retained.
+
+Post-dev8: actualisolatedDB imageBLOB linkage for2separatechatproducts andfailedimage-replacement retry tested. This isproduct/imagepersistence software behavior, notOCR/VLM recognition orSamsung acceptance.

@@ -1,0 +1,38 @@
+{
+  "status": "FAIL",
+  "candidate": "NOT_ADOPTED",
+  "actual_native_calls": 2,
+  "accepted_context_answers": 0,
+  "finish_reasons": [
+    "stop",
+    "stop"
+  ],
+  "model": "CachedQwen3.5-2B Q4_K_M",
+  "platform": "Host CPU;notAndroid/JNI/Samsung",
+  "metrics": [
+    {
+      "case": "new-preference-ack",
+      "finish_reason": "stop",
+      "first_token_ms": 9004.67492,
+      "generation_ms": 36591.311676,
+      "input_tokens": 800,
+      "model_load_ms": 2148.890162,
+      "tokens": 336
+    },
+    {
+      "case": "new-yemeni-correction-ack",
+      "finish_reason": "stop",
+      "first_token_ms": 12269.375185,
+      "generation_ms": 18071.714138,
+      "input_tokens": 979,
+      "model_load_ms": 2148.890162,
+      "tokens": 69
+    }
+  ],
+  "validation": [
+    "duplicate_tool_no_new_information",
+    "empty_decision"
+  ],
+  "production_changed": false,
+  "scope": "Isolated JSON example keyorder alignment only; incidental generatedsession/contextIDs differ from earlier baseline; synthetic plan routing."
+}

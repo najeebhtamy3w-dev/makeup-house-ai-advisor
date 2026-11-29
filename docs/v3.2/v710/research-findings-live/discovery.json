@@ -1,0 +1,100 @@
+{
+  "hitCount": 3864,
+  "request": {
+    "queryString": "niacinamide AND SRC:MED AND OPEN_ACCESS:Y AND LICENSE:\"cc by\"",
+    "resultType": "core",
+    "cursorMark": "*",
+    "pageSize": 5,
+    "sort": "",
+    "synonym": false
+  },
+  "results": [
+    {
+      "id": "43075152",
+      "source": "MED",
+      "pmid": "43075152",
+      "pmcid": "PMC13791465",
+      "doi": "10.1039/d6ra05909k",
+      "title": "Ceramide-niacinamide conjugate (NAM-Cer): a next-generation skin brightening active with reduced irritation and enhanced target affinity.",
+      "authorString": "Zhang Z, Xu Z, Yu H, Mu Y, Feng J, Yang C, Zhao P.",
+      "license": "cc by",
+      "isOpenAccess": "Y",
+      "pubTypeList": {
+        "pubType": [
+          "research-article",
+          "Journal Article"
+        ]
+      }
+    },
+    {
+      "id": "42168650",
+      "source": "MED",
+      "pmid": "42168650",
+      "pmcid": "PMC13194199",
+      "doi": "10.1007/s00604-026-08121-4",
+      "title": "Fast, easy and green method for the first quantification of niacinamide in serums and creams by digital image analysis using iron (III) chloride.",
+      "authorString": "Lambarri A, Ostra M, Bordagaray A, Garcia-Arrona R, Vidal M.",
+      "license": "cc by",
+      "isOpenAccess": "Y",
+      "pubTypeList": {
+        "pubType": [
+          "Research Support, Non-U.S. Gov't",
+          "research-article",
+          "Journal Article"
+        ]
+      }
+    },
+    {
+      "id": "43047069",
+      "source": "MED",
+      "pmid": "43047069",
+      "pmcid": "PMC13333905",
+      "doi": "10.1111/jocd.71034",
+      "title": "Efficacy and Tolerability of a Multi-Targeted Anti-Acne Regimen Incorporating Salicylic Acid, Prebiotics, and Zinc PCA: A 30-Day Clinical Trial.",
+      "authorString": "Armanious YM, Neaz OS, Abdelghany AH, Zaghloul MA, Rafaat S, Medhat Y, Abdelrahim NA.",
+      "license": "cc by",
+      "isOpenAccess": "Y",
+      "pubTypeList": {
+        "pubType": [
+          "research-article",
+          "Journal Article"
+        ]
+      }
+    },
+    {
+      "id": "43031621",
+      "source": "MED",
+      "pmid": "43031621",
+      "pmcid": "PMC13759245",
+      "doi": "10.7759/cureus.117880",
+      "title": "Management of Refractory Facial Melasma Using the NewMelan Topical Protocol Following Multiple Unsuccessful Treatment Modalities: A Case Report.",
+      "authorString": "Krulig S.",
+      "license": "cc by",
+      "isOpenAccess": "Y",
+      "pubTypeList": {
+        "pubType": [
+          "Journal Article",
+          "Case Reports",
+          "case-report"
+        ]
+      }
+    },
+    {
+      "id": "41723564",
+      "source": "MED",
+      "pmid": "41723564",
+      "pmcid": "PMC13032711",
+      "doi": "10.1186/s13065-026-01741-0",
+      "title": "Analytical method development for simultaneous estimation of kojic acid, ascorbic acid and niacinamide in cosmetics and its validation.",
+      "authorString": "Venkatesan V, Sukumaran G, Sundaram RL, Ashok C, Pandiyan SDD, Jeyabalan S, Sekar M, Wong LS, Subramaniyan V.",
+      "license": "cc by",
+      "isOpenAccess": "Y",
+      "pubTypeList": {
+        "pubType": [
+          "research-article",
+          "Journal Article"
+        ]
+      }
+    }
+  ]
+}

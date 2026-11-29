@@ -5,6 +5,7 @@ import {scientificAdvisor,isOnline,researchSources,getRuntime} from '../cp08/fea
 import {externalSearchEnabled} from '../cp07/connectors.ts';
 import {runResearch} from '../cp08/research.ts';
 import {runDeepResearch} from './deep-research.ts';
+import {fetchResearchFindings} from './research-findings.ts';
 import {startConsultation,advanceConsultation} from './orchestrator.ts';
 import './inventory.ts';
 import './saved-conversations.ts';
@@ -54,4 +55,11 @@ route('POST','/api/intelligence/research','any',async c=>{
  const b=z.object({concepts:z.array(z.string().trim().min(1).max(100)).min(1).max(6),domain:z.enum(['skin','hair','both']).default('both'),max_queries:z.union([z.literal(1),z.literal(2)]).default(1)}).strict().parse(await c.body());
  const result=await runDeepResearch(c.db,b,{fetch:globalThis.fetch as any,online:isOnline(c.cfg)});
  return {...result,execution_origin:'explicit_research_tool',used_in_scientific_answer:false};
+});
+
+// Explicit source reading only. Licensed unreviewed text cannot upgrade an answer or claim.
+route('POST','/api/intelligence/research/findings','any',async c=>{
+ const b=z.object({pmid:z.string().regex(/^\d{1,12}$/),doi:z.string().trim().regex(/^10\.\d{4,9}\/[^\s<>]+$/i).max(180).optional()}).strict().parse(await c.body());
+ const result=await fetchResearchFindings(c.db,b,{fetch:globalThis.fetch as any,online:isOnline(c.cfg)});
+ return {...result,execution_origin:'explicit_licensed_source_reading',used_in_scientific_answer:false};
 });

@@ -38,7 +38,7 @@
     "Gate05": "PARTIAL; Samsung USB detach/reinstall/airplane inference NOT TESTED"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Investigate remaining semantic/instruction failures using preserved new-context-model evidence; do not repeat rejected context-only prompt. Samsung model restore/USB detach/reboot/airplane/reinstall acceptance still required; dev7 signature differs, never uninstall owner app.",
+  "next": "Recover dev9CI result/artifact/source probe evidence. Continue independent real-product Host vision probe. Preserve dev8artifact and all failed model probes. Gate02 FAIL; no owner uninstall or production signing.",
   "production_signing": "DEFERRED",
   "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
   "delivery": {
@@ -52,5 +52,21 @@
     "production_prompt_changed": false,
     "context_only_candidate": "FAIL;NOT_ADOPTED",
     "model_promoted": false
+  },
+  "latest_progress_base_commit": "76ee00c7c6e66cbc65d3ca08377c6e40f4d4c401",
+  "source_commit_role": "last delivered dev8 APK source",
+  "unreleased": {
+    "product_onboarding": "19 focused PASS; safe second-product state, failed-image replacement retry, idempotent content conflict409",
+    "licensed_research_reading": "12 module tests PASS; explicit route/UI and mobileSHA256 integrated. Host actual core metadata200; fullTextXMLdeadline, documentnull/no false success; positive live text still unverified.",
+    "integration": "362/362 regression PASS;30 focused PASS;typecheck/mobile build PASS",
+    "target_debug": "dev9/code14 after this group is verified",
+    "model_prompt_changes": "NONE; order-alignment candidate rejected after2realcalls"
+  },
+  "pending_build": {
+    "version_name": "3.2.0-dev.9-test",
+    "version_code": 14,
+    "status": "SOURCE_FROZEN_AWAIT_CI",
+    "expected_certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
+    "optional_live_source_probe": "same fixed public PMID43075152, max2requests, different CI transport; NOT a build or intelligence acceptance gate"
   }
 }

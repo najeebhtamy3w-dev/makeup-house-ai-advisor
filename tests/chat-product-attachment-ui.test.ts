@@ -38,3 +38,49 @@ test('visual observations stay unvalidated and do not auto-fill or save product 
  assert.equal(h.calls.filter(x=>x.path?.endsWith('/confirm')).length,0);
  const staff=harness('staff',undefined,adapter);await staff.context.open();assert.equal(staff.button('وصف بصري تجريبي محلي'),undefined);
 });
+
+test('a second photographed product starts fresh and cannot reuse a saved product or skip its image',async()=>{
+ const h=harness();let id=41;
+ const api=h.context.api;h.context.api=async(method:string,path:string,payload:any,opts:any)=>path.endsWith('/confirm')?(h.calls.push({method,path,payload,opts}),{id:++id,verification:'review'}):api(method,path,payload,opts);
+ await h.context.open();const camera=walk(h.body).find(x=>x.props.capture==='environment')!;
+ await camera.props.onchange({target:{files:[{type:'image/jpeg',size:60}]}});h.find('chat-product-name').value='first';
+ await h.button('معاينة مسودة المعلومات').props.onclick();h.find('chat-draft-confirm').checked=true;await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();
+ assert.equal(h.find('chat-product-name').disabled,true);
+ await camera.props.onchange({target:{files:[{type:'image/jpeg',size:61}]}});
+ assert.equal(h.find('chat-product-name').disabled,false);assert.equal(h.find('chat-product-name').value,'');assert.equal(h.find('chat-draft-confirm').checked,false);
+ h.find('chat-product-name').value='second';await h.button('معاينة مسودة المعلومات').props.onclick();h.find('chat-draft-confirm').checked=true;await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();
+ const writes=h.calls.filter(x=>x.path?.endsWith('/confirm'));assert.equal(writes.length,2);assert.notEqual(writes[0].payload.client_ref,writes[1].payload.client_ref);assert.deepEqual(writes.map(x=>x.payload.draft.name),['first','second']);assert.deepEqual(h.calls.filter(x=>x.method==='UPLOAD').map(x=>x.id),[42,43]);
+});
+
+test('chat onboarding persists two separately confirmed products and images through real API/DB; upload retry is idempotent',async()=>{
+ const {boot}=await import('./helpers.ts');const t=await boot();
+ try{
+  const h=harness();const bytes=Buffer.alloc(32);Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(bytes);bytes.writeUInt32BE(2,16);bytes.writeUInt32BE(2,20);
+  h.context.processImage=async()=>({blob:new Blob([bytes],{type:'image/png'})});
+  h.context.api=async(method:string,path:string,payload:any,opts:any)=>{
+   const r=await t.call(method,path,{token:t.manager,...(opts?.raw?{raw:Buffer.from(await payload.arrayBuffer())}:{body:payload})});
+   if(r.status>=400)throw Error(r.json.error??'API failure');return r.json;
+  };
+  let rejectUpload=true;const uploadedTo:number[]=[];
+  h.context.uploadImage=async(id:number,photo:any)=>{
+   if(rejectUpload){rejectUpload=false;throw Error('synthetic interrupted image upload');}
+   const r=await t.call('POST',`/api/products/${id}/images?origin=camera&kind=front`,{token:t.manager,raw:Buffer.from(await photo.blob.arrayBuffer())});assert.equal(r.status,200);uploadedTo.push(id);return r.json;
+  };
+  await h.context.open();const camera=walk(h.body).find(x=>x.props.capture==='environment')!;
+  await camera.props.onchange({target:{files:[{type:'image/png',size:32}]}});h.find('chat-product-name').value='منتج أول اصطناعي';
+  await h.button('معاينة مسودة المعلومات').props.onclick();h.find('chat-draft-confirm').checked=true;await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();
+  assert.equal((t.db.prepare('SELECT count(*) n FROM products').get() as {n:number}).n,1);assert.equal((t.db.prepare('SELECT count(*) n FROM product_images').get() as {n:number}).n,0);
+  await camera.props.onchange({target:{files:[{type:'image/png',size:33}]}});
+  assert.equal(h.find('chat-product-name').value,'منتج أول اصطناعي');assert.equal(h.find('chat-product-name').disabled,true);assert.equal(h.find('chat-draft-confirm').checked,false);
+  await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();assert.equal(uploadedTo.length,0,'replacement image needs new preview and confirmation');
+  await h.button('معاينة مسودة المعلومات').props.onclick();h.find('chat-draft-confirm').checked=true;
+  await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();assert.equal((t.db.prepare('SELECT count(*) n FROM products').get() as {n:number}).n,1);
+  await camera.props.onchange({target:{files:[{type:'image/png',size:32}]}});assert.equal(h.find('chat-product-name').value,'');h.find('chat-product-name').value='منتج ثان اصطناعي';
+  await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();assert.equal((t.db.prepare('SELECT count(*) n FROM products').get() as {n:number}).n,1,'a new image never authorizes a new write without preview+confirmation');
+  await h.button('معاينة مسودة المعلومات').props.onclick();h.find('chat-draft-confirm').checked=true;await h.button('حفظ المسودة والصورة بعد التأكيد').props.onclick();
+  const rows=t.db.prepare('SELECT p.id,p.name,count(i.id) image_count FROM products p LEFT JOIN product_images i ON i.product_id=p.id GROUP BY p.id ORDER BY p.id').all() as {id:number;name:string;image_count:number}[];
+  assert.deepEqual(rows.map(r=>[r.name,r.image_count]),[['منتج أول اصطناعي',1],['منتج ثان اصطناعي',1]]);assert.deepEqual(uploadedTo,rows.map(r=>r.id));
+  assert.equal((t.db.prepare("SELECT count(*) n FROM audit_log WHERE action='confirmed_attachment_draft'").get() as {n:number}).n,2);
+  h.button('إضافة منتج آخر').props.onclick();assert.equal(h.find('chat-product-name').value,'');assert.equal(h.find('chat-product-name').disabled,false);assert.equal(h.find('chat-draft-confirm').checked,false);assert.equal((t.db.prepare('SELECT count(*) n FROM products').get() as {n:number}).n,2);
+ }finally{await t.close();}
+});
