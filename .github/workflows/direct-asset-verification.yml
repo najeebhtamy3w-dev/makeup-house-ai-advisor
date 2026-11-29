@@ -1,0 +1,26 @@
+name: Focused direct asset verification
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths: ['.github/workflows/direct-asset-verification.yml', '.github/probes/direct-asset-verify.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify updated descriptor tests and native cancellation build
+        run: bash .github/probes/direct-asset-verify.sh
+      - name: Preserve focused evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: direct-asset-focused-${{ github.sha }}
+          path: artifacts/direct-asset-focused/
+          if-no-files-found: error
+          retention-days: 30
