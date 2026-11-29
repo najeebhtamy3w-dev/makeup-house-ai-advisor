@@ -1,0 +1,22 @@
+✔ licensed exact-identity abstract is unreviewed source text; offline cache revalidates and opens zero network connections (16.639082ms)
+✔ consent disabled, invalid identifier, pre-abort and metadata conflict never open network (8.009942ms)
+✔ OA alone, NC/ND, mixed licensing and differing explicit licence version cannot authorise reuse (48.624191ms)
+✔ core and XML PMID/PMC/DOI/title identities must agree, even if file claims an allowed licence (47.288836ms)
+✔ retraction, corrections, concerns and existing cross-index quarantine block text, including cached text (30.219204ms)
+✔ cached body corruption or a requested DOI mismatch never yields offline text (8.91017ms)
+✔ body fetch cancellation/deadline is bounded even if a fetch implementation ignores its signal (28.27239ms)
+✔ XML subset rejects entities, duplicate IDs and missing abstract; CC0 metadata and article terms must agree (0.655131ms)
+✔ real existing metadata uses semicolon publication types; normal rows stay usable and correction rows quarantine (8.433847ms)
+✔ daily request cap blocks before network and oversized XML is never cached (12.89037ms)
+✔ actual streaming Response cancels on byte overflow before buffering whole XML and never caches (14.514722ms)
+✔ stream content-length precheck and external abort both cancel body readers (15.84254ms)
+✔ JATS pmcid alias, nested explicit license link and typographic dash preserve exact source identity (1.314408ms)
+✔ alternate JATS identifiers or license positions cannot mask conflicting identity or license terms (0.306349ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.64914

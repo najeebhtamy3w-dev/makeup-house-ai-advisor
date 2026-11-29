@@ -320,11 +320,11 @@
     "field": "NOT TESTED"
   },
   "pending_engineering": {
-    "version_name": "3.2.0-dev.9-test",
-    "version_code": 14,
+    "version_name": "3.2.0-dev.10-test",
+    "version_code": 15,
     "status": "SOURCE_FROZEN_NOT_DELIVERED",
     "base_progress_commit": "76ee00c7c6e66cbc65d3ca08377c6e40f4d4c401",
-    "software_regression": "362/362 PASS",
+    "software_regression": "364/364 PASS",
     "functional_delta": [
       "safe multi-product chat onboarding and image retries",
       "explicit licensed research abstract reading with verified offline cache",
@@ -332,5 +332,14 @@
     ],
     "model_quality": "Gate02 FAIL; failed JSONorder candidate NOTADOPTED",
     "physical_samsung": "NOT TESTED"
+  },
+  "latest_successful_build": {
+    "source_commit": "d31b91c9a982b9292441b047d61094634e8a4b8f",
+    "run": 46223796122,
+    "artifact": 15295147114,
+    "version_name": "3.2.0-dev.9-test",
+    "version_code": 14,
+    "delivered": false,
+    "certificate_matches_dev8": true
   }
 }

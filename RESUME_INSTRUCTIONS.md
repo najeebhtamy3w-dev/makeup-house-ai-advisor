@@ -1,3 +1,7 @@
+# Current post-dev9 recovery
+
+Dev9/source d31b91c9/build46223796122 PASS, certificate matches dev8. Separate real article probe rejected valid JATS variants; newer source fixes them and targets dev10/code15. Software364/364, source-parser14/14, typecheck/mobilebuild PASS. Actual-source replay/cacheoffline0requests PASS; real CI transport verification is separate. SSOT docs/v3.2/v79/state.json. Preserve all prior work; no owner uninstall or production signing.
+
 # Post-dev8 continuation — V7.9
 
 SSOT remains `docs/v3.2/v79/state.json`. New source fixes multi-product chat onboarding and adds explicitly requested licensed abstract reading with offline cache; these are newer than delivered dev8/source952972cc. Source now targets dev9/code14; integrated362/362, typecheck andmobilebuild PASS. Next: recover pinned DebugCI andoptional live-source result; HostXMLtransport timedout withoutcachingtext. Do not rerun completed template/failed prompt probes; Gate02 remains FAIL. No owner app uninstall/data deletion.

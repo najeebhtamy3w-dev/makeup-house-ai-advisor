@@ -1,0 +1,41 @@
+{
+  "bytes": 129973,
+  "article_ids": [
+    [
+      {
+        "pub-id-type": "pmcid"
+      },
+      "PMC13791465"
+    ],
+    [
+      {
+        "pub-id-type": "pmcaid"
+      },
+      "13791465"
+    ],
+    [
+      {
+        "pub-id-type": "pmcaiid"
+      },
+      "13791465"
+    ],
+    [
+      {
+        "pub-id-type": "pmid"
+      },
+      "43075152"
+    ],
+    [
+      {
+        "pub-id-type": "doi"
+      },
+      "10.1039/d6ra05909k"
+    ]
+  ],
+  "titles": [
+    "Ceramide\u2013niacinamide conjugate (NAM-Cer): a next-generation skin brightening active with reduced irritation and enhanced target affinity"
+  ],
+  "licenses": [
+    {}
+  ]
+}

@@ -60,3 +60,15 @@ test('actual streaming Response cancels on byte overflow before buffering whole 
 test('stream content-length precheck and external abort both cancel body readers',async()=>{
  for(const mode of ['length','abort']){const db=fresh();try{let cancelled=false;const ac=new AbortController();const fetch:FetchLike=async(url)=>{if(url.includes('/search?'))return new Response(JSON.stringify(core()));return new Response(new ReadableStream<Uint8Array>({pull(){if(mode==='abort')queueMicrotask(()=>ac.abort());},cancel(){cancelled=true;}}),{headers:mode==='length'?{'content-length':'1000001'}:{}});};const out=await fetchResearchFindings(db,input,{...options(fetch),signal:ac.signal});assert.equal(out.status,mode==='abort'?'cancelled_or_deadline':'failed');assert.equal(cancelled,true);assert.equal(out.document,null);}finally{db.close();}}
 });
+
+test('JATS pmcid alias, nested explicit license link and typographic dash preserve exact source identity',()=>{
+ const variant=xml().replace('pub-id-type="pmc">6789','pub-id-type="pmcid">PMC6789').replace('<license xlink:href="https://creativecommons.org/licenses/by/4.0/">','<license>').replace('Creative Commons terms: attribution required.','<ext-link ext-link-type="uri" xlink:href="https://creativecommons.org/licenses/by/4.0/">Creative Commons attribution terms</ext-link>').replace('Synthetic barrier study.','Synthetic barrier–study.');
+ const result=parseLicensedResearchAbstract(core({title:'Synthetic barrier-study.'}),variant,input,at);assert.equal(result.pmcid,'PMC6789');assert.equal(result.license_id,'CC-BY');assert.equal(result.license_url,'https://creativecommons.org/licenses/by/4.0/');
+});
+test('alternate JATS identifiers or license positions cannot mask conflicting identity or license terms',()=>{
+ const conflicting=xml().replace('<article-id pub-id-type="pmc">6789</article-id>','<article-id pub-id-type="pmc">6789</article-id><article-id pub-id-type="pmcid">PMC9999</article-id>');
+ assert.throws(()=>parseLicensedResearchAbstract(core(),conflicting,input,at));
+ const mixed=xml().replace('Creative Commons terms: attribution required.','<ext-link ext-link-type="uri" xlink:href="https://creativecommons.org/licenses/by-nc/4.0/">Conflicting terms</ext-link>');
+ assert.throws(()=>parseLicensedResearchAbstract(core(),mixed,input,at));
+ assert.throws(()=>parseLicensedResearchAbstract(core({title:'Different study.'}),xml(),input,at));
+});

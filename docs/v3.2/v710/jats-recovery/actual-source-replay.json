@@ -1,0 +1,28 @@
+{
+  "transport": "Recorded actual EuropePMC responses; NOT live module transport",
+  "source_xml_sha256": "4364adb6f1de80e3652816e5718e0776df451dc55b49085c421ba688431cf9b3",
+  "replayed_responses": 2,
+  "status": "ok",
+  "offline_status": "ok",
+  "cached": true,
+  "offline_network_requests": 0,
+  "document": {
+    "pmid": "43075152",
+    "pmcid": "PMC13791465",
+    "doi": "10.1039/d6ra05909k",
+    "title": "Ceramide–niacinamide conjugate (NAM-Cer): a next-generation skin brightening active with reduced irritation and enhanced target affinity",
+    "author_attribution": "Zhang Z, Xu Z, Yu H, Mu Y, Feng J, Yang C, Zhao P.",
+    "abstract": "Abstract Niacinamide (NAM) is a widely adopted multifunctional skincare active, whose clinical application is restricted by dose-associated skin irritation and insufficient target affinity. NAM-Cer (SuperCera N-nicotinamide (P)), a ceramide–niacinamide conjugate, was designed to attenuate NAM-mediated irritation while retaining and potentiating its brightening performance. A multiscale evaluation framework integrating in silico simulations (molecular docking and molecular dynamics), in vitro biological assays and a 28 day randomized clinical trial was implemented. Docking confirmed that NAM-Cer occupies binding pockets overlapping those of NAM and forms additional intermolecular interactions with TRPV1 , IL-6 , ELANE , MMP1 , MITF and COL1A1 , and MD simulations supported the stability of these binding complexes. Superior anti-inflammatory ( IL-6 , hBD-2 ), anti-irritant ( TRPV1 ) and antimelanogenic activities, together with favorable biocompatibility, were observed for NAM-Cer relative to free NAM in vitro . Clinical data demonstrated that NAM-Cer retained skin-brightening efficacy against hyperpigmented spots and afforded superior skin tolerance compared with free NAM. These findings verify that ceramide conjugation circumvents the primary irritation drawback of conventional NAM while preserving its brightening property, supporting NAM-Cer as a safe and effective next-generation cosmetic active ingredient.",
+    "source_url": "https://europepmc.org/articles/PMC13791465",
+    "metadata_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A43075152%20AND%20SRC%3AMED&format=json&resultType=core&pageSize=1",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "license_id": "CC-BY",
+    "retrieved_at": "2026-11-29T09:11:43.410Z",
+    "content_sha256": "295eeaca166a3ed4fab2c9ae9fa35428dfefce840a4e5f781f129216d99492b7",
+    "review_state": "unreviewed",
+    "integrity_status": "NOT_ASSESSED",
+    "source_text_untrusted": true,
+    "scientific_conclusions": [],
+    "approved_claim_ids": []
+  }
+}

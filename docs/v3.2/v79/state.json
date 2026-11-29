@@ -38,7 +38,7 @@
     "Gate05": "PARTIAL; Samsung USB detach/reinstall/airplane inference NOT TESTED"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover dev9CI result/artifact/source probe evidence. Continue independent real-product Host vision probe. Preserve dev8artifact and all failed model probes. Gate02 FAIL; no owner uninstall or production signing.",
+  "next": "Recover dev10 CI and exact source-reading live result, deliver verified APK. Native model cache unavailable in recreated Host environment; do not redownload verifiedGB assets unnecessarily. Gate02FAIL and Samsung gates unpassed.",
   "production_signing": "DEFERRED",
   "source_commit": "952972cc9a6979b650870f174820f49645c290bc",
   "delivery": {
@@ -57,16 +57,26 @@
   "source_commit_role": "last delivered dev8 APK source",
   "unreleased": {
     "product_onboarding": "19 focused PASS; safe second-product state, failed-image replacement retry, idempotent content conflict409",
-    "licensed_research_reading": "12 module tests PASS; explicit route/UI and mobileSHA256 integrated. Host actual core metadata200; fullTextXMLdeadline, documentnull/no false success; positive live text still unverified.",
-    "integration": "362/362 regression PASS;30 focused PASS;typecheck/mobile build PASS",
+    "licensed_research_reading": "Actual JATS alias/nested-licence/typography failures fixed without dropping exactIDs or licence checks; actual-source recorded-response replay and offline0requests PASS; CI live verification pending",
+    "integration": "364/364 PASS;14 source-parser tests PASS; typecheck/mobilebuild PASS",
     "target_debug": "dev9/code14 after this group is verified",
     "model_prompt_changes": "NONE; order-alignment candidate rejected after2realcalls"
   },
   "pending_build": {
-    "version_name": "3.2.0-dev.9-test",
-    "version_code": 14,
+    "version_name": "3.2.0-dev.10-test",
+    "version_code": 15,
     "status": "SOURCE_FROZEN_AWAIT_CI",
     "expected_certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
     "optional_live_source_probe": "same fixed public PMID43075152, max2requests, different CI transport; NOT a build or intelligence acceptance gate"
+  },
+  "built_not_delivered": {
+    "version_name": "3.2.0-dev.9-test",
+    "version_code": 14,
+    "source_commit": "d31b91c9a982b9292441b047d61094634e8a4b8f",
+    "run": 46223796122,
+    "artifact": 15295147114,
+    "apk_sha256": "c880692c0280b638ba449ae778bb044308f0988d6501756dc1ada5b33dde26e4",
+    "certificate_matches_dev8": true,
+    "source_probe": "identity_mismatch; root cause now fixed in newer source"
   }
 }

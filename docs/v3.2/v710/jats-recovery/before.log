@@ -1,0 +1,58 @@
+✔ licensed exact-identity abstract is unreviewed source text; offline cache revalidates and opens zero network connections (21.497864ms)
+✔ consent disabled, invalid identifier, pre-abort and metadata conflict never open network (8.673926ms)
+✔ OA alone, NC/ND, mixed licensing and differing explicit licence version cannot authorise reuse (48.258987ms)
+✔ core and XML PMID/PMC/DOI/title identities must agree, even if file claims an allowed licence (43.422307ms)
+✔ retraction, corrections, concerns and existing cross-index quarantine block text, including cached text (28.924102ms)
+✔ cached body corruption or a requested DOI mismatch never yields offline text (7.907478ms)
+✔ body fetch cancellation/deadline is bounded even if a fetch implementation ignores its signal (28.210424ms)
+✔ XML subset rejects entities, duplicate IDs and missing abstract; CC0 metadata and article terms must agree (0.660829ms)
+✔ real existing metadata uses semicolon publication types; normal rows stay usable and correction rows quarantine (9.109968ms)
+✔ daily request cap blocks before network and oversized XML is never cached (13.04556ms)
+✔ actual streaming Response cancels on byte overflow before buffering whole XML and never caches (14.61541ms)
+✔ stream content-length precheck and external abort both cancel body readers (15.975356ms)
+✖ JATS pmcid alias, nested explicit license link and typographic dash preserve exact source identity (0.505437ms)
+✖ alternate JATS identifiers or license positions cannot mask conflicting identity or license terms (0.475282ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 12
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.117274
+
+✖ failing tests:
+
+test at tests/research-findings.test.ts:1:11964
+✖ JATS pmcid alias, nested explicit license link and typographic dash preserve exact source identity (0.505437ms)
+  Error: identity_mismatch
+      at fault (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/server/src/intelligence/research-findings.ts:25:65)
+      at id (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/server/src/intelligence/research-findings.ts:53:119)
+      at extract (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/server/src/intelligence/research-findings.ts:54:36)
+      at parseLicensedResearchAbstract (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/server/src/intelligence/research-findings.ts:82:9)
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/research-findings.test.ts:66:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    status: 'identity_mismatch'
+  }
+
+test at tests/research-findings.test.ts:1:12772
+✖ alternate JATS identifiers or license positions cannot mask conflicting identity or license terms (0.475282ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/94abed0b16f7/makeup-house-ai-advisor/tests/research-findings.test.ts:70:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

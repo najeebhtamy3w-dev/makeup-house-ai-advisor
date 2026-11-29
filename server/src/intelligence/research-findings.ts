@@ -51,7 +51,8 @@ function extract(r:any,xml:string,input:ResearchFindingsInput,retrieved:string):
  const front=one(xml,'front'),meta=one(front,'article-meta');
  const ids=[...meta.matchAll(/<article-id\b([^>]*)>([\s\S]*?)<\/article-id>/gi)];
  const id=(kind:string)=>{const a=ids.filter(m=>attr(m[1]!,'pub-id-type')===kind).map(m=>text(m[2]!));if(a.length!==1)fault('identity_mismatch');return a[0]!;};
- if(id('pmid')!==input.pmid||'PMC'+id('pmc').replace(/^PMC/,'')!==r.pmcid)fault('identity_mismatch');
+ const pmcIds=ids.filter(m=>['pmc','pmcid'].includes(attr(m[1]!,'pub-id-type')??'')).map(m=>'PMC'+text(m[2]!).replace(/^PMC/,''));
+ if(id('pmid')!==input.pmid||!pmcIds.length||pmcIds.some(v=>!/^PMC\d{1,12}$/.test(v)||v!==r.pmcid))fault('identity_mismatch');
  const xmlDoi=ids.filter(m=>attr(m[1]!,'pub-id-type')==='doi').map(m=>doi(text(m[2]!)));
  if(xmlDoi.length>1||(r.doi&&xmlDoi[0]!==doi(r.doi))||(input.doi&&xmlDoi[0]!==doi(input.doi)))fault('identity_mismatch');
  const articleAttrs=xml.match(/<article\b([^>]*)>/i)?.[1]??'';
@@ -59,14 +60,20 @@ function extract(r:any,xml:string,input:ResearchFindingsInput,retrieved:string):
  if(/<related-article\b[^>]*(?:retract|correct|concern)/i.test(meta))fault('integrity_review_required');
  const permissions=one(meta,'permissions'),licenses=[...permissions.matchAll(/<license\b([^>]*)>([\s\S]*?)<\/license>/gi)];
  if(licenses.length!==1)fault('license_not_supported');
- const href=attr(licenses[0]![1]!,'xlink:href')??attr(licenses[0]![1]!,'href');
+ const direct=attr(licenses[0]![1]!,'xlink:href')??attr(licenses[0]![1]!,'href');
+ const linked=[...licenses[0]![2]!.matchAll(/<ext-link\b([^>]*)>[\s\S]*?<\/ext-link>/gi)].filter(m=>attr(m[1]!,'ext-link-type')==='uri').map(m=>attr(m[1]!,'xlink:href')??attr(m[1]!,'href'));
+ const terms=[...new Set([...(direct?[direct]:[]),...linked])];
+ if(terms.length!==1||typeof terms[0]!=='string')fault('license_not_supported');
+ const href=terms[0]!;
  const matched=href?.match(/^https?:\/\/creativecommons\.org\/(licenses\/by\/(?:1\.0|2\.0|2\.5|3\.0|4\.0)|publicdomain\/zero\/1\.0)\/(?:deed\.[a-z-]+)?$/i);
  if(!matched)fault('license_not_supported');
  const licenseId=matched![1]!.startsWith('publicdomain/')?'CC0':'CC-BY';
  if((licenseId==='CC0')!==/^cc0/i.test(r.license.trim()))fault('license_not_supported');
  const coreVersion=r.license.match(/([1-4]\.0)/)?.[1];if(coreVersion&&!href!.includes('/'+coreVersion+'/'))fault('license_not_supported');
  const title=text(one(meta,'article-title'));
- if(text(r.title).toLowerCase().replace(/[.\s]+$/,'')!==title.toLowerCase().replace(/[.\s]+$/,''))fault('identity_mismatch');
+ // Typography-only normalization, after exact PMID/PMC/DOI checks; never fuzzy title matching.
+ const titleKey=(v:string)=>text(v).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase().replace(/[.\s]+$/,'');
+ if(titleKey(r.title)!==titleKey(title))fault('identity_mismatch');
  const abstracts=[...meta.matchAll(/<abstract\b([^>]*)>([\s\S]*?)<\/abstract>/gi)].filter(m=>!attr(m[1]!,'abstract-type'));
  if(abstracts.length!==1)fault('abstract_unavailable');
  const abstract=text(abstracts[0]![2]!);if(abstract.length<30||abstract.length>20000)fault('abstract_unavailable');
