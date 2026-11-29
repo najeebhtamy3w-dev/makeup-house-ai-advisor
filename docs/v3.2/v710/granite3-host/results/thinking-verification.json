@@ -1,0 +1,8 @@
+{
+  "thinking": false,
+  "cli_default": false,
+  "request_kwargs": false,
+  "embedded_template_exact_match": true,
+  "all_four_native_assistant_prefixes_confirmed": true,
+  "custom_wrapper": false
+}

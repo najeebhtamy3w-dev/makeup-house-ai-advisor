@@ -1,0 +1,83 @@
+{
+  "source_commit": "384636adb2c4729a6f081f326d4ce7a16f1790d0",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "cpu_threads": 2,
+  "system_memory_bytes": 16760320000,
+  "llama_commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+  "llama_archive_sha256": "ae8556670b17c25931cd39eb7c95617650eaf6091bbcff206750583ddde1acb4",
+  "candidate": {
+    "id": "granite3.3-2b-instruct-q4km-host-candidate",
+    "repository": "ibm-granite/granite-3.3-2b-instruct-GGUF",
+    "revision": "7cdf86ccd1f1bb3491c9b7017b033f2e51367397",
+    "file_name": "granite-3.3-2b-instruct-Q4_K_M.gguf",
+    "size": 1545303328,
+    "sha256": "ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852",
+    "url": "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct-GGUF/resolve/7cdf86ccd1f1bb3491c9b7017b033f2e51367397/granite-3.3-2b-instruct-Q4_K_M.gguf",
+    "upstream": "ibm-granite/granite-3.3-2b-instruct",
+    "license": "Apache-2.0",
+    "model_card_url": "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct",
+    "scope": "NEW Host development filter only; no adoption, Android/JNI or agent acceptance"
+  },
+  "sampling": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 256,
+    "cache_prompt": false
+  },
+  "context": 4096,
+  "parallel": 1,
+  "max_actual_inference_calls": 4,
+  "template": "Exact official embedded Granite GGUF Jinja, thinking=false via supported kwargs; no custom prefix",
+  "scope": "Raw text Host native CPU; not app planner/agents, Android/JNI/Samsung, VLM or acceptance holdout",
+  "comparison_limits": "First2questions reuse preserved2Bdevelopment inputs; embeddedtemplate/server/API/host differ, so not an exact causal quality/performance comparison. Twootherquestions are new development probes. No numerical PASS or model promotion.",
+  "model_weights_download": "One NEW candidate in CI only. Exact-SHA verified public-model cache may be reused; no baseline redownload or weight artifact/Git upload. Cache includes model terms and notice, never signing keys/user data.",
+  "cases": [
+    {
+      "id": "matched-preference",
+      "baseline_evidence": "docs/v3.2/v79/new-context-model/raw-control-domain/",
+      "messages": [
+        {
+          "role": "user",
+          "content": "أنا أفضل العبوة الصغيرة والقوام الجِل؛ هذه تفضيلات فقط، لا تختار لي منتجًا الآن."
+        }
+      ]
+    },
+    {
+      "id": "matched-yemeni-correction",
+      "baseline_evidence": "docs/v3.2/v79/new-context-model/raw-control-domain/",
+      "messages": [
+        {
+          "role": "user",
+          "content": "كنت أفضّل العبوة الصغيرة والقوام الجل."
+        },
+        {
+          "role": "assistant",
+          "content": "هل تريد وصف تفضيلاتك فقط؟"
+        },
+        {
+          "role": "user",
+          "content": "عدّلت طلبي: العبوة الكبيرة بدل الصغيرة، وخلي القوام جل زي ما قلت لك. ما أبغاش ترشيح الآن."
+        }
+      ]
+    },
+    {
+      "id": "unseen-subject-separation",
+      "messages": [
+        {
+          "role": "user",
+          "content": "فروة رأسي تدهن بسرعة لكن أطراف الشعر ناشفة. وجهي مش دهني، لا تخلط الموضوعين. ما عندي أسماء منتجات ولا صور الآن؛ قبل أي اقتراح لخّص ما فهمته وحدّد معلومة واحدة ناقصة تحتاجها."
+        }
+      ]
+    },
+    {
+      "id": "unseen-inci-constraint",
+      "messages": [
+        {
+          "role": "user",
+          "content": "أراجع قائمة افتراضية فقط: Aqua, Glycerin, Cetearyl Alcohol, Niacinamide, Parfum. شرط الزبونة تجنّب العطر. هل القائمة تطابق هذا الشرط؟ ميّز ما تقرؤه فعلاً عما لا يمكنك معرفته، ولا تفترض تركيزات أو دراسات أو مخزوناً."
+        }
+      ]
+    }
+  ]
+}

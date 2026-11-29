@@ -1,0 +1,33 @@
+{
+  "identity": {
+    "llama_commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+    "source_sha256": "ae8556670b17c25931cd39eb7c95617650eaf6091bbcff206750583ddde1acb4",
+    "cpu_key": "653aea194a7d2f685f392d2b0f5fc300f6f9c757a9cffdb43564ca4c7b7b4c26",
+    "flags": "release-native-cpu-no-gpu-no-ui-openssl-off-connect-off-v1"
+  },
+  "files": {
+    "LICENSE": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "identity.json": "ca6cd1ace72fcc41d0df8ea1d9cc7b716ccf3855e716996eec243ba96a655f77",
+    "checksums.json": "dae5ef91acdd0ba624dc9e3f45f5b5ca19541494c19fa7a68807fa68cbbcb74d",
+    "bin/libllama-server-impl.so": "eef075648bfbb4b6d0bb060c89c512747763defea7e36c334fc90310f83cb69e",
+    "bin/libggml.so.1": "37534d0b445e0157e4a03c78013529a65d63f27b810656746ac24e29193f185a",
+    "bin/libmtmd.so.1.0.0": "575612b5d7690509ef2ea61b0526ed3a4bf14d0a37f45a2f023ebabe36256158",
+    "bin/libggml-base.so.1": "3fe19bd56d37fde6f7be82e581bef38b10e344a792b62e1298766051aa471faa",
+    "bin/libmtmd.so.1": "575612b5d7690509ef2ea61b0526ed3a4bf14d0a37f45a2f023ebabe36256158",
+    "bin/libggml-base.so.1.0.0": "3fe19bd56d37fde6f7be82e581bef38b10e344a792b62e1298766051aa471faa",
+    "bin/libggml-cpu.so.1": "500351ba18289c1010fd56447b7e7af6882480aebc8507c286cb2a02f3e88f7b",
+    "bin/llama-server": "5da832b33d8be92c199c26a8ad75f56f1deb7af05df70f366ade4640129f120d",
+    "bin/libggml.so": "37534d0b445e0157e4a03c78013529a65d63f27b810656746ac24e29193f185a",
+    "bin/libggml.so.1.0.0": "37534d0b445e0157e4a03c78013529a65d63f27b810656746ac24e29193f185a",
+    "bin/libllama.so.1.0.0": "90226e70ccfdadec4bacca246171f1644d1839b69c2a819c0e1429637dfd1b55",
+    "bin/libllama-common.so": "25e95b409e13aedb3dac47c7a770a3edff0c245e9f5677ff16cd24152ec50292",
+    "bin/libllama-common.so.1.0.0": "25e95b409e13aedb3dac47c7a770a3edff0c245e9f5677ff16cd24152ec50292",
+    "bin/libllama.so": "90226e70ccfdadec4bacca246171f1644d1839b69c2a819c0e1429637dfd1b55",
+    "bin/libllama.so.1": "90226e70ccfdadec4bacca246171f1644d1839b69c2a819c0e1429637dfd1b55",
+    "bin/libggml-cpu.so.1.0.0": "500351ba18289c1010fd56447b7e7af6882480aebc8507c286cb2a02f3e88f7b",
+    "bin/libllama-common.so.1": "25e95b409e13aedb3dac47c7a770a3edff0c245e9f5677ff16cd24152ec50292",
+    "bin/libggml-base.so": "3fe19bd56d37fde6f7be82e581bef38b10e344a792b62e1298766051aa471faa",
+    "bin/libmtmd.so": "575612b5d7690509ef2ea61b0526ed3a4bf14d0a37f45a2f023ebabe36256158",
+    "bin/libggml-cpu.so": "500351ba18289c1010fd56447b7e7af6882480aebc8507c286cb2a02f3e88f7b"
+  }
+}

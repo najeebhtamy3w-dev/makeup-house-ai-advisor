@@ -1,3 +1,7 @@
+# Latest continuation checkpoint
+
+Granite Host run 46294097082 completed 4 actual calls: semantic FAIL, critical fragrance-constraint failure; NOT ADOPTED. Evidence docs/v3.2/v710/granite3-host/results. No rerun without new hypothesis. Explicit direct SAF text access implementation in progress; do not claim device acceptance. Global review supplemental browser test BLOCKED: Chromium binary absent, zero UI steps; prior 378 software tests retained. Delivered APK remains dev10/code15/source1356.
+
 # Latest completed code unit
 
 Global draft review/versioned corrections/pending-write UI locks completed:17focused+378fullregression PASS,TypeScript/mobilebundlePASS. These changesare newerthan delivereddev10/source1356. Liquid licence eligibilityunverified; no weightsdownload. Gemma4calls completed/notadopted; do notrerunoldQwen/Gemmatemplateprobes. NextboundedcandidateApache2Granite3.3-2B onlyafterofficialpins/runtimeverification. SSOT docs/v3.2/v79/state.json. No owneruninstall/production signing.

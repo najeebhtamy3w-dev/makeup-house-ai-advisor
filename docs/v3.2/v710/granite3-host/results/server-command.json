@@ -1,0 +1,23 @@
+[
+  "/home/runner/.cache/makeup-house-probes/runtime-b1b770d-native-v1-653aea194a7d2f685f392d2b0f5fc300f6f9c757a9cffdb43564ca4c7b7b4c26/bin/llama-server",
+  "-m",
+  "/home/runner/.cache/makeup-house-probes/granite3-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852/granite-3.3-2b-instruct-Q4_K_M.gguf",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "18081",
+  "--ctx-size",
+  "4096",
+  "--parallel",
+  "1",
+  "--threads",
+  "2",
+  "--threads-batch",
+  "2",
+  "--n-gpu-layers",
+  "0",
+  "--jinja",
+  "--no-webui",
+  "--chat-template-kwargs",
+  "{\"thinking\":false}"
+]
