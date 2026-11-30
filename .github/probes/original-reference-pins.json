@@ -1,0 +1,21 @@
+{
+  "scope": "Metadata-only preparation; no original model weights or inference authorized by this runner",
+  "original_repository": "Qwen/Qwen3.5-2B",
+  "original_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "original_revision_evidence": "docs/v3.2/v68-core/official-source.json",
+  "original_readme_sha256": "c0e83a849c776e6fa843d011f023132d942a0f0140d903205bf1c363adad2275",
+  "transformers_repository": "huggingface/transformers",
+  "transformers_commit": "349814829b7758e7e3955490754d9e18bf2d72f2",
+  "transformers_version_observed": "5.25.0.dev0",
+  "transformers_inspected_git_blobs": {
+    "src/transformers/models/qwen3_5/modeling_qwen3_5.py": "5b3266c1fd03301f1345edee1c42e218e51449d3",
+    "src/transformers/models/qwen3_5/configuration_qwen3_5.py": "5bf4951a7d59e475dc68897ccba7fc2881491129",
+    "setup.py": "038c3f258cc30a3853c22dd7879382f9ae652847",
+    "src/transformers/__init__.py": "e30f00ce2ee5bf1d4fccf573c477ef0f6f997d3d"
+  },
+  "supported_classes_observed": ["Qwen3_5ForCausalLM", "Qwen3_5ForConditionalGeneration", "Qwen3_5TextModel"],
+  "cpu_source_fallbacks_observed": ["torch_chunk_gated_delta_rule", "torch_recurrent_gated_delta_rule", "causal_conv1d_fn", "causal_conv1d_update"],
+  "dependency_source_observed": {"torch": ">=2.6", "safetensors": ">=0.8.0", "accelerate_optional": ">=1.1.0", "kernels": "required by pinned setup.py"},
+  "runtime_compatibility": "SOURCE_SUPPORT_PRESENT_NOT_EXECUTED",
+  "weight_execution": "NOT_IMPLEMENTED_IN_METADATA_STAGE"
+}

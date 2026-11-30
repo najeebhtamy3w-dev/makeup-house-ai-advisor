@@ -2,7 +2,8 @@ name: Bounded Qwen native thinking-mode ablation
 on:
   push:
     branches: [work-v32-unified-scientific-core]
-    paths: ['.github/probes/dialogue-mode*', '.github/probes/dialogue-runtime.py', '.github/workflows/dialogue-mode-probe.yml']
+    # Completed experiment: a new run needs an explicit engineering request.
+    paths: ['.github/dialogue-reference-request.json']
   workflow_dispatch:
 permissions:
   contents: read

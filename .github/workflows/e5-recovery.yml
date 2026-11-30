@@ -2,7 +2,8 @@ name: E5 corrected conversion and original-reference parity
 on:
   push:
     branches: [work-v32-unified-scientific-core]
-    paths: ['.github/probes/e5-recovery*', '.github/workflows/e5-recovery.yml']
+    # Completed experiment: code/report edits must never rerun model inference.
+    paths: ['.github/e5-reference-request.json']
   workflow_dispatch:
 permissions:
   contents: read

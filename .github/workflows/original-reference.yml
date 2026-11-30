@@ -1,0 +1,45 @@
+name: Original Qwen independent-reference metadata only
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths: ['.github/probes/original-reference-*', '.github/workflows/original-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: original-reference-metadata-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  resolve-without-weights:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate strict metadata-only allowlist without network
+        run: |
+          python3 .github/probes/original-reference-metadata.py --validate-only
+          python3 .github/probes/original-reference-metadata.test.py
+      - name: Recover pinned independent source archive before any code-only fetch
+        id: source
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/original-reference-metadata-v1
+          key: original-reference-source-349814829b7758e7e3955490754d9e18bf2d72f2-v1
+      - name: Resolve fixed original asset hashes, configuration and CPU resource risks
+        run: python3 .github/probes/original-reference-metadata.py
+      - name: Preserve verified pinned source archive for subsequent approved execution
+        if: success() && steps.source.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/original-reference-metadata-v1
+          key: original-reference-source-349814829b7758e7e3955490754d9e18bf2d72f2-v1
+      - name: Preserve metadata evidence only; no model weight or inference
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-reference-metadata-${{ github.sha }}
+          path: artifacts/original-reference-metadata/
+          if-no-files-found: warn
+          retention-days: 90
