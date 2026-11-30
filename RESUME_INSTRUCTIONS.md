@@ -1,3 +1,7 @@
+# V8.1 active build — recover before repeat
+
+Dev12/code17 CI46375837580/job141703012747 source daaf67d10171753277d5163a3f9bf4939c4de1e0 is IN_PROGRESS. Last delivereddev11/sourceee96 unchanged until verification.391softwarePASS;6new decision-before-tools and55affectedPASS;10Debugrestore testsPASS. New build integrates earlier native cancellation/reconnect/gap fixes, pre-tool validation, dedicated secret restoration seam and truthful provider429guard. No dedicatedsecret provisioned or encryptedbackup proven. Gate02FAIL; SamsungNOTTESTED. Do not repeat Qwen3.5-4B/Gemma/Granite experiments or download weights.
+
 # Verified continuation checkpoint
 
 Dev11/code16 delivered exact sourceee96f75484af05192696d48d30852b1e5efcac8e, APK SHA20edfda2ae340aff292363f1658054fe1b68c9452ef64c1917dc5a64eddf2109; CI46303130959PASS,378software+4descriptor tests. Newer source adds direct cancel callback/reconnect errors/real-seek test and privacy-safe retrieval gaps:385softwarePASS. Native-only run46305381396/source0258a6250525fc80e1ca82f0c48bd84005bbe8e7 Host compile PASS, no APK/model download. Provider strengthened test BLOCKED: prior46303806532 hit Maven429 before tests; respectRetryAfter77411s rather than immediate retries. Latest Java changes not Android-compiled; actual approved-model FD inference/Samsung USB/offline/reinstall NOTTESTED. Gate02FAIL. Recover details from SSOT docs/v3.2/v79/state.json; do not repeat successful builds/tests or uninstall owner app.

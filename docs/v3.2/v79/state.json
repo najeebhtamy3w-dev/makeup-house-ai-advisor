@@ -169,6 +169,14 @@
     "debug_restore_tests": "10/10 PASS; dedicated secret not populated/proven",
     "provider_status": "BLOCKED upstream Retry-After until2026-11-30T17:28:32Z; dependency caching added",
     "candidate_apk": "dev12/code17 not built yet",
-    "next": "Recover dev12 CI after push; verify signature and exactsource; Gate02 remainsFAIL"
+    "next": "Recover dev12 CI after push; verify signature and exactsource; Gate02 remainsFAIL",
+    "active_build": {
+      "run_id": 46375837580,
+      "job_id": 141703012747,
+      "source_commit": "daaf67d10171753277d5163a3f9bf4939c4de1e0",
+      "status": "IN_PROGRESS_NOT_DELIVERED",
+      "version_name": "3.2.0-dev.12-test",
+      "version_code": 17
+    }
   }
 }
