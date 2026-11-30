@@ -1,0 +1,18 @@
+// CI-only repository-location recovery. Versions, coordinates and Google Maven stay unchanged.
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def mapCentral = { repo ->
+    if (repo instanceof MavenArtifactRepository && repo.url.scheme == 'https' &&
+        repo.url.host in ['repo.maven.apache.org', 'repo1.maven.org'] &&
+        repo.url.path.startsWith('/maven2')) {
+        repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+    }
+}
+gradle.settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all(mapCentral)
+    settings.dependencyResolutionManagement.repositories.all(mapCentral)
+}
+gradle.beforeProject { project ->
+    project.buildscript.repositories.all(mapCentral)
+    project.repositories.all(mapCentral)
+}

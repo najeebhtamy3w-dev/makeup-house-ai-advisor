@@ -2,7 +2,7 @@ name: Original Qwen independent-reference metadata only
 on:
   push:
     branches: [work-v32-unified-scientific-core]
-    paths: ['.github/probes/original-reference-*', '.github/workflows/original-reference.yml']
+    paths: ['.github/original-reference-metadata-request.json']
   workflow_dispatch:
 permissions:
   contents: read

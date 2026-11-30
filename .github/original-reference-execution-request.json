@@ -1,0 +1,10 @@
+{
+  "purpose": "original-reference-two-nonthinking-cases",
+  "original_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "metadata_report_sha256": "7f47702a823dc23a9de037c85b4bc90e106501fbc600393ed68ac68e7248ad2e",
+  "frozen_requests_sha256": "63b3ed64690d73394e9a5cb75c75c148931a264e52cb9e21bc770096d2908604",
+  "cpu_dtype": "bfloat16",
+  "max_rss_bytes": 13958643712,
+  "max_new_tokens": 2048,
+  "allow_missing_original_weights_download": true
+}

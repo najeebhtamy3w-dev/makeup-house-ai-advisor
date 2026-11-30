@@ -1,0 +1,10 @@
+{
+  "purpose": "resume-dev13-packaging-after-maven-central-429",
+  "verified_source": "abf547156c9a827918e9adee81ad37127df97b22",
+  "verified_run": 46429223534,
+  "verified_artifact": 15384237490,
+  "reuse_tests": 407,
+  "mirror": "https://maven-central.storage-download.googleapis.com/maven2/",
+  "new_application_changes_allowed": false,
+  "production_signing": false
+}

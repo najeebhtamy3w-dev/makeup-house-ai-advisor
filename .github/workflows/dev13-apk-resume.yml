@@ -1,0 +1,106 @@
+name: Resume verified dev13 APK after Central429
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths: ['.github/dev13-apk-resume-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dev13-apk-resume-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  packaging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      certificate_sha256: ${{ steps.package.outputs.certificate_sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Recover real407-pass and failure-boundary evidence from the exact prior run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: makeup-house-v32-engineering-abf547156c9a827918e9adee81ad37127df97b22
+          run-id: 46429223534
+          github-token: ${{ github.token }}
+          path: artifacts/verified-dev13-407
+      - name: Restore existing engineering identity without replacement
+        id: identity
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.android/debug.keystore
+          key: makeup-house-engineering-debug-v1-${{ github.ref_name }}
+          fail-on-cache-miss: true
+      - name: Recover public Gradle dependencies before any missing-file resolution
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: makeup-house-gradle-central-mirror-${{ runner.os }}-jdk21-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties', 'package-lock.json') }}-${{ github.run_id }}
+          restore-keys: makeup-house-gradle-central-mirror-${{ runner.os }}-jdk21-
+      - name: Validate bounded official-host mirror probe and exact recovery boundary
+        run: |
+          python3 .github/probes/dev13-apk-resume.test.py
+          python3 .github/probes/gradle-central-recovery.test.py
+          python3 .github/probes/gradle-central-recovery.py --validate-only
+          python3 .github/probes/gradle-central-recovery.py --output artifacts/gradle-central-recovery
+      - name: Set CI-only documented Central mirror; preserve Google Maven and dependency versions
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/probes/gradle-central-recovery.init.gradle "$HOME/.gradle/init.d/makeup-house-central-recovery.gradle"
+      - name: Reuse unchanged-source checks, build APK and freshly verify package/signature/alignment
+        id: package
+        env:
+          MH_PRIOR_VERIFIED_EVIDENCE: ${{ github.workspace }}/artifacts/verified-dev13-407
+          MH_DEBUG_KEY_CACHE_HIT: ${{ steps.identity.outputs.cache-hit }}
+        run: python3 .github/probes/dev13-apk-resume.py
+      - name: Preserve only public dependency caches for interruption recovery
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: makeup-house-gradle-central-mirror-${{ runner.os }}-jdk21-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties', 'package-lock.json') }}-${{ github.run_id }}
+      - name: Preserve actual packaging and mirror evidence, including blocked outcomes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: makeup-house-dev13-resume-${{ github.sha }}
+          path: |
+            artifacts/v3.2-ci/
+            artifacts/gradle-central-recovery/
+          if-no-files-found: warn
+          retention-days: 90
+  independent-identity:
+    needs: packaging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.android/debug.keystore
+          key: makeup-house-engineering-debug-v1-${{ github.ref_name }}
+          fail-on-cache-miss: true
+      - name: Verify public certificate restored on a separate runner
+        env:
+          MH_EXPECTED_CERTIFICATE: ${{ needs.packaging.outputs.certificate_sha256 }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          expected=os.environ['MH_EXPECTED_CERTIFICATE']
+          assert expected=='d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89'
+          key=pathlib.Path.home()/'.android/debug.keystore'
+          cert=subprocess.check_output([os.environ['JAVA_HOME_21_X64']+'/bin/keytool','-exportcert','-alias','androiddebugkey','-storepass','android','-keystore',str(key)],stderr=subprocess.DEVNULL)
+          assert hashlib.sha256(cert).hexdigest()==expected
+          pathlib.Path('identity-reuse.json').write_text(json.dumps({'status':'PASS','certificate_sha256':expected,'update_installation':'NOT_TESTED','production_signing':False})+'\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dev13-independent-identity-${{ github.sha }}
+          path: identity-reuse.json
+          retention-days: 90

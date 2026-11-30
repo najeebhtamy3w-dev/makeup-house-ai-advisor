@@ -1,0 +1,111 @@
+name: Explicit reviewed original BF16 reference - two existing cases only
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: After metadata review only, type after-metadata-review
+        required: true
+        type: string
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths: ['.github/original-reference-execution-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: original-qwen-two-reference-calls
+  cancel-in-progress: false
+jobs:
+  reviewed-bf16-reference:
+    if: >-
+      github.repository == 'najeebhtamy3w-dev/makeup-house-ai-advisor' &&
+      github.ref == 'refs/heads/work-v32-unified-scientific-core' &&
+      (github.event_name == 'push' || inputs.authorization == 'after-metadata-review')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      ORIGINAL_REFERENCE_EXECUTION_AUTHORIZED: after-metadata-review
+      ORIGINAL_REFERENCE_METADATA_DIR: artifacts/original-reference-input
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_DATASETS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      USE_HUB_KERNELS: '0'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Recover exact reviewed metadata artifact, never model weights
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: original-reference-metadata-ac012352bc8757d1e6fbfe2dfe3ccebd7b2f1f7f
+          path: artifacts/original-reference-input
+          run-id: 46429646618
+          github-token: ${{ github.token }}
+      - name: Validate frozen requests and refuse unsafe BF16 resource estimate before transfers
+        run: |
+          python3 .github/probes/original-reference-inference.py validate-only
+          python3 .github/probes/original-reference-inference.test.py
+          python3 .github/probes/original-reference-inference.py resource-check
+      - name: Restore previously verified independent source archive
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/makeup-house-probes/original-reference-metadata-v1
+          key: original-reference-source-349814829b7758e7e3955490754d9e18bf2d72f2-v1
+          fail-on-cache-miss: true
+      - name: Restore original weights, tokenizer and interrupted prefixes before missing downloads
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cache/makeup-house-probes/qwen35-original-15852e8c16360a2fea060d615a32b45270f8a8fc
+            ~/.cache/pip
+          key: qwen35-original-bf16-15852e8-v1-${{ github.run_id }}
+          restore-keys: qwen35-original-bf16-15852e8-v1-
+      - name: Verify source archive and install pinned CPU runtime before any weight transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_archive="$HOME/.cache/makeup-house-probes/original-reference-metadata-v1/transformers-349814829b7758e7e3955490754d9e18bf2d72f2.tar.gz"
+          export source_archive
+          python3 - <<'PY'
+          import hashlib,os
+          from pathlib import Path
+          with Path(os.environ['source_archive']).open('rb') as handle:
+           if hashlib.file_digest(handle,'sha256').hexdigest()!='7bee96c066e69260f3d6934acdeeca8e490bff7dcb702221692b2e45748941b4':
+            raise SystemExit('REVIEWED_TRANSFORMERS_ARCHIVE_SHA_MISMATCH')
+          PY
+          python3 -m venv "$RUNNER_TEMP/original-reference-python"
+          "$RUNNER_TEMP/original-reference-python/bin/pip" install 'torch==2.11.0' 'torchvision==0.26.0' --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/original-reference-python/bin/pip" install "$source_archive" 'safetensors==0.8.0' 'Pillow==11.3.0'
+          "$RUNNER_TEMP/original-reference-python/bin/pip" freeze > artifacts/original-reference-inference/dependencies.txt
+          echo "$RUNNER_TEMP/original-reference-python/bin" >> "$GITHUB_PATH"
+      - name: Prove tiny offline BF16 linear attention, full attention, cache and generation before weights
+        run: python3 .github/probes/original-reference-inference.py preflight
+      - name: Recover only tokenizer files and verified small original metadata
+        run: python3 .github/probes/original-reference-inference.py prepare-tokenizer
+      - name: Require original template bytes to equal both saved baseline prompts before weights
+        run: python3 .github/probes/original-reference-inference.py templates
+      - name: Verify cached weights or fetch only the missing exact original checkpoint
+        run: python3 .github/probes/original-reference-inference.py prepare-weights
+      - name: Execute at most two original-reference calls with CPU, RSS and wall bounds
+        run: python3 .github/probes/original-reference-inference.py infer
+      - name: Preserve original files and partial prefixes after any interruption
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cache/makeup-house-probes/qwen35-original-15852e8c16360a2fea060d615a32b45270f8a8fc
+            ~/.cache/pip
+          key: qwen35-original-bf16-15852e8-v1-${{ github.run_id }}
+      - name: Preserve bounded raw reference evidence; never weights or private signing material
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-reference-inference-${{ github.sha }}
+          path: artifacts/original-reference-inference/
+          if-no-files-found: warn
+          retention-days: 90
