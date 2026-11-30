@@ -1,3 +1,11 @@
+# V8.2 active work — recover running jobs before repeat
+
+E5 corrected conversion source6de3acd/run46388035304/job141743195265: original assets verified, conversion PASS; native build/parity IN_PROGRESS. No third-party F16 download: candidate generated directly from pinned original with unchanged BertModel positions and XLM tokenizer-only dispatch. Six new recovery checks PASS.
+
+Dialogue source358cc373: recover run by source SHA. Prior46388116894 blocked before any inference: compatibleCPU runtime and Qwen caches absent. Added bounded pinned runtime recovery; four NEW paired thinking/nonthinking calls only. Baseline restoration/cache first, missing exactapprovedweight download allowed byV8.2; preserve outputs and cache. Production prompt/model not changed.
+
+SSOT docs/v3.2/v79/state.json. Preserve uncommitted optional semantic-RAG implementation if present. No old experiments/rowprobe/key20tests rerun. Gate02FAIL; scientific/vision/device unchanged.
+
 # V8.1 continuation — confirmed E5 position shift, signing possession checks
 
 Remote probe source f3234e88656049db76d435387310a0d982ad27ea; run46382687271/job141725316208 PASS. Four converted F32 position rows exactly equal original rows1–4 (1536/1536 values), not rows0–3. Only167384 response bytes; zero full-weight downloads or inference. Evidence docs/v3.2/v81/e5-position-result.json. Do not rerun this completed probe. Conversion repair must preserve original BertModel positions and independently handle XLM-R tokenizer; quality gain NOT TESTED, no production semantic integration/model promotion. Original full weights and native binary absent locally; preserve owner files, no redundant downloads.

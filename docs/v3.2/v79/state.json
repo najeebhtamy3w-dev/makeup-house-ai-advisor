@@ -1,5 +1,5 @@
 {
-  "directive": "V8.1",
+  "directive": "V8.2",
   "base_remote_commit": "4577ea280e91dcf821586290c406935daf769d92",
   "branch": "work-v32-unified-scientific-core",
   "completed": [
@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "E5 row shift confirmed by run46382687271; preserve result, do not rerun row probe. Correct conversion must preserve original BertModel absolute positions while handling XLM-R tokenizer independently, then verify embedding parity before retrieval/model promotion. Original full weights and native executable absent from recovered workspace; no redundant download authorized by this continuation. Debug restore/backup possession hardening verified20/20; actual backup still requires owner public recipient. Seek retry remains blocked until2026-11-30T17:28:32Z. Gate02FAIL/SamsungNOTTESTED.",
+  "next": "Recover E5 parity run46388035304 and dialogue run at358cc373 before new jobs. No old row probe, comparisons or weight redownload. Semantic RAG seam is being added with authority/stale-index guards; integrate only after real reference parity evidence. Gate02 remainsFAIL; Debug20/20 retained, production signing deferred.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -211,5 +211,33 @@
       "actual_encrypted_backup": "BLOCKED_OWNER_PUBLIC_RECIPIENT_REQUIRED",
       "new_apk": false
     }
+  },
+  "v82": {
+    "e5": {
+      "source_commit": "6de3acd1b476bbe25d2a7019766c6fc916caaaf3",
+      "run": 46388035304,
+      "job": 141743195265,
+      "status": "IN_PROGRESS_CONVERSION_PASS_BUILDING_NATIVE",
+      "download_policy": "Local recovery search found no model/runtime bytes; exact original assets/cache first then only missing pinned files under V8.2",
+      "third_party_model_redownloaded": false,
+      "new_model_registry_entry": false,
+      "reference_thresholds": {
+        "min_cosine": 0.999,
+        "max_absolute_error": 0.01,
+        "max_norm_error": 1e-05
+      }
+    },
+    "dialogue": {
+      "source_commit": "358cc3738300aae9a3fca7e3a911c2d24fd9bddb",
+      "status": "RECOVER_RUN_BY_SOURCE_SHA_BEFORE_REPEAT",
+      "first_run": 46388116894,
+      "first_result": "BLOCKED_RUNTIME_CACHE_MISSING_ZERO_CALLS",
+      "first_artifact": 15360818939,
+      "hypothesis": "Thinking vs forced-closed thinking on two new scoped-correction/INCI cases",
+      "calls_budget": 4,
+      "actual_quality_acceptance": "NOT_TESTED",
+      "production_prompt_changed": false
+    },
+    "rag_semantic_integration": "IN_PROGRESS_OPTIONAL_TRUSTED_ENCODER_SEAM; no Android/default integration claimed"
   }
 }
