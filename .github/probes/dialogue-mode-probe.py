@@ -160,6 +160,12 @@ def main():
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         runtime = Path(os.environ['DIALOGUE_RUNTIME_CACHE'])
+        if not runtime.exists():
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('dialogue_runtime', ROOT / '.github/probes/dialogue-runtime.py')
+            helper = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(helper)
+            helper.recover(runtime, os.environ['DIALOGUE_CPU_KEY'], output)
         binary, identity = verify_runtime(runtime, os.environ['DIALOGUE_CPU_KEY'])
         write(output / 'runtime-verification.json', {'identity': identity, 'server_sha256': sha(binary), 'reused': True})
         manifest = json.loads((ROOT / 'native/model-manifest.json').read_text())
@@ -233,6 +239,7 @@ def main():
         write(output / 'summary.json', {'execution': 'COMPLETED_FOUR_CALLS' if completed == 4 and error is None else 'INCOMPLETE_OR_BLOCKED',
               'completed_calls': completed, 'error': error, 'semantic_acceptance': 'NOT_ASSESSED', 'model_promoted': False,
               'application_prompt_changed': False, 'android_samsung': 'NOT_TESTED', 'weights_in_artifact': False})
+        print((output / 'summary.json').read_text())
     return 0 if completed == 4 and error is None else 1
 
 
