@@ -1,0 +1,122 @@
+{
+  "fixture_kind": "Synthetic retrieval evaluation only; these are not reviewed scientific knowledge or real products",
+  "documents": [
+    {
+      "id": "barrier",
+      "text": "Dry skin may feel tight after washing. Gentle cleansing and a moisturizer support moisture retention."
+    },
+    {
+      "id": "hair",
+      "text": "Oily scalp and dry brittle hair ends have different cosmetic needs. Shampoo addresses scalp cleansing while conditioner mainly coats the lengths."
+    },
+    {
+      "id": "niacinamide",
+      "text": "النياسيناميد هو أحد أشكال فيتامين ب3، ويختلف عن فيتامين سي والمواد المقشرة."
+    },
+    {
+      "id": "sun",
+      "text": "واقي الشمس يحمي البشرة من التعرض للأشعة فوق البنفسجية في الخارج، ويختلف عن مستحضرات تنظيف الشعر."
+    },
+    {
+      "id": "fragrance",
+      "text": "Perfume provides a scent. Fragrance sensitivity can require avoiding scented cosmetic products."
+    },
+    {
+      "id": "cooking",
+      "text": "Cooking rice requires water and a covered pot. This passage is unrelated to cosmetic consultation."
+    },
+    {
+      "id": "pigment",
+      "text": "التصبغات وآثار الحبوب موضوع مختلف عن ملمس الشعر والأطراف المتكسرة."
+    },
+    {
+      "id": "inventory",
+      "text": "Product inventory quantities and valid batches determine local stock availability, independently of ingredient suitability."
+    }
+  ],
+  "queries": [
+    {
+      "id": "ar-dry",
+      "text": "وجهي مشدود كلما أغسله وأشتي أخفف إحساس النشاف",
+      "expected": "barrier",
+      "language": "ar"
+    },
+    {
+      "id": "ar-hair",
+      "text": "الجذور تزيت لكن أطراف شعري ناشفة وتتكسر، كيف أفرق العناية؟",
+      "expected": "hair",
+      "language": "ar"
+    },
+    {
+      "id": "en-b3",
+      "text": "Which ingredient is a form of vitamin B3 rather than vitamin C?",
+      "expected": "niacinamide",
+      "language": "en"
+    },
+    {
+      "id": "en-uv",
+      "text": "I work outdoors and want protection from ultraviolet exposure",
+      "expected": "sun",
+      "language": "en"
+    },
+    {
+      "id": "ar-uv-new",
+      "text": "أداوم برا تحت الشمس وأشتي أحمي بشرتي من الأشعة",
+      "expected": "sun",
+      "language": "ar"
+    },
+    {
+      "id": "ar-fragrance-new",
+      "text": "تطلع لي حساسية من الروائح وأشتي منتج بدون عطر",
+      "expected": "fragrance",
+      "language": "ar"
+    },
+    {
+      "id": "ar-stock-new",
+      "text": "كيف أعرف إذا الصنف موجود بالمحل ولسه صلاحيته سارية؟",
+      "expected": "inventory",
+      "language": "ar"
+    },
+    {
+      "id": "ar-b3-new",
+      "text": "أشتي أفهم النياسيناميد: هو ب٣ ولا فيتامين سي؟",
+      "expected": "niacinamide",
+      "language": "ar"
+    },
+    {
+      "id": "en-hair-new",
+      "text": "My scalp gets greasy but my ends are brittle. Should cleansing focus on roots and conditioner on lengths?",
+      "expected": "hair",
+      "language": "en"
+    },
+    {
+      "id": "en-dry-new",
+      "text": "My face feels tight and dry after washing. I need a gentle cleanser and moisturizer.",
+      "expected": "barrier",
+      "language": "en"
+    },
+    {
+      "id": "en-stock-new",
+      "text": "Is this product available in the shop in an unexpired inventory batch?",
+      "expected": "inventory",
+      "language": "en"
+    },
+    {
+      "id": "en-fragrance-new",
+      "text": "I react to scented cosmetics and want to avoid added perfume.",
+      "expected": "fragrance",
+      "language": "en"
+    }
+  ],
+  "protocol": {
+    "development_queries": 4,
+    "new_queries": 8,
+    "heldout_acceptance_used": false,
+    "reference_parity_thresholds": {
+      "min_cosine": 0.999,
+      "max_absolute_error": 0.01,
+      "max_norm_error": 1e-05
+    },
+    "fixture_kind": "Synthetic retrieval only. No claims or recommendations enter scientific knowledge."
+  }
+}

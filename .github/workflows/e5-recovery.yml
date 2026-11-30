@@ -1,0 +1,68 @@
+name: E5 corrected conversion and original-reference parity
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths: ['.github/probes/e5-recovery*', '.github/workflows/e5-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e5-corrected-reference
+  cancel-in-progress: false
+jobs:
+  conversion-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      MH_E5_CACHE: /home/runner/.cache/makeup-house-probes/e5-original-614241f622f53c4eeff9890bdc4f31cfecc418b3
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Recover existing original files and source before missing-file downloads
+        id: recovery
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cache/makeup-house-probes/e5-original-614241f622f53c4eeff9890bdc4f31cfecc418b3
+            ~/.cache/pip
+          key: e5-reference-v82-original-614241f-b1b770d-${{ github.run_id }}
+          restore-keys: e5-reference-v82-original-614241f-b1b770d-
+      - name: Verify recovery or fetch only absent pinned assets
+        run: |
+          python3 .github/probes/e5-recovery.test.py
+          python3 .github/probes/e5-recovery.py prepare
+      - name: Install original-reference CPU dependencies using recovered pip cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/e5-python"
+          "$RUNNER_TEMP/e5-python/bin/pip" install 'torch==2.11.0' --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/e5-python/bin/pip" install 'transformers==4.57.6' 'numpy~=2.2.6' 'sentencepiece==0.2.1' 'protobuf==4.25.8'
+          echo "$RUNNER_TEMP/e5-python/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/e5-python/bin/pip" freeze > artifacts/e5-recovery/dependencies.txt
+      - name: Convert with original BERT positions and independent XLM tokenizer
+        run: python3 .github/probes/e5-recovery.py convert
+      - name: Build only missing native E5 executable
+        run: python3 .github/probes/e5-recovery.py build
+      - name: Compare native embeddings to original model and frozen Arabic-English rankings
+        run: python3 .github/probes/e5-recovery.py evaluate
+      - name: Preserve public assets, partial recovery and package cache for continuation
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cache/makeup-house-probes/e5-original-614241f622f53c4eeff9890bdc4f31cfecc418b3
+            ~/.cache/pip
+          key: e5-reference-v82-original-614241f-b1b770d-${{ github.run_id }}
+      - name: Preserve evidence; no weights or keys in artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: e5-corrected-reference-${{ github.sha }}
+          path: artifacts/e5-recovery/
+          if-no-files-found: error
+          retention-days: 90
