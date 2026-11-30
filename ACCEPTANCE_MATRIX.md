@@ -1,3 +1,7 @@
+# V8.1 verified dev12 delivery
+
+Dev12/code17 exactsource daaf67d10171753277d5163a3f9bf4939c4de1e0, CI46375837580 and independentidentityreusePASS.391software/26Python testsPASS; NativeHost/Android/ARM64/ELF16KB/APK/signaturePASS. Includes cancellation/reconnect/privacy-safe gaps and decision validation BEFOREtoolcalls. ProviderseekBLOCKED429(0executed), notPASS. Stablecertmatchesdev8-11, differsdev7; actualSamsungupdate/offline/directSAF/USB/reinstall inferenceNOTTESTED. Gate02FAIL; no modelpromotion orproductionapproval. DedicatedDebugsecret restore seamtested but realsecret/independentencryptedbackup NOTPROVEN. Details docs/v3.2/v81/dev12-delivery; SSOT docs/v3.2/v79/state.json. Continue isolatedboundedE5positionhypothesis and securebackup preparation, notoldbenchmarks.
+
 # Current verified checkpoint — dev.11 delivered
 
 Dev11/code16 APK exact source ee96f75484af05192696d48d30852b1e5efcac8e, CI46303130959 PASS;378software+4descriptor tests PASS; nativeHost/Androidbuild and signing checks PASS. Read-only direct text source mode experimental; actual approved-model direct generation/Samsung USB/reinstall/offline acceptance NOT TESTED. Direct projector NOT_SUPPORTED. Gate02 remains FAIL; no model promotion. Newer cancellation/reconnect/real-seek fixture changes preserved separately; focused run46303806532/source6ded02cdde544ad30a533e76540e6353ae3fa974 IN_PROGRESS without APK/model download. Recover it before repeating. Details docs/v3.2/v710/dev11-delivery and SSOT docs/v3.2/v79/state.json. Historical sections below do not override this checkpoint.

@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-11-29T19:58:49.012024+00:00",
+  "updated_at": "2026-11-30T07:51:46.162682+00:00",
   "branch": "work-v32-unified-scientific-core",
   "local_head_at_checkpoint_start": "6f49f95",
-  "verified_published_head": "6ded02cdde544ad30a533e76540e6353ae3fa974",
-  "published_tree": "39abdcdc59c8030f99a819710cfa565e4abfd11b",
-  "version_name": "3.2.0-dev.11-test",
-  "version_code": 16,
+  "verified_published_head": "daaf67d10171753277d5163a3f9bf4939c4de1e0",
+  "published_tree": "2f78339f829b7406a2482c4ca2cf509e865102a2",
+  "version_name": "3.2.0-dev.12-test",
+  "version_code": 17,
   "production_approved": false,
   "gates": {
     "01_runtime": "PARTIAL: Host tests and real Android build/ARM64 ELF/ZIP checks PASS; device execution NOT TESTED",
@@ -15,19 +15,19 @@
     "05_model_persistence": "PARTIAL: verified offline importer and SAF provider/service simulation; Samsung detach/reinstall/airplane true inference NOT TESTED"
   },
   "test_evidence": {
-    "full_suite_last": "378/378 PASS",
+    "full_suite_last": "391/391 PASS",
     "focused_after_loop_guard": "21/21 including application dialogue governance",
     "typecheck": "PASS",
     "mobile_assets": "PASS",
     "host_native_lifecycle": "11/11 rerun after vision integration",
     "native_constraints": "13/13 rerun after vision integration",
     "native_parser": "9/9",
-    "python": "16/16 tests PASS: OCR integrity 5, signing 10, VisionAsset integrity suite 1 (22 Java boundary checks)",
+    "python": "26/26 PASS including10Debugrestore",
     "offline_import": "9 Host PASS;NETWORK_REQUESTS=0",
     "android_provider": "8 RobolectricSDK35 PASS",
     "foreground_service": "8 RobolectricSDK35 PASS; simulated policy",
-    "direct_descriptor_provider": "4/4 PASS Robolectric API35 on APK source; real-seek fixture strengthening newer than APK",
-    "latest_source_software": "385/385 PASS on newer source; delivered dev11 source retained378/378"
+    "direct_descriptor_provider": "BLOCKED_HTTP429_RETRY_AFTER;0executed ondev12; olderdev11 tests4/4 retained",
+    "latest_source_software": "391/391 PASS"
   },
   "open_work": [
     "V6.8: core sampling/native parity experiment, actual semantic embeddings and bounded multi-source research in independent tracks",
@@ -36,13 +36,12 @@
     "Complete qualified scientific/Arabic review, semantic retrieval and held-out acceptance without weakened guards"
   ],
   "build": {
-    "run_id": 46303130959,
-    "source_commit": "ee96f75484af05192696d48d30852b1e5efcac8e",
-    "conclusion": "success",
-    "apk_version": "3.2.0-dev.11-test",
-    "version_code": 16,
-    "artifact_id": 15326847848,
-    "evidence": "docs/v3.2/v710/dev11-delivery/DELIVERY_MANIFEST.json"
+    "run_id": 46375837580,
+    "source_commit": "daaf67d10171753277d5163a3f9bf4939c4de1e0",
+    "artifact_id": 15357130357,
+    "engineering_job": 141703012747,
+    "identity_reuse_job": 141705499281,
+    "conclusion": "success"
   },
   "owner_field_evidence": {
     "device": "SM-S908E",
@@ -88,18 +87,18 @@
   },
   "delivery": {
     "apk": {
-      "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV11_DEBUG_ISOLATED_TEST_ONLY.apk",
-      "bytes": 23815376,
-      "sha256": "20edfda2ae340aff292363f1658054fe1b68c9452ef64c1917dc5a64eddf2109",
-      "library_file_id": "libfile_0da1fdab3f888191ad80a66428db81f8"
+      "file": "MAKEUP_HOUSE_ADVISOR_3.2.0_DEV12_DEBUG_ISOLATED_TEST_ONLY.apk",
+      "bytes": 23815880,
+      "sha256": "c66819edb68050fdb8659c15edfb2083bf16f05a567aa3b18a8e0152626051e5",
+      "library_file_id": "libfile_d9ae841ab8c081918f704625f231fd55"
     },
     "application_id": "com.makeuphouse.advisor.engineering",
-    "actual_version_name": "3.2.0-dev.11-test",
-    "version_code": 16,
+    "actual_version_name": "3.2.0-dev.12-test",
+    "version_code": 17,
+    "source_commit": "daaf67d10171753277d5163a3f9bf4939c4de1e0",
+    "source_archive_sha256": "e451dc4b173404546fa05f9b55881be21d554592a463ffb5d0315e97992aebd8",
     "arm64_elf_16kb_zip_integrity": "PASS in CI",
-    "source_archive_sha256": "721ed743f9a7d39efd0f7a9e96c86c1d63e6cf4ec70f47eabc54468791f5225c",
-    "source_commit": "ee96f75484af05192696d48d30852b1e5efcac8e",
-    "owner_installation": "DO_NOT_UNINSTALL_OWNER_APP; certificate differs from dev7; matches dev8/9/10 but device update NOT TESTED"
+    "owner_installation": "DO_NOT_UNINSTALL_OWNER_APP;certificate matchesdev8-11 notdev7; actualdeviceupdate NOTTESTED"
   },
   "authorization": "V7.9",
   "active_source_checkpoint_v69": {
@@ -324,11 +323,11 @@
     "field": "NOT TESTED"
   },
   "latest_successful_build": {
-    "run_id": 46303130959,
-    "source_commit": "ee96f75484af05192696d48d30852b1e5efcac8e",
-    "artifact_id": 15326847848,
-    "engineering_job": 141472340200,
-    "identity_reuse_job": 141473875773,
+    "run_id": 46375837580,
+    "source_commit": "daaf67d10171753277d5163a3f9bf4939c4de1e0",
+    "artifact_id": 15357130357,
+    "engineering_job": 141703012747,
+    "identity_reuse_job": 141705499281,
     "conclusion": "success"
   },
   "licensed_source_acquisition": {
@@ -337,14 +336,6 @@
     "scientific_approval": false
   },
   "unreleased_source": {
-    "base_commit": "464a4cd4f406148fa3f4755edd4cabab35636dc5",
-    "changes": [
-      "direct load cancellation callback",
-      "direct source reconnect error propagation",
-      "real host lseek test boundary",
-      "failed descriptor construction cleanup"
-    ],
-    "focused_verification_run": 46305381396,
-    "status": "Native Host compile PASS; updated provider tests BLOCKED_MAVEN429; newer Java Android compile and actual FD generation NOT_TESTED"
+    "status": "No unbuilt application code after dev12; separate scientific rangeprobe/backup mechanisms in progress; no intelligencePASS"
   }
 }

@@ -1,3 +1,7 @@
+# V8.1 verified dev12 delivery
+
+Dev12/code17 exactsource daaf67d10171753277d5163a3f9bf4939c4de1e0, CI46375837580 and independentidentityreusePASS.391software/26Python testsPASS; NativeHost/Android/ARM64/ELF16KB/APK/signaturePASS. Includes cancellation/reconnect/privacy-safe gaps and decision validation BEFOREtoolcalls. ProviderseekBLOCKED429(0executed), notPASS. Stablecertmatchesdev8-11, differsdev7; actualSamsungupdate/offline/directSAF/USB/reinstall inferenceNOTTESTED. Gate02FAIL; no modelpromotion orproductionapproval. DedicatedDebugsecret restore seamtested but realsecret/independentencryptedbackup NOTPROVEN. Details docs/v3.2/v81/dev12-delivery; SSOT docs/v3.2/v79/state.json. Continue isolatedboundedE5positionhypothesis and securebackup preparation, notoldbenchmarks.
+
 # V8.1 active build — recover before repeat
 
 Dev12/code17 CI46375837580/job141703012747 source daaf67d10171753277d5163a3f9bf4939c4de1e0 is IN_PROGRESS. Last delivereddev11/sourceee96 unchanged until verification.391softwarePASS;6new decision-before-tools and55affectedPASS;10Debugrestore testsPASS. New build integrates earlier native cancellation/reconnect/gap fixes, pre-tool validation, dedicated secret restoration seam and truthful provider429guard. No dedicatedsecret provisioned or encryptedbackup proven. Gate02FAIL; SamsungNOTTESTED. Do not repeat Qwen3.5-4B/Gemma/Granite experiments or download weights.
