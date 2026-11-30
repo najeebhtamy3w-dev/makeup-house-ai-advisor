@@ -1,3 +1,11 @@
+# V8.2 active verified continuation
+
+Androiddev13 sourceabf547156c9a827918e9adee81ad37127df97b22/run46429223534/job141884176000 IN_PROGRESS; recover before anybuild. Functionalcachefix8/8focusedPASS; broadnewregression407+Android/signature pendingCI. Lastdelivereddev12 remains separate.
+
+Original-HFreference metadata run46429646618/artifact15384117162 PASS,0weightdownloads/0inference. Exact originalrevision15852e8…, singleweight4548221488B; pinnedTransformer3498148… archiveSHA7bee96c…. Evidence docs/v3.2/v82/original-reference-metadata. FP32estimate15.79GB unsafevsrunner16.76GB; BF16configknown, offlineCPUtiny-modelpreflight beforeanylargeweight transfer. No newGGUFcalls.
+
+E5/dialoguecompletedworkflowtriggersnowrequireexplicitrequest/manualdispatch. OneautomaticE5rerun46429223702 causedbyreportcodechange isnotnewintelligenceevidence; do not repeat. Activeuncommittedoriginalreferenceprobe files, ifany, must bepreserved.
+
 # V8.2 dev13 functional source — recover CI before build
 
 Source targetsdev13/code18 for actualscience-cache freshness fix: count/max and FTS-rowcount bug reproduced6/7FAIL, corrected8/8focusedPASS/typecheckPASS. Cache uses a consistent full usable-claim/topic/alias snapshot; FTS tracks indexidentity and reset. Optional semantic provider remainsOFF. Publish this source, recover Android CI by commit before any repeat. Lastdelivered remainsdev12.

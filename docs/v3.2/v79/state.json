@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover dev13 CI from next source commit before any rebuild. Cache root fix8/8 focusedPASS; broadregression/build pending CI. Dialogue4actualcalls COMPLETE/NOTADOPTED; do not repeat thinkingloops. Original-HF vs GGUF LLM independent reference not yet tested; metadata-only prep, no unpinnedweights. E5 parityPASS, semantic9/12/hybrid8/12partial/defaultOFF. Production signing deferred.",
+  "next": "Recover dev13 run46429223534 before rebuilding. Preserve E5 completedproof/modelcaches and dialogueFAIL; do not rerun. Independent original-HFreference metadataPASS; FP32unsafe, BF16only CPUpreflight required before necessarymissingoriginalweightdownload; source/runtimeofflinevalidation pending. Production signing deferred.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -273,12 +273,38 @@
       "typecheck": "PASS"
     },
     "dev13": {
-      "status": "PUBLISH_SOURCE_THEN_RECOVER_CI_BY_SOURCE_SHA",
+      "status": "IN_PROGRESS_RECOVER_BEFORE_REBUILD",
       "version": "3.2.0-dev.13-test",
       "code": 18,
       "runtime_change": "Usable science content/authority/topic/alias and FTS cache freshness; optional semantic provider remains unregistered",
       "signing": "Must match public pin d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89; no replacement key",
-      "last_delivered": "dev12/source daaf67d"
+      "last_delivered": "dev12/source daaf67d",
+      "source_commit": "abf547156c9a827918e9adee81ad37127df97b22",
+      "run": 46429223534,
+      "job": 141884176000
+    },
+    "original_reference": {
+      "status": "METADATA_PASS_CPU_PREFLIGHT_PENDING",
+      "metadata_source": "ac012352bc8757d1e6fbfe2dfe3ccebd7b2f1f7f",
+      "run": 46429646618,
+      "job": 141885675917,
+      "artifact": 15384117162,
+      "evidence": "docs/v3.2/v82/original-reference-metadata",
+      "original_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "model_weights_downloaded": 0,
+      "model_inference_calls": 0,
+      "missing_weight_bytes": 4548221488,
+      "runner_ram": 16760315904,
+      "fp32_load": "NOT_AUTHORIZED_IN_RUNNER_UNSAFE_ESTIMATE15.79GB",
+      "bf16": "Originaltextconfigdtypebfloat16; CPUimport/tinygeneration preflight required before missingweights",
+      "new_hypothesis": "ExistingparitycomparessameGGUF/samellama; directoriginal-HFreference remainsmissing"
+    },
+    "redundant_ci_incident": {
+      "run": 46429223702,
+      "cause": "E5 reporting-script correction included in dev13 source push matched old experiment path trigger",
+      "new_intelligence_evidence_claimed": false,
+      "prevention": "E5/dialogue completed workflows now push-trigger only explicitrequestfiles or manualdispatch; no run on code/report changes",
+      "cancellation": "Connector lacks cancel operation; browser lacks authenticatedsession; run alreadyfinished. No ownerlogin requested."
     }
   }
 }

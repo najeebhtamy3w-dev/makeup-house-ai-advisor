@@ -1,0 +1,162 @@
+{
+  "status": "METADATA_RESOLVED_NO_WEIGHT_EXECUTION",
+  "source_commit": "ac012352bc8757d1e6fbfe2dfe3ccebd7b2f1f7f",
+  "original_repository": "Qwen/Qwen3.5-2B",
+  "original_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "original_architectures": [
+    "Qwen3_5ForConditionalGeneration"
+  ],
+  "original_model_type": "qwen3_5",
+  "text_model_type": "qwen3_5_text",
+  "text_layers": 24,
+  "text_hidden_size": 2048,
+  "vocabulary_size": 248320,
+  "stored_dtype": null,
+  "assets": [
+    {
+      "file": "chat_template.jinja",
+      "bytes": 7755,
+      "git_blob": "0ef09f214eaa6d9bca297988afc1454b5827b2c7",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "config.json",
+      "bytes": 2908,
+      "git_blob": "d30a15be1bbfd610f58ad80f1fbeb6778f58a80f",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "merges.txt",
+      "bytes": 3353259,
+      "git_blob": "a494e019ca1502219fd0128658b979e5f05ae8e8",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "model.safetensors-00001-of-00001.safetensors",
+      "bytes": 4548221488,
+      "git_blob": "3868ead7f1658210f24643fa927afa7d9717083c",
+      "recorded_lfs_sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1",
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "model.safetensors.index.json",
+      "bytes": 64460,
+      "git_blob": "69a41758e1138259916d08b99b56fada441fd502",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "preprocessor_config.json",
+      "bytes": 390,
+      "git_blob": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 12807982,
+      "git_blob": "a73a846725794819aa6e1c9e97d8dc9671c2006d",
+      "recorded_lfs_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "tokenizer_config.json",
+      "bytes": 16709,
+      "git_blob": "fae3ce993e07c092ad024dde45e592379fde91bb",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    },
+    {
+      "file": "vocab.json",
+      "bytes": 6722759,
+      "git_blob": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176",
+      "recorded_lfs_sha256": null,
+      "weight_bytes_downloaded": 0,
+      "full_file_bytes_verified": false
+    }
+  ],
+  "verified_small_assets": [
+    {
+      "file": "config.json",
+      "bytes": 2908,
+      "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4",
+      "git_blob_verified": true
+    },
+    {
+      "file": "tokenizer_config.json",
+      "bytes": 16709,
+      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+      "git_blob_verified": true
+    },
+    {
+      "file": "model.safetensors.index.json",
+      "bytes": 64460,
+      "sha256": "aca8afed9da75b0f050b408d270766fd77627f1af401e240f61c3b47d0db02f9",
+      "git_blob_verified": true
+    },
+    {
+      "file": "chat_template.jinja",
+      "bytes": 7755,
+      "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "git_blob_verified": true
+    },
+    {
+      "file": "preprocessor_config.json",
+      "bytes": 390,
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "git_blob_verified": true
+    }
+  ],
+  "weight_file_count": 1,
+  "weight_file_bytes": 4548221488,
+  "largest_weight_file_bytes": 4548221488,
+  "index_total_size": 4548144832,
+  "transformers_commit": "349814829b7758e7e3955490754d9e18bf2d72f2",
+  "transformers_archive_sha256": "7bee96c066e69260f3d6934acdeeca8e490bff7dcb702221692b2e45748941b4",
+  "transformers_archive_bytes": 22388188,
+  "transformers_archive_cache_reused": false,
+  "verified_code": [
+    {
+      "path": "src/transformers/models/qwen3_5/modeling_qwen3_5.py",
+      "git_blob": "5b3266c1fd03301f1345edee1c42e218e51449d3",
+      "sha256": "ee40a84b7b02ec6437a85e88c193105872adf4edfdc6058a92372033625a524b"
+    },
+    {
+      "path": "src/transformers/models/qwen3_5/configuration_qwen3_5.py",
+      "git_blob": "5bf4951a7d59e475dc68897ccba7fc2881491129",
+      "sha256": "8124bf8c60552159339ea35d6f1e5ca46743473e83bd68a4311684c9e4f68178"
+    },
+    {
+      "path": "setup.py",
+      "git_blob": "038c3f258cc30a3853c22dd7879382f9ae652847",
+      "sha256": "60aafadffa46443ad40f1d9c4b4fecac3850f128c6c292877fbc4561533b6235"
+    },
+    {
+      "path": "src/transformers/__init__.py",
+      "git_blob": "e30f00ce2ee5bf1d4fccf573c477ef0f6f997d3d",
+      "sha256": "118ec375d11ab648493b5b99169e38420c0ac0fc48a29c3941eea1ae9cc65939"
+    }
+  ],
+  "transformers_support": "Architectural source and pure torch fallbacks present; runtime not executed",
+  "cpu_resource_assessment": {
+    "runner_physical_ram": 16760315904,
+    "float32_weight_estimate": 9096442976,
+    "conservative_float32_load_plus_runtime_estimate": 15792148112,
+    "estimate_limits": "Assumes stored BF16/F16; includes entire vision/language checkpoint. Exact dtype, sharding/loading peak, activations and CPU kernel support require validation; no speed or fit claim.",
+    "android_acceptance": false
+  },
+  "model_weights_downloaded": 0,
+  "model_inference_calls": 0,
+  "next": "Assess hashes/config/runtime resource fit, then implement at most two original-reference nonthinking calls reusing frozen baseline requests and outputs. No new GGUF generation. No production changes."
+}
