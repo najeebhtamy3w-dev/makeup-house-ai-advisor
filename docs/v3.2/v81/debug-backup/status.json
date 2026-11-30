@@ -1,0 +1,10 @@
+{
+  "mechanism": "READY_TESTED_WITH_ISOLATED_FIXTURES",
+  "fixture_tests": "8/8 PASS actual OpenSSL/keytool including private-key-possession proof and certificate-only rejection",
+  "actual_engineering_key_backup": "BLOCKED_OWNER_PUBLIC_RECIPIENT_REQUIRED",
+  "private_recipient_key_requested": false,
+  "key_regenerated": false,
+  "production_signing": "DEFERRED",
+  "no_actual_backup_run_triggered": true,
+  "next": "Receive only owner public RSA>=3072 X509 encryption recipient and approved publicfingerprint; create ciphertext backup and verify owner-side decryption before durableidentityPASS"
+}

@@ -1,0 +1,91 @@
+name: Owner-recipient encrypted engineering Debug backup
+on:
+  workflow_dispatch:
+    inputs:
+      recipient_certificate_pem:
+        description: Owner PUBLIC X509 RSA recipient certificate only; never a private key
+        required: false
+        type: string
+      recipient_certificate_sha256:
+        description: Optional verified SHA256 of the owner PUBLIC recipient certificate
+        required: false
+        type: string
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths: ['.github/engineering-debug-backup-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: engineering-debug-encrypted-backup
+  cancel-in-progress: false
+jobs:
+  encrypted_backup:
+    if: >-
+      github.repository == 'najeebhtamy3w-dev/makeup-house-ai-advisor' &&
+      github.ref == 'refs/heads/work-v32-unified-scientific-core' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        (inputs.recipient_certificate_pem != '' || vars.ENGINEERING_DEBUG_BACKUP_RECIPIENT_PEM != '')) ||
+       (github.event_name == 'push' && vars.ENGINEERING_DEBUG_BACKUP_RECIPIENT_PEM != ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Restore existing engineering identity; never generate a replacement
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.android/debug.keystore
+          key: makeup-house-engineering-debug-v1-${{ github.ref_name }}
+          fail-on-cache-miss: true
+      - name: Prepare only the owner public recipient and reviewed request
+        env:
+          MH_RECIPIENT_INPUT: ${{ inputs.recipient_certificate_pem }}
+          MH_RECIPIENT_VARIABLE: ${{ vars.ENGINEERING_DEBUG_BACKUP_RECIPIENT_PEM }}
+          MH_RECIPIENT_SHA_INPUT: ${{ inputs.recipient_certificate_sha256 }}
+          MH_RECIPIENT_SHA_VARIABLE: ${{ vars.ENGINEERING_DEBUG_BACKUP_RECIPIENT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          recipient=os.environ.get('MH_RECIPIENT_INPUT','').strip() or os.environ.get('MH_RECIPIENT_VARIABLE','').strip()
+          expected=os.environ.get('MH_RECIPIENT_SHA_INPUT','').strip() or os.environ.get('MH_RECIPIENT_SHA_VARIABLE','').strip()
+          if not recipient or len(recipient.encode())>16384 or 'PRIVATE KEY' in recipient:
+           raise SystemExit('OWNER_PUBLIC_RECIPIENT_REQUIRED')
+          if os.environ['GITHUB_EVENT_NAME']=='push':
+           request=Path('.github/engineering-debug-backup-request.json')
+           if not request.is_file() or request.stat().st_size>4096:raise SystemExit('PUBLIC_BACKUP_REQUEST_REQUIRED')
+           data=json.loads(request.read_text())
+           if set(data)!={'purpose','expected_engineering_certificate_sha256','recipient_certificate_sha256'} or data['purpose']!='engineering-debug-encrypted-backup':
+            raise SystemExit('PUBLIC_BACKUP_REQUEST_INVALID')
+           if data['expected_engineering_certificate_sha256']!=Path('android/engineering-debug-certificate.sha256').read_text().strip():
+            raise SystemExit('PUBLIC_REQUEST_ENGINEERING_PIN_MISMATCH')
+           if expected and data['recipient_certificate_sha256']!=expected:raise SystemExit('PUBLIC_REQUEST_RECIPIENT_MISMATCH')
+           expected=data['recipient_certificate_sha256']
+          if expected and not re.fullmatch(r'[0-9a-f]{64}',expected):raise SystemExit('PUBLIC_RECIPIENT_SHA256_INVALID')
+          root=Path(os.environ['RUNNER_TEMP'])/'mh-engineering-backup-public';root.mkdir(mode=0o700)
+          (root/'recipient.pem').write_text(recipient+'\n')
+          (root/'recipient.sha256').write_text(expected)
+          PY
+      - name: Verify current pin and encrypt to owner public recipient
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          recipient_root="$RUNNER_TEMP/mh-engineering-backup-public"
+          recipient_sha="$(cat "$recipient_root/recipient.sha256")"
+          args=(--keystore "$HOME/.android/debug.keystore" --certificate-pin android/engineering-debug-certificate.sha256 --recipient-public-cert "$recipient_root/recipient.pem" --output-directory artifacts/engineering-debug-backup --keytool "$JAVA_HOME_21_X64/bin/keytool")
+          if [[ -n "$recipient_sha" ]]; then args+=(--expected-recipient-sha256 "$recipient_sha"); fi
+          bash scripts/encrypt-engineering-debug.sh "${args[@]}"
+      - name: Preserve ciphertext and public manifest only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: makeup-house-engineering-debug-encrypted-backup-${{ github.run_id }}
+          path: |
+            artifacts/engineering-debug-backup/MAKEUP_HOUSE_ENGINEERING_DEBUG_BACKUP.cms
+            artifacts/engineering-debug-backup/BACKUP_MANIFEST.json
+          if-no-files-found: error
+          retention-days: 90

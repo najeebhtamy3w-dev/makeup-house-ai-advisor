@@ -1,0 +1,13 @@
+test_certificate_only_container_cannot_be_backed_up_as_a_signing_key (test_engineering_debug_backup.EngineeringDebugBackupTest.test_certificate_only_container_cannot_be_backed_up_as_a_signing_key) ... ok
+test_existing_backup_output_is_never_overwritten (test_engineering_debug_backup.EngineeringDebugBackupTest.test_existing_backup_output_is_never_overwritten) ... ok
+test_expected_recipient_fingerprint_mismatch_refuses (test_engineering_debug_backup.EngineeringDebugBackupTest.test_expected_recipient_fingerprint_mismatch_refuses) ... ok
+test_missing_public_recipient_is_explicitly_blocked (test_engineering_debug_backup.EngineeringDebugBackupTest.test_missing_public_recipient_is_explicitly_blocked) ... ok
+test_pin_mismatch_refuses_without_changing_key (test_engineering_debug_backup.EngineeringDebugBackupTest.test_pin_mismatch_refuses_without_changing_key) ... ok
+test_private_key_is_never_accepted_as_public_recipient (test_engineering_debug_backup.EngineeringDebugBackupTest.test_private_key_is_never_accepted_as_public_recipient) ... ok
+test_real_cms_authenticated_roundtrip_ciphertext_only (test_engineering_debug_backup.EngineeringDebugBackupTest.test_real_cms_authenticated_roundtrip_ciphertext_only) ... ok
+test_recipient_must_be_independent_of_debug_identity (test_engineering_debug_backup.EngineeringDebugBackupTest.test_recipient_must_be_independent_of_debug_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.897s
+
+OK
