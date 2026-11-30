@@ -107,7 +107,7 @@ export function executeTool(db:DB,call:SafeToolCall,plan:ConsultationPlan,memory
  else if(call.name==='scientific_specialist'){
   const actual=call.product_ids.map(id=>readProduct(db,id,plan,original)).filter((p):p is ProductFact=>!!p);
   const result=analyzeScientificSpecialist(db,{specialist:call.specialist??'evidence',query:query||original,ingredients:actual.map(p=>p.ingredients).join('; ').slice(0,4000)||undefined,needs:[...plan.skin,...plan.hair,...plan.concerns]});
-  facts=result.facts;products=actual;scientificRetrieval=result.retrieval.method==='hybrid_alias_structured_bm25_rrf';
+  facts=result.facts;products=actual;scientificRetrieval=result.retrieval.method==='hybrid_alias_structured_bm25_rrf'||result.retrieval.method==='hybrid_alias_structured_bm25_e5_rrf';
   notes=[JSON.stringify({specialist:result.specialist,findings:result.findings.slice(0,5),missing_information:result.missing_information,knowledge_profile:result.knowledge_profile}).slice(0,1800),...result.notes];
  }
  else if(call.name==='get_product_images'){

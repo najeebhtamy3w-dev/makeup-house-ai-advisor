@@ -1,3 +1,11 @@
+# V8.2 E5 completed, RAG partial, dialogue active
+
+E5 run46388035304/artifact15361872149 COMPLETE: corrected512positions exact, nativevsoriginal mincos0.999998951/maxerror0.000230782 PASS. Retrieval9/12, same3Arabicerrors in originalreference; NO promotion. Cached exactoriginal+corrected+runtime at e5-reference-v82-original-614241f-b1b770d-46388035304; do not redownload/repeat. Evidence docs/v3.2/v82/e5-reference.
+
+Optional trusted semantic graph seam implemented/defaultOFF. Actualsavedneuralvectors reused without inference, graphfusion8/12 FAIL; no synthetic science imported.399/399software,TypeScript,mobilebundlePASS. Source newerthanAPKdev12; no Android E5 backend oracceptance.
+
+Recover active dialogue run46388434035/job141744541590/source358cc373 before any new calls. Earlier46388116894 runtimecachemiss0calls. Fournew thinkingvsnonthinking requests only; sourceweights/runtime cached after verifiedrecovery. Gate02FAIL; signing20/20 retained, no production signing.
+
 # V8.2 active work — recover running jobs before repeat
 
 E5 corrected conversion source6de3acd/run46388035304/job141743195265: original assets verified, conversion PASS; native build/parity IN_PROGRESS. No third-party F16 download: candidate generated directly from pinned original with unchanged BertModel positions and XLM tokenizer-only dispatch. Six new recovery checks PASS.

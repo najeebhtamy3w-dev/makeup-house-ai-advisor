@@ -4,6 +4,7 @@ import { bm25 } from '../cp07/retrieve.ts';
 import { claimSources, trustLabel, USABLE_SQL, type ClaimRow } from '../cp07/store.ts';
 import { normAr } from '../advisor2/understand.ts';
 import { KB } from '../science/knowledge.ts';
+import { rankSemanticClaims } from './semantic-retrieval.ts';
 
 export interface KnowledgeQuery { query?: string; ingredient?: string; ingredients?: string[]; topic_id?: string; topic_ids?: string[]; limit?: number }
 interface Ingredient { inci: string; names_ar: string; synonyms: string; functions: string; topic_id: string }
@@ -34,6 +35,7 @@ export function retrieveKnowledgeGraph(db: DB, input: KnowledgeQuery = {}) {
   if(lexical.length)rankings.push(lexical.map(c=>c.id));
   // One structured list per need prevents a broad need's many matches from starving a second concern.
   for(const t of topics){const rows=usable.filter(c=>c.topic_id===t).sort((a,b)=>(scores.get(b.id)??0)-(scores.get(a.id)??0)||a.id.localeCompare(b.id));if(rows.length)rankings.push(rows.map(c=>c.id));}
+  const semantic=rankSemanticClaims(db,query);if(semantic.ids.length)rankings.push(semantic.ids);
   const fused=new Map<string,number>();for(const ranking of rankings)ranking.forEach((id,rank)=>fused.set(id,(fused.get(id)??0)+1/(60+rank+1)));
   const claims = usable.filter(c=>fused.has(c.id)).sort((a,b)=>(fused.get(b.id)??0)-(fused.get(a.id)??0)||a.id.localeCompare(b.id)).slice(0,limit)
     .map(c=>({...c,score:fused.get(c.id)??0,lexical_score:scores.get(c.id)??0,trust:trustLabel(c),sources:claimSources(db,c.id)}));
@@ -58,7 +60,7 @@ export function retrieveKnowledgeGraph(db: DB, input: KnowledgeQuery = {}) {
     add(from,from.startsWith('ingredient:')?'ingredient':'topic',r.from_id); add(to,to.startsWith('ingredient:')?'ingredient':'topic',r.to_id);
     edges.push({from,to,relation:r.rel,supported:!!c && c.review_level==='qualified_scientific' && ['approved','published'].includes(c.state) && c.sources.length>0,claim_ids:c?[c.id]:[],source_ids:c?.sources.map(s=>s.id)??[],provenance:c?'linked_claim':'unsourced_relationship_not_evidence'});
   }
-  return {claims,nodes:[...nodes.values()],edges:edges.filter(e=>nodes.has(e.from)&&nodes.has(e.to)).slice(0,200),warnings:['الربط البنيوي أو ذكر المصدر لا يثبت السلامة أو الملاءمة؛ راجع حالة كل ادعاء.'],retrieval:{method:'hybrid_alias_structured_bm25_rrf',query,ingredient,topic_id:topic,topic_ids:[...topics].slice(0,12),matched_ingredients:matched.map(i=>i.inci),registry_matches:registryMatches.map(i=>i.inci),ranking_lists:rankings.length,limit,semantic_embeddings:false}};
+  return {claims,nodes:[...nodes.values()],edges:edges.filter(e=>nodes.has(e.from)&&nodes.has(e.to)).slice(0,200),warnings:['الربط البنيوي أو ذكر المصدر لا يثبت السلامة أو الملاءمة؛ راجع حالة كل ادعاء.'],retrieval:{method:semantic.status==='active'?'hybrid_alias_structured_bm25_e5_rrf':'hybrid_alias_structured_bm25_rrf',query,ingredient,topic_id:topic,topic_ids:[...topics].slice(0,12),matched_ingredients:matched.map(i=>i.inci),registry_matches:registryMatches.map(i=>i.inci),ranking_lists:rankings.length,limit,semantic_embeddings:semantic.status==='active',semantic}};
 }
 
 /** Explicit opt-in ingestion only. No approval, no overwrite and no synthetic science. */

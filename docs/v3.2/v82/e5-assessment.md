@@ -1,0 +1,15 @@
+# V8.2 E5 recovery and optional RAG — partial acceptance
+
+Pinned original assets were absent in recovered local storage and Actions cache, so V8.2 allowed only the six required original files to be restored/downloaded and hash-verified. No third-party F16 weight was downloaded. Native source archive remains pinned; missing E5 executable was rebuilt once and saved with original assets, converter output and dependency cache.
+
+Run46388035304/job141743195265/artifact15361872149 completed original Transformers F32 vs corrected native F16 parity. Artifact ZIP SHA256 aebcc2aa61f68879fd9ad7ac0636fe459d095e0916b2fd3609d2b1e8d8402767 independently checked after recovery. Corrected model:242360384bytes, SHA25634638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f. Encoder remains BertModel with all512 absolute-position rows; only tokenizer dispatch uses the pinned converter XLM-R vocabulary method. Position tensor matches original exactly. Min reference cosine0.9999989513310586, max absolute embedding error0.00023078173398971558, max norm error4.3851e-9. Thresholds were frozen before inference. Host parity PASS, not Android acceptance.
+
+Retrieval remains PARTIAL:9/12 development queries. The four earlier development cases are2/4 after correction (previous F16 artifact1/4); the eight newly frozen cases are7/8. This is a small development set, not a held-out acceptance gate. Arabic dry-skin/hair/fragrance mistakes also occur in original Transformers results, so conversion is not their sole cause. No threshold, expected answer or fixture was changed after outputs were seen.
+
+## Actual-vector Scientific RAG connection
+
+Added trusted internal encoder registration to existing graph/RRF retrieval. Unregistered default remains OFF. Current usable-state and linked-source eligibility is checked every call; text edits invalidate cache; vectors must be384-dimensional, finite and normalized. Invalid output/backend exceptions retain lexical/structured retrieval and expose only a bounded status, not backend errors. Corpus64, encoded text1024chars, neural rank12 are explicit experimental bounds, not a scalable production index. The full original claim text and its review/source authority remain unchanged.
+
+Recovered actual native vectors from the verified artifact and exercised the real graph/RRF pipeline using isolated synthetic claims. Zero repeated inference or weight download. Linked manual-pending/rejected duplicates stay excluded, pending curated fixtures stay pending, database changes remain zero. Result8/12: worse than neural9/12 because a weak lexical inventory match is boosted by its broad neural-list tail for en-b3. This ranking failure is preserved. Do not fit top-k/thresholds to these cases or claim improved scientific ranking. No synthetic claim enters real knowledge, no automatic review/approval, no product/inventory authority promotion.
+
+The optional trusted encoder seam is implemented and tested but no production installer/API/Android registration activates it. Actual offline Android E5 provisioning, memory policy and Scientific RAG product acceptance remain NOT TESTED. Gate02 remains FAIL independently of E5.

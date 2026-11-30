@@ -1,0 +1,10 @@
+{
+  "binary_sha256": "71b2ce1fd4ddfa18bd533d4a899734750c8358aa71253339d1cae4e009be8780",
+  "identity": {
+    "source_pin": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+    "native_embedding_cpp_sha256": "d2ba04903975ecf541f0c9001b91d89bbbf487090c22fd07f8db23da30caadc5",
+    "host_source_sha256": "e948381d36f9ff5bba4d3615ece13887a1378eda4e4eabce105f07b5a8fda431",
+    "portable_cpu": true
+  },
+  "cache_reused": false
+}

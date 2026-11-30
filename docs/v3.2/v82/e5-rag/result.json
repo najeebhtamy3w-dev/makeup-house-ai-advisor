@@ -1,0 +1,1278 @@
+{
+  "status": "FAIL_HOST_SYNTHETIC_RAG_RANKING",
+  "source_commit": null,
+  "model_sha256": "34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f",
+  "native_processes": 0,
+  "native_batches": 0,
+  "reused_actual_native_vectors": true,
+  "encodeCalls": [
+    {
+      "kind": "passage",
+      "texts": 8
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    },
+    {
+      "kind": "query",
+      "texts": 1
+    }
+  ],
+  "ranks": [
+    {
+      "id": "ar-dry",
+      "language": "ar",
+      "expected": "barrier",
+      "lexical_top1": null,
+      "semantic_top1": "sun",
+      "hybrid_top1": "sun",
+      "hybrid_hit1": false,
+      "semantic": {
+        "ids": [
+          "sun",
+          "pigment",
+          "barrier",
+          "fragrance",
+          "niacinamide",
+          "cooking",
+          "hair",
+          "inventory"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 8,
+        "encoded_queries": 1,
+        "cache_hits": 0,
+        "scores": [
+          {
+            "id": "sun",
+            "cosine": 0.8299985050371174
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.8292696923060237
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.8241652133471321
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.8078233425810446
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7896450083719746
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7836092690683296
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7787602953788211
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7752841862136719
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "sun",
+          "score": 0.01639344262295082,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "ar-hair",
+      "language": "ar",
+      "expected": "hair",
+      "lexical_top1": "pigment",
+      "semantic_top1": "pigment",
+      "hybrid_top1": "pigment",
+      "hybrid_hit1": false,
+      "semantic": {
+        "ids": [
+          "pigment",
+          "sun",
+          "barrier",
+          "hair",
+          "niacinamide",
+          "fragrance",
+          "cooking",
+          "inventory"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "pigment",
+            "cosine": 0.8471358859185429
+          },
+          {
+            "id": "sun",
+            "cosine": 0.8166291865455048
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.8029526886987502
+          },
+          {
+            "id": "hair",
+            "cosine": 0.8028590562673582
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7984458687919392
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.7899939963621474
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7779829156910423
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7419991763618033
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "pigment",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "sun",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "hair",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "en-b3",
+      "language": "en",
+      "expected": "niacinamide",
+      "lexical_top1": "inventory",
+      "semantic_top1": "niacinamide",
+      "hybrid_top1": "inventory",
+      "hybrid_hit1": false,
+      "semantic": {
+        "ids": [
+          "niacinamide",
+          "cooking",
+          "fragrance",
+          "inventory",
+          "hair",
+          "barrier",
+          "pigment",
+          "sun"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "niacinamide",
+            "cosine": 0.7986431692832359
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7673110291478554
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.7665848068898146
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7643988207430806
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7613547438804106
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.744161545323101
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7408079398524345
+          },
+          {
+            "id": "sun",
+            "cosine": 0.7285383949708146
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "inventory",
+          "score": 0.032018442622950824,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.01639344262295082,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "hair",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "en-uv",
+      "language": "en",
+      "expected": "sun",
+      "lexical_top1": null,
+      "semantic_top1": "sun",
+      "hybrid_top1": "sun",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "sun",
+          "fragrance",
+          "inventory",
+          "barrier",
+          "cooking",
+          "hair",
+          "pigment",
+          "niacinamide"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "sun",
+            "cosine": 0.8048319197769631
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.8032315993755947
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7946388897929485
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.7932711255989406
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7919255418252387
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7901765378778561
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7736805593536568
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7212769811194357
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "sun",
+          "score": 0.01639344262295082,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "inventory",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "hair",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "ar-uv-new",
+      "language": "ar",
+      "expected": "sun",
+      "lexical_top1": "sun",
+      "semantic_top1": "sun",
+      "hybrid_top1": "sun",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "sun",
+          "pigment",
+          "barrier",
+          "fragrance",
+          "niacinamide",
+          "cooking",
+          "hair",
+          "inventory"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "sun",
+            "cosine": 0.862400313553157
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.8135428307498969
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.7869657463906815
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.7851819073606017
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7788058404196601
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.76991148173513
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7637514932372177
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7529819531344983
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "sun",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "ar-fragrance-new",
+      "language": "ar",
+      "expected": "fragrance",
+      "lexical_top1": null,
+      "semantic_top1": "pigment",
+      "hybrid_top1": "pigment",
+      "hybrid_hit1": false,
+      "semantic": {
+        "ids": [
+          "pigment",
+          "fragrance",
+          "sun",
+          "inventory",
+          "niacinamide",
+          "barrier",
+          "cooking",
+          "hair"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "pigment",
+            "cosine": 0.8397645145857636
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.8334926222906514
+          },
+          {
+            "id": "sun",
+            "cosine": 0.8207258942856557
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.8067188161622626
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.8037556410716592
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.8014864327099881
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7909966919242978
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7703086975293363
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "pigment",
+          "score": 0.01639344262295082,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "sun",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "inventory",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "ar-stock-new",
+      "language": "ar",
+      "expected": "inventory",
+      "lexical_top1": null,
+      "semantic_top1": "inventory",
+      "hybrid_top1": "inventory",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "inventory",
+          "pigment",
+          "sun",
+          "fragrance",
+          "niacinamide",
+          "barrier",
+          "cooking",
+          "hair"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "inventory",
+            "cosine": 0.79421323995848
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7873153202410303
+          },
+          {
+            "id": "sun",
+            "cosine": 0.7821423529951423
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.7529511397971063
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7528767068047619
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.7396035508101361
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7245495916752958
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7200976251876179
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "inventory",
+          "score": 0.01639344262295082,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "sun",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "ar-b3-new",
+      "language": "ar",
+      "expected": "niacinamide",
+      "lexical_top1": "niacinamide",
+      "semantic_top1": "niacinamide",
+      "hybrid_top1": "niacinamide",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "niacinamide",
+          "pigment",
+          "sun",
+          "fragrance",
+          "barrier",
+          "inventory",
+          "hair",
+          "cooking"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "niacinamide",
+            "cosine": 0.9158494944122633
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7899962724341085
+          },
+          {
+            "id": "sun",
+            "cosine": 0.7641844809341366
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.7577360095833583
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.7405937724710537
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7286476147359435
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7248567957511249
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7204960316027862
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "niacinamide",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "sun",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "inventory",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "en-hair-new",
+      "language": "en",
+      "expected": "hair",
+      "lexical_top1": "hair",
+      "semantic_top1": "hair",
+      "hybrid_top1": "hair",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "hair",
+          "cooking",
+          "barrier",
+          "fragrance",
+          "pigment",
+          "inventory",
+          "sun",
+          "niacinamide"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "hair",
+            "cosine": 0.905859723230954
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.8474255992208055
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.843424405431466
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.8239799762005011
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7919673535226157
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7882578744715809
+          },
+          {
+            "id": "sun",
+            "cosine": 0.7760614296981945
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.741441557088735
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "hair",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.03200204813108039,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "inventory",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "en-dry-new",
+      "language": "en",
+      "expected": "barrier",
+      "lexical_top1": "barrier",
+      "semantic_top1": "barrier",
+      "hybrid_top1": "barrier",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "barrier",
+          "cooking",
+          "hair",
+          "fragrance",
+          "pigment",
+          "inventory",
+          "sun",
+          "niacinamide"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "barrier",
+            "cosine": 0.9166110829529369
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.8450967915845848
+          },
+          {
+            "id": "hair",
+            "cosine": 0.8372343922113966
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.8324318229646968
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7944093947286488
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7887371357934659
+          },
+          {
+            "id": "sun",
+            "cosine": 0.7852854195706515
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7552694959657172
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "barrier",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "hair",
+          "score": 0.03200204813108039,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "inventory",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "en-stock-new",
+      "language": "en",
+      "expected": "inventory",
+      "lexical_top1": "inventory",
+      "semantic_top1": "inventory",
+      "hybrid_top1": "inventory",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "inventory",
+          "cooking",
+          "fragrance",
+          "barrier",
+          "hair",
+          "pigment",
+          "sun",
+          "niacinamide"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "inventory",
+            "cosine": 0.8639690957987134
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7867995624546311
+          },
+          {
+            "id": "fragrance",
+            "cosine": 0.77876347831352
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.7684080625153673
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7617706703529764
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7524920603702645
+          },
+          {
+            "id": "sun",
+            "cosine": 0.7430440545281385
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7247139362233233
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "inventory",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.03225806451612903,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "fragrance",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "hair",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "en-fragrance-new",
+      "language": "en",
+      "expected": "fragrance",
+      "lexical_top1": "fragrance",
+      "semantic_top1": "fragrance",
+      "hybrid_top1": "fragrance",
+      "hybrid_hit1": true,
+      "semantic": {
+        "ids": [
+          "fragrance",
+          "barrier",
+          "hair",
+          "cooking",
+          "pigment",
+          "inventory",
+          "sun",
+          "niacinamide"
+        ],
+        "status": "active",
+        "corpus_size": 8,
+        "corpus_truncated": false,
+        "encoded_passages": 0,
+        "encoded_queries": 1,
+        "cache_hits": 8,
+        "scores": [
+          {
+            "id": "fragrance",
+            "cosine": 0.8827297026646841
+          },
+          {
+            "id": "barrier",
+            "cosine": 0.8124489349546504
+          },
+          {
+            "id": "hair",
+            "cosine": 0.7993119093138895
+          },
+          {
+            "id": "cooking",
+            "cosine": 0.7941425889112382
+          },
+          {
+            "id": "pigment",
+            "cosine": 0.7936537074430148
+          },
+          {
+            "id": "inventory",
+            "cosine": 0.7903882098052097
+          },
+          {
+            "id": "sun",
+            "cosine": 0.77738489607614
+          },
+          {
+            "id": "niacinamide",
+            "cosine": 0.7424349832155925
+          }
+        ],
+        "encoder_id": "corrected-e5-host-sha256:34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f"
+      },
+      "ranking": [
+        {
+          "id": "fragrance",
+          "score": 0.03278688524590164,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "barrier",
+          "score": 0.016129032258064516,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "hair",
+          "score": 0.015873015873015872,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "cooking",
+          "score": 0.015625,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "pigment",
+          "score": 0.015384615384615385,
+          "review": "none",
+          "state": "pending_review"
+        },
+        {
+          "id": "inventory",
+          "score": 0.015151515151515152,
+          "review": "none",
+          "state": "pending_review"
+        }
+      ]
+    }
+  ],
+  "hits": 8,
+  "queries": 12,
+  "fixture_kind": "Synthetic only, not reviewed scientific evidence",
+  "authority_preserved": true,
+  "scientific_reasoning_acceptance": false,
+  "android_integration": false,
+  "production_model_promoted": false,
+  "source_file_sha256": {
+    "server/src/intelligence/semantic-retrieval.ts": "5e07ca58598bd1337a8e46d3bebd8d492155fcbde9159bea27c700412a850232",
+    "server/src/intelligence/knowledge-links.ts": "3b7dfce21d61440ab604bcd33245606623a8b59d22ad75deebb7d96dd3e9ddda",
+    "server/src/intelligence/tools.ts": "6e3f35cac3fce176f63664e2262101dfd46a09babc986fa272b2ebc30649ea32",
+    "scripts/e5-rag-integration.mts": "934486f80e4cad7e475401756cd7b495df6590c96d8bca8dd778eb2432cab24c"
+  },
+  "acceptance": "PARTIAL: real reference neural output; fusion ranking8/12, not scientific reasoning or Android"
+}

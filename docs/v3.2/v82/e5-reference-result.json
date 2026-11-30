@@ -1,0 +1,529 @@
+{
+  "run": 46388035304,
+  "job": 141743195265,
+  "artifact": 15361872149,
+  "status": "FAIL_NO_PROMOTION",
+  "source_commit": "6de3acd1b476bbe25d2a7019766c6fc916caaaf3",
+  "position_tensor_exact": true,
+  "min_reference_cosine": 0.9999989513310586,
+  "max_absolute_error": 0.00023078173398971558,
+  "max_norm_error": 4.385109386717545e-9,
+  "reference_parity_pass": true,
+  "thresholds_frozen": {
+    "min_cosine": 0.999,
+    "max_absolute_error": 0.01,
+    "max_norm_error": 0.00001
+  },
+  "ranks": [
+    {
+      "id": "ar-dry",
+      "language": "ar",
+      "expected": "barrier",
+      "top1": "sun",
+      "reference_top1": "sun",
+      "hit1": false,
+      "ranking": [
+        {
+          "id": "sun",
+          "score": 0.8299985050371173
+        },
+        {
+          "id": "pigment",
+          "score": 0.8292696923060242
+        },
+        {
+          "id": "barrier",
+          "score": 0.8241652133471322
+        },
+        {
+          "id": "fragrance",
+          "score": 0.8078233425810442
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7896450083719746
+        },
+        {
+          "id": "cooking",
+          "score": 0.7836092690683296
+        },
+        {
+          "id": "hair",
+          "score": 0.7787602953788209
+        },
+        {
+          "id": "inventory",
+          "score": 0.7752841862136726
+        }
+      ]
+    },
+    {
+      "id": "ar-hair",
+      "language": "ar",
+      "expected": "hair",
+      "top1": "pigment",
+      "reference_top1": "pigment",
+      "hit1": false,
+      "ranking": [
+        {
+          "id": "pigment",
+          "score": 0.8471358859185427
+        },
+        {
+          "id": "sun",
+          "score": 0.816629186545504
+        },
+        {
+          "id": "barrier",
+          "score": 0.8029526886987504
+        },
+        {
+          "id": "hair",
+          "score": 0.802859056267358
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7984458687919391
+        },
+        {
+          "id": "fragrance",
+          "score": 0.7899939963621478
+        },
+        {
+          "id": "cooking",
+          "score": 0.7779829156910423
+        },
+        {
+          "id": "inventory",
+          "score": 0.7419991763618032
+        }
+      ]
+    },
+    {
+      "id": "en-b3",
+      "language": "en",
+      "expected": "niacinamide",
+      "top1": "niacinamide",
+      "reference_top1": "niacinamide",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "niacinamide",
+          "score": 0.7986431692832364
+        },
+        {
+          "id": "cooking",
+          "score": 0.7673110291478564
+        },
+        {
+          "id": "fragrance",
+          "score": 0.7665848068898141
+        },
+        {
+          "id": "inventory",
+          "score": 0.7643988207430807
+        },
+        {
+          "id": "hair",
+          "score": 0.7613547438804105
+        },
+        {
+          "id": "barrier",
+          "score": 0.7441615453231007
+        },
+        {
+          "id": "pigment",
+          "score": 0.740807939852434
+        },
+        {
+          "id": "sun",
+          "score": 0.7285383949708146
+        }
+      ]
+    },
+    {
+      "id": "en-uv",
+      "language": "en",
+      "expected": "sun",
+      "top1": "sun",
+      "reference_top1": "sun",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "sun",
+          "score": 0.804831919776963
+        },
+        {
+          "id": "fragrance",
+          "score": 0.8032315993755954
+        },
+        {
+          "id": "inventory",
+          "score": 0.7946388897929484
+        },
+        {
+          "id": "barrier",
+          "score": 0.7932711255989408
+        },
+        {
+          "id": "cooking",
+          "score": 0.7919255418252384
+        },
+        {
+          "id": "hair",
+          "score": 0.7901765378778562
+        },
+        {
+          "id": "pigment",
+          "score": 0.7736805593536564
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7212769811194355
+        }
+      ]
+    },
+    {
+      "id": "ar-uv-new",
+      "language": "ar",
+      "expected": "sun",
+      "top1": "sun",
+      "reference_top1": "sun",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "sun",
+          "score": 0.8624003135531568
+        },
+        {
+          "id": "pigment",
+          "score": 0.8135428307498975
+        },
+        {
+          "id": "barrier",
+          "score": 0.7869657463906816
+        },
+        {
+          "id": "fragrance",
+          "score": 0.7851819073606024
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7788058404196597
+        },
+        {
+          "id": "cooking",
+          "score": 0.7699114817351296
+        },
+        {
+          "id": "hair",
+          "score": 0.763751493237218
+        },
+        {
+          "id": "inventory",
+          "score": 0.7529819531344981
+        }
+      ]
+    },
+    {
+      "id": "ar-fragrance-new",
+      "language": "ar",
+      "expected": "fragrance",
+      "top1": "pigment",
+      "reference_top1": "pigment",
+      "hit1": false,
+      "ranking": [
+        {
+          "id": "pigment",
+          "score": 0.8397645145857637
+        },
+        {
+          "id": "fragrance",
+          "score": 0.8334926222906512
+        },
+        {
+          "id": "sun",
+          "score": 0.8207258942856563
+        },
+        {
+          "id": "inventory",
+          "score": 0.8067188161622627
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.8037556410716589
+        },
+        {
+          "id": "barrier",
+          "score": 0.8014864327099875
+        },
+        {
+          "id": "cooking",
+          "score": 0.7909966919242977
+        },
+        {
+          "id": "hair",
+          "score": 0.7703086975293362
+        }
+      ]
+    },
+    {
+      "id": "ar-stock-new",
+      "language": "ar",
+      "expected": "inventory",
+      "top1": "inventory",
+      "reference_top1": "inventory",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "inventory",
+          "score": 0.7942132399584799
+        },
+        {
+          "id": "pigment",
+          "score": 0.787315320241031
+        },
+        {
+          "id": "sun",
+          "score": 0.7821423529951426
+        },
+        {
+          "id": "fragrance",
+          "score": 0.7529511397971068
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7528767068047624
+        },
+        {
+          "id": "barrier",
+          "score": 0.7396035508101364
+        },
+        {
+          "id": "cooking",
+          "score": 0.7245495916752959
+        },
+        {
+          "id": "hair",
+          "score": 0.7200976251876181
+        }
+      ]
+    },
+    {
+      "id": "ar-b3-new",
+      "language": "ar",
+      "expected": "niacinamide",
+      "top1": "niacinamide",
+      "reference_top1": "niacinamide",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "niacinamide",
+          "score": 0.9158494944122635
+        },
+        {
+          "id": "pigment",
+          "score": 0.789996272434109
+        },
+        {
+          "id": "sun",
+          "score": 0.7641844809341365
+        },
+        {
+          "id": "fragrance",
+          "score": 0.7577360095833583
+        },
+        {
+          "id": "barrier",
+          "score": 0.7405937724710541
+        },
+        {
+          "id": "inventory",
+          "score": 0.7286476147359432
+        },
+        {
+          "id": "hair",
+          "score": 0.7248567957511245
+        },
+        {
+          "id": "cooking",
+          "score": 0.7204960316027866
+        }
+      ]
+    },
+    {
+      "id": "en-hair-new",
+      "language": "en",
+      "expected": "hair",
+      "top1": "hair",
+      "reference_top1": "hair",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "hair",
+          "score": 0.9058597232309544
+        },
+        {
+          "id": "cooking",
+          "score": 0.8474255992208051
+        },
+        {
+          "id": "barrier",
+          "score": 0.843424405431467
+        },
+        {
+          "id": "fragrance",
+          "score": 0.8239799762005009
+        },
+        {
+          "id": "pigment",
+          "score": 0.7919673535226156
+        },
+        {
+          "id": "inventory",
+          "score": 0.7882578744715807
+        },
+        {
+          "id": "sun",
+          "score": 0.7760614296981942
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7414415570887349
+        }
+      ]
+    },
+    {
+      "id": "en-dry-new",
+      "language": "en",
+      "expected": "barrier",
+      "top1": "barrier",
+      "reference_top1": "barrier",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "barrier",
+          "score": 0.9166110829529368
+        },
+        {
+          "id": "cooking",
+          "score": 0.8450967915845845
+        },
+        {
+          "id": "hair",
+          "score": 0.8372343922113958
+        },
+        {
+          "id": "fragrance",
+          "score": 0.8324318229646975
+        },
+        {
+          "id": "pigment",
+          "score": 0.7944093947286485
+        },
+        {
+          "id": "inventory",
+          "score": 0.7887371357934658
+        },
+        {
+          "id": "sun",
+          "score": 0.785285419570652
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7552694959657168
+        }
+      ]
+    },
+    {
+      "id": "en-stock-new",
+      "language": "en",
+      "expected": "inventory",
+      "top1": "inventory",
+      "reference_top1": "inventory",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "inventory",
+          "score": 0.8639690957987128
+        },
+        {
+          "id": "cooking",
+          "score": 0.7867995624546313
+        },
+        {
+          "id": "fragrance",
+          "score": 0.7787634783135196
+        },
+        {
+          "id": "barrier",
+          "score": 0.768408062515367
+        },
+        {
+          "id": "hair",
+          "score": 0.7617706703529766
+        },
+        {
+          "id": "pigment",
+          "score": 0.7524920603702645
+        },
+        {
+          "id": "sun",
+          "score": 0.7430440545281387
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7247139362233235
+        }
+      ]
+    },
+    {
+      "id": "en-fragrance-new",
+      "language": "en",
+      "expected": "fragrance",
+      "top1": "fragrance",
+      "reference_top1": "fragrance",
+      "hit1": true,
+      "ranking": [
+        {
+          "id": "fragrance",
+          "score": 0.8827297026646843
+        },
+        {
+          "id": "barrier",
+          "score": 0.8124489349546504
+        },
+        {
+          "id": "hair",
+          "score": 0.7993119093138903
+        },
+        {
+          "id": "cooking",
+          "score": 0.7941425889112381
+        },
+        {
+          "id": "pigment",
+          "score": 0.7936537074430151
+        },
+        {
+          "id": "inventory",
+          "score": 0.7903882098052097
+        },
+        {
+          "id": "sun",
+          "score": 0.7773848960761396
+        },
+        {
+          "id": "niacinamide",
+          "score": 0.7424349832155931
+        }
+      ]
+    }
+  ],
+  "hits": 9,
+  "queries": 12,
+  "android_acceptance": false,
+  "scientific_rag_integrated": false,
+  "conversational_gate_pass": false,
+  "production_model_promoted": false
+}

@@ -1,0 +1,9 @@
+{
+  "sha256": "34638f310c715af46fb6046922b70795a1ecf2cbdcb0b1c8d2673894610e065f",
+  "bytes": 242360384,
+  "encoder_architecture": "BertModel",
+  "position_rows": 512,
+  "tokenizer_dispatch": "_xlmroberta_set_vocab_only",
+  "source_pin": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+  "scientific_acceptance": false
+}

@@ -1,0 +1,25 @@
+{
+  "commands": {
+    "npm test": {
+      "exit_code": 0,
+      "tests": 399,
+      "pass": 399,
+      "fail": 0
+    },
+    "npm run typecheck": {
+      "exit_code": 0
+    },
+    "npm run build:mobile": {
+      "exit_code": 0
+    },
+    "python3 .github/probes/e5-recovery.test.py": {
+      "exit_code": 0,
+      "pass": 6
+    }
+  },
+  "model_parity": "PASS_HOST_ONLY",
+  "model_ranking": "PARTIAL9/12",
+  "hybrid_ranking": "FAIL8/12",
+  "debug_20_tests": "RETAINED_PREVIOUS_PASS_NOT_REPEATED",
+  "android_apk_rebuilt": false
+}
