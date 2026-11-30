@@ -14,7 +14,7 @@
     "android_provider_robolectric_sdk35": "8 PASS; host rename adapter documented",
     "ui_import": "12 PASS",
     "context_authority": "15 PASS",
-    "regression": "364/364 PASS indev10",
+    "regression": "407/407 PASS exact-source reuse fromabf547 fordev13",
     "typecheck": "PASS",
     "debug_key_fixtures": "8 PASS",
     "mobile_build": "PASS",
@@ -22,34 +22,33 @@
     "latest_source_regression": "378/378 PASS afterglobaldraftreview;typecheck/mobilebuildPASS"
   },
   "build": {
-    "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
-    "run": 46246290344,
-    "artifact": 15304505922,
-    "version_name": "3.2.0-dev.10-test",
-    "version_code": 15,
-    "status": "PASS",
-    "apk_sha256": "49e35e2781662d15ec866bacbda4a2ed20968ae0bfa907adea5b126d52f3d968",
+    "source_commit": "c0c0909213b69a6a5e90f3a5f78ad5c3d75aeba7",
+    "run": 46431748558,
+    "artifact": 15385910360,
+    "version_name": "3.2.0-dev.13-test",
+    "version_code": 18,
+    "status": "PASS_DELIVERED_NOT_FIELD_ACCEPTED",
+    "apk_sha256": "bc340a0cb4e8ad0bd4303666f8d9c0c064f0f3b37e229186e537e9e6d2a21949",
     "certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
-    "certificate_matches_dev8_dev9": true,
     "separate_runner_identity_reuse": "PASS",
-    "dev7_update_compatible": false
+    "source_blobs_verified": 1373,
+    "tests": "407/407 from identicalapplication sourceabf547; no redundant suite rerun"
   },
   "gates": {
-    "Gate02": "FAIL; no new model quality evidence",
+    "Gate02": "FAIL; originalBF16andnativeQ4bothfailfrozenArabiccorrection/safetycases",
     "Gate05": "PARTIAL; Samsung USB detach/reinstall/airplane inference NOT TESTED",
     "Gate01": "PARTIAL; actualAPK+Hostproof, physicalSamsungnotaccepted",
     "Gate03": "PARTIAL; reallicensedsource+offlinecachePASS isnotreasoningsynthesisacceptance",
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover dev13 run46429223534 before rebuilding. Preserve E5 completedproof/modelcaches and dialogueFAIL; do not rerun. Independent original-HFreference metadataPASS; FP32unsafe, BF16only CPUpreflight required before necessarymissingoriginalweightdownload; source/runtimeofflinevalidation pending. Production signing deferred.",
+  "next": "Dev13delivered/CI46431748558PASS; do not rebuildunchanged or repeat407/E5/dialogue/originalreference. Next narrowmetadata-onlytask: resolve official ArabictrainedFalcon-H1-3Bavailability/license/runtime; multilingualFalcon-H1-3B1889731424Bfallbackisnotadopted/downloaded. Preservecachesandrawfailures; no candidatepromotionwithoutactualnative/Arabic/science/devicegates. Production signing deferred.",
   "production_signing": "DEFERRED",
-  "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
+  "source_commit": "c0c0909213b69a6a5e90f3a5f78ad5c3d75aeba7",
   "delivery": {
-    "apk_library_file_id": "libfile_dcf1a37a32488191b7edb0f87befcb4d",
-    "manifest_library_file_id": "libfile_ac5281c74e708191b1796bb6b3e6fb26",
-    "report_library_file_id": "libfile_32de16c3a1d48191939732bd98472846",
-    "field_guide_library_file_id": "libfile_e3d5293677dc8191a6e703f047be7ba0"
+    "apk_library_file_id": "libfile_6be7861a748481919fd9e66848261808",
+    "report_library_file_id": "libfile_e07918aff730819183f03b950afe20cc",
+    "manifest": "docs/v3.2/v82/dev13-delivery/DEV13_DELIVERY_MANIFEST.json"
   },
   "intelligence_probe": {
     "evidence": "docs/v3.2/v79/new-context-model/ASSESSMENT.md",
@@ -58,7 +57,7 @@
     "model_promoted": false
   },
   "latest_progress_base_commit": "1356a014e590013ac27e1197497f653c8da19b96",
-  "source_commit_role": "delivered dev10 APK source",
+  "source_commit_role": "latest delivered dev13 APK source; subsequent experiment guards and receipts may be newer",
   "unreleased": {
     "global_source_provenance": "8 focused PASS; explicit source kind defaultunverified, legacydata preserved; newerthanAPK1356a014",
     "gemma3_candidate": {
@@ -266,38 +265,57 @@
       "production_default_enabled": false
     },
     "cache_freshness": {
-      "status": "IMPLEMENTED_FOCUSED_PASS_ANDROID_BUILD_PENDING",
+      "status": "DELIVERED_DEV13_NOT_SAMSUNG_ACCEPTED",
       "evidence": "docs/v3.2/v82/cache-freshness.json",
       "new_tests": "8/8 PASS",
       "before": "6/7 FAIL",
       "typecheck": "PASS"
     },
     "dev13": {
-      "status": "IN_PROGRESS_RECOVER_BEFORE_REBUILD",
+      "status": "PASS_DELIVERED_NOT_FIELD_ACCEPTED",
       "version": "3.2.0-dev.13-test",
       "code": 18,
       "runtime_change": "Usable science content/authority/topic/alias and FTS cache freshness; optional semantic provider remains unregistered",
       "signing": "Must match public pin d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89; no replacement key",
       "last_delivered": "dev12/source daaf67d",
-      "source_commit": "abf547156c9a827918e9adee81ad37127df97b22",
-      "run": 46429223534,
-      "job": 141884176000
+      "source_commit": "c0c0909213b69a6a5e90f3a5f78ad5c3d75aeba7",
+      "run": 46431748558,
+      "job": 141884176000,
+      "artifact": 15385910360,
+      "version_name": "3.2.0-dev.13-test",
+      "version_code": 18,
+      "apk_sha256": "bc340a0cb4e8ad0bd4303666f8d9c0c064f0f3b37e229186e537e9e6d2a21949",
+      "certificate_sha256": "d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89",
+      "separate_runner_identity_reuse": "PASS",
+      "source_blobs_verified": 1373,
+      "tests": "407/407 from identicalapplication sourceabf547; no redundant suite rerun",
+      "prior_failed_run": 46429223534,
+      "recovery": "DocumentedGoogleCentralmirror; exactappsource407proof reused; freshAndroid/signature/ELFchecks"
     },
     "original_reference": {
-      "status": "METADATA_PASS_CPU_PREFLIGHT_PENDING",
+      "status": "COMPLETED_TWO_ORIGINAL_CALLS_SEMANTIC_FAIL_NOT_ADOPTED",
       "metadata_source": "ac012352bc8757d1e6fbfe2dfe3ccebd7b2f1f7f",
-      "run": 46429646618,
-      "job": 141885675917,
-      "artifact": 15384117162,
-      "evidence": "docs/v3.2/v82/original-reference-metadata",
+      "run": 46431748579,
+      "job": 141893033722,
+      "artifact": 15386470272,
+      "evidence": "docs/v3.2/v82/original-reference-inference",
       "original_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
-      "model_weights_downloaded": 0,
-      "model_inference_calls": 0,
+      "model_weights_downloaded": "Only missingoriginalpinnedcheckpoint; savedverifiedcache",
+      "model_inference_calls": 2,
       "missing_weight_bytes": 4548221488,
       "runner_ram": 16760315904,
       "fp32_load": "NOT_AUTHORIZED_IN_RUNNER_UNSAFE_ESTIMATE15.79GB",
       "bf16": "Originaltextconfigdtypebfloat16; CPUimport/tinygeneration preflight required before missingweights",
-      "new_hypothesis": "ExistingparitycomparessameGGUF/samellama; directoriginal-HFreference remainsmissing"
+      "new_hypothesis": "ExistingparitycomparessameGGUF/samellama; directoriginal-HFreference remainsmissing",
+      "new_gguf_calls": 0,
+      "peak_observed_rss_bytes": 4855390208,
+      "template_bytes": "EXACT_MATCH_SAVED_NONTHINKING_REQUESTS",
+      "case_results": [
+        "scopedcorrectionFAIL",
+        "INCIsafetyFAIL"
+      ],
+      "cache_key": "qwen35-original-bf16-15852e8-v1-46431748579",
+      "next": "Noquantization-onlyrepairorbaseline/thinkingrerunjustifiedbythesecompletedcases; evaluateeligibleArabictrainingalternativeundernewhypothesis"
     },
     "redundant_ci_incident": {
       "run": 46429223702,

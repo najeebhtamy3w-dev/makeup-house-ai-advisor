@@ -1,0 +1,12 @@
+{
+  "dtype_policy": "original BF16 with documented model-required F32 submodules allowed",
+  "parameter_dtype_counts": {
+    "torch.bfloat16": 617
+  },
+  "device": "cpu",
+  "use_kernels": false,
+  "torch_version": "2.11.0+cpu",
+  "transformers_version": "5.25.0.dev0",
+  "original_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "transformers_commit": "349814829b7758e7e3955490754d9e18bf2d72f2"
+}

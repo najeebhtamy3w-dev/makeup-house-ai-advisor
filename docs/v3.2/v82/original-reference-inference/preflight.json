@@ -1,0 +1,13 @@
+{
+  "status": "PASS_TINY_BF16_CPU_PATH",
+  "scope": "Random tiny original-code configuration; no original weights and no semantic acceptance",
+  "dtype": "bfloat16",
+  "torch_version": "2.11.0+cpu",
+  "transformers_version": "5.25.0.dev0",
+  "linear_attention": true,
+  "full_attention": true,
+  "cached_decode": true,
+  "three_generation_steps": true,
+  "external_hub_kernels": false,
+  "network_allowed": false
+}

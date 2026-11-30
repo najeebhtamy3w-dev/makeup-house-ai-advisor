@@ -1,3 +1,11 @@
+# V8.2 latest verified delivery — dev13 and original-reference failure
+
+Dev13/code18 DELIVERED: sourcec0c0909213b69a6a5e90f3a5f78ad5c3d75aeba7/run46431748558/artifact15385910360, APKsha256bc340a0cb4e8ad0bd4303666f8d9c0c064f0f3b37e229186e537e9e6d2a21949. Librarylibfile_6be7861a748481919fd9e66848261808.1373sourceblobsverified;407testsreusedonlyafterfullappsourceequalitytoabf547. FreshAPK/signature/ZIP/ELF16KB and independentcertificate reusePASS; SamsungupdateNOTTESTED. Do notrebuildunchanged.
+
+OriginalQwenBF16reference run46431748579/artifact15386470272 COMPLETE2calls; bothsemanticFAIL(correctionscopeandunsupportedsecondlistsafety). PeakRSS4855390208B; tinyCPU/exactprompttemplatePASS. NativeQ4/thinkingcontrols alreadyfailed; no rerunswithoutnewhypothesis. Fullraw docs/v3.2/v82/original-reference-inference. Originalweightcacheqwen35-original-bf16-15852e8-v1-46431748579. E5parityPASS/retrieval9of12; hybrid8of12/defaultOFF remains.
+
+Next: metadata-onlyeligibilityofgenuinelynewArabic-capable<=4Bmodel; officialFalcon-H1-Arabic3Bavailabilitybeingresolved, distinctmultilingualFalcon-H1-3B3B1889731424BQ4metadatafound/runtimecodepresent, NOTdownloaded/adopted. No newmodelorproductionpromotion. Preserveallsource/weights/ownerdata; production signingDEFERRED.
+
 # V8.2 active verified continuation
 
 Androiddev13 sourceabf547156c9a827918e9adee81ad37127df97b22/run46429223534/job141884176000 IN_PROGRESS; recover before anybuild. Functionalcachefix8/8focusedPASS; broadnewregression407+Android/signature pendingCI. Lastdelivereddev12 remains separate.

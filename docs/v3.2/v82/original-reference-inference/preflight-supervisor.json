@@ -1,0 +1,11 @@
+{
+  "child_exit": 0,
+  "failure": null,
+  "peak_observed_rss_bytes": 389222400,
+  "rss_limit_bytes": 13958643712,
+  "wall_seconds": 3.065055934,
+  "sampling_interval_seconds": 0.05,
+  "os_address_space_limit_bytes": 13958643712,
+  "address_space_limit_may_reject_virtual_reservations": true,
+  "partial_generated_token_events_preserved": true
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS_ORIGINAL_ASSET_IDENTITY",
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "weight_phase": true,
+  "files": [
+    {
+      "file": "model.safetensors-00001-of-00001.safetensors",
+      "reused": false,
+      "downloaded_bytes": 4548221488,
+      "sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1"
+    }
+  ],
+  "new_weight_bytes": 4548221488
+}

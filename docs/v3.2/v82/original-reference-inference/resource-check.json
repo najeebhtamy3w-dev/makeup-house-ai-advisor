@@ -1,0 +1,12 @@
+{
+  "status": "PASS_BF16_RESOURCE_BUDGET",
+  "dtype": "bfloat16",
+  "weight_bytes": 4548221488,
+  "estimated_peak_with_loading_copy_and_runtime": 11243926624,
+  "rss_kill_limit": 13958643712,
+  "physical_ram": 16759279616,
+  "available_ram": 15693852672,
+  "f32_fallback_allowed": false,
+  "no_model_weights_fetched_here": true,
+  "estimate_not_fit_proof": true
+}

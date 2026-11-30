@@ -1,0 +1,44 @@
+{
+  "status": "PASS_ORIGINAL_ASSET_IDENTITY",
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "weight_phase": false,
+  "files": [
+    {
+      "file": "chat_template.jinja",
+      "reused": true,
+      "downloaded_bytes": 0,
+      "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+    },
+    {
+      "file": "config.json",
+      "reused": true,
+      "downloaded_bytes": 0,
+      "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4"
+    },
+    {
+      "file": "model.safetensors.index.json",
+      "reused": true,
+      "downloaded_bytes": 0,
+      "sha256": "aca8afed9da75b0f050b408d270766fd77627f1af401e240f61c3b47d0db02f9"
+    },
+    {
+      "file": "preprocessor_config.json",
+      "reused": true,
+      "downloaded_bytes": 0,
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    },
+    {
+      "file": "tokenizer.json",
+      "reused": false,
+      "downloaded_bytes": 12807982,
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "reused": true,
+      "downloaded_bytes": 0,
+      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+    }
+  ],
+  "new_weight_bytes": 0
+}

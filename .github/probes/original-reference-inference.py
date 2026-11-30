@@ -156,6 +156,11 @@ def runtime():
  deny_network()
  import torch,transformers
  if torch.__version__.split('+')[0]!='2.11.0' or transformers.__version__!='5.25.0.dev0':raise RuntimeError('PINNED_REFERENCE_DEPENDENCY_VERSION_REQUIRED')
+ package=Path(transformers.__file__).parent
+ pinned={'modeling_qwen3_5.py':'5b3266c1fd03301f1345edee1c42e218e51449d3','configuration_qwen3_5.py':'5bf4951a7d59e475dc68897ccba7fc2881491129'}
+ for name,wanted in pinned.items():
+  data=(package/'models/qwen3_5'/name).read_bytes()
+  if hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()!=wanted:raise RuntimeError('INSTALLED_ORIGINAL_REFERENCE_SOURCE_MISMATCH')
  torch.set_num_threads(2);torch.set_num_interop_threads(2);torch.manual_seed(42)
  return torch,transformers
 

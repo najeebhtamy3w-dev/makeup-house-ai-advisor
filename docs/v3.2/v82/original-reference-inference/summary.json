@@ -1,0 +1,9 @@
+{
+  "status": "COMPLETED_TWO_ORIGINAL_CALLS_REVIEW_REQUIRED",
+  "original_generation_calls": 2,
+  "new_GGUF_generation_calls": 0,
+  "model_promoted": false,
+  "production_changed": false,
+  "android_acceptance": false,
+  "source_revision_equivalence_to_GGUF_conversion": "UNKNOWN_DO_NOT_ATTRIBUTE_DIFFERENCE_TO_QUANTIZATION_ALONE"
+}

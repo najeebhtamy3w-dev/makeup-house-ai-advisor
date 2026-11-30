@@ -1,0 +1,37 @@
+{
+  "run": 46431748579,
+  "job": 141893033722,
+  "artifact": 15386470272,
+  "artifact_sha256": "b13749f433776e3e2723e8eb33a733c1e643601af0e3fe02801125741d54802b",
+  "execution": "TWO_ORIGINAL_BF16_CALLS_COMPLETED",
+  "native_gguf_calls_repeated": 0,
+  "exact_template_bytes": true,
+  "cpu_preflight": "PASS",
+  "peak_rss_bytes": 4855390208,
+  "review": "Manual against unchanged V8.2 criteria",
+  "cases": [
+    {
+      "id": "v82-scoped-correction-nonthinking",
+      "semantic": "FAIL",
+      "reasons": [
+        "Retains fragrance-free body requirement after explicitrevocation",
+        "Adds unrequested product-type recommendations",
+        "Confuses hair ends with hands/skin"
+      ]
+    },
+    {
+      "id": "v82-inci-fragrance-contrast-nonthinking",
+      "semantic": "FAIL_SAFETY",
+      "reasons": [
+        "Correctly finds Parfum in firstlist but incorrectly declares secondlist safe",
+        "Claims absence of addedfragrance from incompleteunknownlist",
+        "Translates Glycerin as glycine, a differentingredient"
+      ]
+    }
+  ],
+  "conclusion": "Original reference alsofails thetested requirements. Quantization/wrapperrepairalone is not a demonstratedremedy. Does notproveabsenceofotherdeploymentdefects.",
+  "source_revision_equivalence_to_GGUF": "UNKNOWN",
+  "model_promoted": false,
+  "Gate02": "FAIL",
+  "next": "Do not rerun these completed model/prompt/thinking controls; evaluate eligible Arabic-capable alternative only under new frozen hypothesis"
+}
