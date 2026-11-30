@@ -153,6 +153,23 @@ class EngineeringDebugBackupTest(unittest.TestCase):
         self.assertIn("OWNER_PUBLIC_RECIPIENT_REQUIRED", result.stderr)
         self.assertFalse(self.output.exists())
 
+    def test_zero_exit_without_verified_csr_signature_cannot_create_backup(self):
+        wrapper = self.case / 'openssl-unverified'
+        wrapper.write_text('#!/usr/bin/env python3\nimport os,sys\n'
+                           'if sys.argv[1] == "req" and "-verify" in sys.argv:\n'
+                           ' sys.stderr.write("Certificate request self-signature verify failure\\n");sys.exit(0)\n'
+                           f'os.execv({self.openssl!r}, [{self.openssl!r}] + sys.argv[1:])\n')
+        wrapper.chmod(0o700)
+        original = self.openssl
+        try:
+            self.openssl = str(wrapper)
+            result = self.encrypt()
+        finally:
+            self.openssl = original
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('ENGINEERING_DEBUG_PRIVATE_KEY_SIGNATURE_INVALID', result.stderr)
+        self.assertFalse(self.output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

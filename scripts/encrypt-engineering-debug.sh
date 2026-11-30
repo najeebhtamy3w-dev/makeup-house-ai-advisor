@@ -68,7 +68,10 @@ def main():
   # possession with a temporary public CSR; do not modify or upload the keystore.
   possession=temp/'engineering-possession-public.csr'
   command([args.keytool,'-certreq','-alias','androiddebugkey','-storepass','android','-keypass','android','-keystore',str(key),'-file',str(possession)])
-  command([openssl,'req','-in',str(possession),'-verify','-noout'])
+  verified=subprocess.run([openssl,'req','-in',str(possession),'-verify','-noout'],
+                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
+  if verified.returncode!=0 or not re.search(rb'(?:Certificate request self-signature )?verify OK\b',verified.stdout+verified.stderr):
+   raise BackupError('ENGINEERING_DEBUG_PRIVATE_KEY_SIGNATURE_INVALID')
   key_certificate=temp/'engineering-public.der';key_certificate.write_bytes(key_der)
   key_public=temp/'engineering-public.pem';key_public.write_bytes(command([openssl,'x509','-inform','DER','-in',str(key_certificate),'-pubkey','-noout']))
   owner_public=temp/'owner-public.pem';owner_public.write_bytes(command([openssl,'x509','-in',str(normalized),'-pubkey','-noout']))

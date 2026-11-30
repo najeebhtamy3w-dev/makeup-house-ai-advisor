@@ -178,3 +178,15 @@ Focused tests use temporary Debug and recipient keys and prove byte-identical
 crypto roundtrip, GCM tamper rejection, pin/recipient mismatch rejection and
 ciphertext-only output. They do **not** prove a backup of the actual current
 engineering key or restoration of that identity after real cache eviction.
+
+### Restore-side private-key proof hardening (CI helper only)
+
+The dedicated-secret restore helper now proves private-key possession **before**
+atomic installation or a successful restored-key report. It signs a temporary
+public CSR with the candidate engineering key, verifies that signature using
+OpenSSL, and checks that the CSR public key matches the pinned certificate's
+public key. A certificate-only keystore matching the public fingerprint is
+rejected and never installed. Temporary candidate/proof files are removed on
+failure. The existing-cache path remains unchanged and performs no new scan or
+secret fallback. This helper-only change does not require a new APK or establish
+actual-secret availability, real cache-loss recovery or Samsung update acceptance.

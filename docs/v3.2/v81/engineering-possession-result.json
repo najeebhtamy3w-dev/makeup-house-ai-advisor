@@ -1,0 +1,18 @@
+{
+  "status": "FOCUSED_FIXTURES_PASS_NOT_ACTUAL_IDENTITY_RECOVERY",
+  "command": "python3 -m unittest discover -s tests -p 'test_engineering_debug_*.py'",
+  "exit_code": 0,
+  "tests_run": 20,
+  "restore_tests": 11,
+  "backup_tests": 9,
+  "real_tools": [
+    "OpenSSL",
+    "keytool"
+  ],
+  "isolated_temporary_keys_only": true,
+  "actual_project_key_used": false,
+  "production_signing": "DEFERRED",
+  "android_apk_changed": false,
+  "regression": "Certificate-only store accepted by old restore was reproduced in saved engineering-debug-restore-before-proof.log; now rejected before installation",
+  "new_regression": "Zero exit with CSR verification failure cannot create backup"
+}

@@ -57,3 +57,11 @@ Local checks: Python bytecode compilation and **12/12 network-forbidden protocol
 ## Separate erratum: historical Q8 lexical aggregate
 
 The Q8 `actual-results.json` records `ar-dry.lexical_hit1:true`, although its highest recorded lexical Jaccard score is0. The current evaluation script requires a positive score. Under that rule this case is false and the saved lexical aggregate would be **0/4**, rather than the historical1/4. The historical artifact was not altered; semantic0/4 is unaffected. This is a stale lexical metric, not a neural-retrieval repair.
+
+## Executed result — supersedes NOT TESTED above
+
+Run46382687271/job141725316208 completed successfully from source f3234e88656049db76d435387310a0d982ad27ea. Artifact15359821332, ZIP SHA256 `da85e0a912386436e7a2de331f6fa25262013add856fb8b3ad4be54bba341986`. All197 tensor descriptors validated. Four converted rows match original rows1–4 in1536/1536 F32 values (zero difference); same-index comparison matches0/1536 values. Received167384 bytes total, zero model inference/full-file downloads. Structured result: `e5-position-result.json`.
+
+The shifted tensor values are now observed. The converter revision actually used by the third-party publisher remains unknown; the finding does not prove retrieval degradation is solely caused by this mechanism. The pinned current converter confirms distinct BertModel and XLMRobertaModel position handling. An isolated corrected conversion must preserve the saved original BertModel absolute positions while using the appropriate tokenizer, then compare embeddings against the original implementation before evaluating retrieval on held-out cases. Do not relabel511 as512 without restoring the missing tensor row.
+
+No valid full original/candidate model or embedding binary exists in the recovered workspace. No redundant weight download, application-model change, semantic PASS, scientific PASS or Android acceptance is claimed. The completed row comparison must not be rerun.

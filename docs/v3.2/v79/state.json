@@ -1,5 +1,5 @@
 {
-  "directive": "V7.9",
+  "directive": "V8.1",
   "base_remote_commit": "4577ea280e91dcf821586290c406935daf769d92",
   "branch": "work-v32-unified-scientific-core",
   "completed": [
@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Continue boundedE5position-row hypothesis investigation (no fullmodeldownload) and encrypted Debugbackup mechanism; realbackup needsownerpublicrecipient. Dev12/code17 source daaf67d delivered;391software/26PythonPASS; seekBLOCKED429; Gate02FAIL/SamsungNOTTESTED.",
+  "next": "E5 row shift confirmed by run46382687271; preserve result, do not rerun row probe. Correct conversion must preserve original BertModel absolute positions while handling XLM-R tokenizer independently, then verify embedding parity before retrieval/model promotion. Original full weights and native executable absent from recovered workspace; no redundant download authorized by this continuation. Debug restore/backup possession hardening verified20/20; actual backup still requires owner public recipient. Seek retry remains blocked until2026-11-30T17:28:32Z. Gate02FAIL/SamsungNOTTESTED.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -168,8 +168,8 @@
     "decision_before_tools": "6 new /55affected PASS; no inference-quality PASS",
     "debug_restore_tests": "10/10 PASS; dedicated secret not populated/proven",
     "provider_status": "BLOCKED upstream Retry-After until2026-11-30T17:28:32Z; dependency caching added",
-    "candidate_apk": "dev12/code17 not built yet",
-    "next": "Recover dev12 CI after push; verify signature and exactsource; Gate02 remainsFAIL",
+    "candidate_apk": "dev12/code17 delivered from daaf67d; later changes are probe/build-tool only, no new APK",
+    "next": "E5 row shift confirmed by run46382687271; preserve result, do not rerun row probe. Correct conversion must preserve original BertModel absolute positions while handling XLM-R tokenizer independently, then verify embedding parity before retrieval/model promotion. Original full weights and native executable absent from recovered workspace; no redundant download authorized by this continuation. Debug restore/backup possession hardening verified20/20; actual backup still requires owner public recipient. Seek retry remains blocked until2026-11-30T17:28:32Z. Gate02FAIL/SamsungNOTTESTED.",
     "active_build": {
       "run_id": 46375837580,
       "job_id": 141703012747,
@@ -187,6 +187,29 @@
         "evidence_run": 46303806532,
         "pass_claimed": false
       }
+    },
+    "semantic_position_probe": {
+      "status": "COMPLETED_ROW_SHIFT_CONFIRMED_NOT_QUALITY_ACCEPTANCE",
+      "run_id": 46382687271,
+      "job_id": 141725316208,
+      "source_commit": "f3234e88656049db76d435387310a0d982ad27ea",
+      "artifact_id": 15359821332,
+      "matching_values": 1536,
+      "compared_rows": 4,
+      "received_body_bytes": 167384,
+      "model_downloads": 0,
+      "model_inferences": 0,
+      "production_integration": false,
+      "evidence": "docs/v3.2/v81/e5-position-result.json",
+      "next": "Preserve BertModel position semantics in an isolated conversion; original source bytes/runtime absent locally, do not redownload or change production registry"
+    },
+    "engineering_private_key_possession": {
+      "restore": "CSR signature and certificate-public-key equality required before exclusive installation",
+      "backup": "Explicit positive CSR verification required, including tools returning zero on verification failure",
+      "focused_fixture_tests": "20/20 PASS",
+      "actual_cached_identity_restored_from_secret": "NOT_TESTED",
+      "actual_encrypted_backup": "BLOCKED_OWNER_PUBLIC_RECIPIENT_REQUIRED",
+      "new_apk": false
     }
   }
 }

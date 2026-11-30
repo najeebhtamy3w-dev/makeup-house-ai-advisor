@@ -28,7 +28,7 @@ class RestoreError(Exception):
 
 
 def restore(keystore: Path, certificate_pin: Path, keytool: str,
-            environ: dict[str, str] | None = None) -> dict[str, object]:
+            environ: dict[str, str] | None = None, *, openssl: str = "openssl") -> dict[str, object]:
     environ = os.environ if environ is None else environ
     if keystore.is_symlink():
         raise RestoreError("ENGINEERING_DEBUG_KEY_PATH_INVALID")
@@ -86,6 +86,39 @@ def restore(keystore: Path, certificate_pin: Path, keytool: str,
         actual = hashlib.sha256(certificate).hexdigest()
         if actual != expected:
             raise RestoreError("ENGINEERING_DEBUG_BACKUP_CERTIFICATE_MISMATCH")
+        # A matching public certificate alone is not a private signing key. Prove
+        # possession before installation, without rescanning an existing cache.
+        try:
+            with tempfile.TemporaryDirectory(prefix=".mh-engineering-proof-", dir=keystore.parent) as raw:
+                request = Path(raw) / "public-possession.csr"
+                subprocess.run(
+                    [keytool, "-certreq", "-alias", "androiddebugkey", "-storepass", "android",
+                     "-keypass", "android", "-keystore", str(temporary), "-file", str(request)],
+                    check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20,
+                )
+                verified = subprocess.run(
+                    [openssl, "req", "-in", str(request), "-verify", "-noout"],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20,
+                )
+                # Require explicit positive verification too: older OpenSSL
+                # releases could report verification failure with a zero exit.
+                if verified.returncode != 0 or not re.search(
+                    rb"(?:Certificate request self-signature )?verify OK\b",
+                    verified.stdout + verified.stderr,
+                ):
+                    raise RestoreError("ENGINEERING_DEBUG_BACKUP_PRIVATE_KEY_INVALID")
+                request_public = subprocess.run(
+                    [openssl, "req", "-in", str(request), "-pubkey", "-noout"],
+                    check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20,
+                ).stdout
+                certificate_public = subprocess.run(
+                    [openssl, "x509", "-inform", "DER", "-pubkey", "-noout"], input=certificate,
+                    check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20,
+                ).stdout
+                if request_public != certificate_public:
+                    raise RestoreError("ENGINEERING_DEBUG_BACKUP_PRIVATE_KEY_PROOF_MISMATCH")
+        except (OSError, subprocess.SubprocessError):
+            raise RestoreError("ENGINEERING_DEBUG_BACKUP_PRIVATE_KEY_INVALID") from None
         try:
             # Same-directory hard-link installation is atomic and exclusive. An
             # existing or concurrently restored key can never be overwritten.
@@ -96,6 +129,7 @@ def restore(keystore: Path, certificate_pin: Path, keytool: str,
             raise RestoreError("ENGINEERING_DEBUG_BACKUP_INSTALL_FAILED") from None
         return {"status": "DEDICATED_SECRET_RESTORED_PIN_VERIFIED", "secret_restored": True,
                 "certificate_sha256": actual, "certificate_checked_here": True,
+                "private_key_possession_check": "CSR_SIGNATURE_VERIFIED",
                 "production_secrets_used": False, "private_material_logged": False}
     finally:
         if temporary is not None:
@@ -107,6 +141,7 @@ def main() -> int:
     parser.add_argument("--keystore", required=True, type=Path)
     parser.add_argument("--certificate-pin", required=True, type=Path)
     parser.add_argument("--keytool", default="keytool")
+    parser.add_argument("--openssl", default="openssl")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     if args.report and args.report.resolve() in {
@@ -114,7 +149,7 @@ def main() -> int:
     }:
         parser.error("Report must not overwrite the keystore or certificate pin")
     try:
-        result = restore(args.keystore, args.certificate_pin, args.keytool)
+        result = restore(args.keystore, args.certificate_pin, args.keytool, openssl=args.openssl)
         code = 0
     except RestoreError as error:
         result = {"status": "FAILED", "error": str(error), "secret_restored": False,

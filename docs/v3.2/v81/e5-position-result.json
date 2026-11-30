@@ -1,0 +1,72 @@
+{
+  "run_id": 46382687271,
+  "source_commit": "f3234e88656049db76d435387310a0d982ad27ea",
+  "job_id": 141725316208,
+  "artifact_id": 15359821332,
+  "artifact_sha256": "da85e0a912386436e7a2de331f6fa25262013add856fb8b3ad4be54bba341986",
+  "status": "BOUNDED_COMPARISON_COMPLETED_NOT_MODEL_ACCEPTANCE",
+  "comparison": {
+    "finding": "SHIFT_PLUS_ONE_ROW_MATCH_CONFIRMED",
+    "converted_dtype": "F32",
+    "rows": [
+      {
+        "converted_row": 0,
+        "same_row": {
+          "matching_values": 0,
+          "total_values": 384,
+          "max_absolute_difference": 1.1374597549438477
+        },
+        "shift_plus_one": {
+          "matching_values": 384,
+          "total_values": 384,
+          "max_absolute_difference": 0
+        }
+      },
+      {
+        "converted_row": 1,
+        "same_row": {
+          "matching_values": 0,
+          "total_values": 384,
+          "max_absolute_difference": 0.06636810302734375
+        },
+        "shift_plus_one": {
+          "matching_values": 384,
+          "total_values": 384,
+          "max_absolute_difference": 0
+        }
+      },
+      {
+        "converted_row": 2,
+        "same_row": {
+          "matching_values": 0,
+          "total_values": 384,
+          "max_absolute_difference": 0.07272720336914062
+        },
+        "shift_plus_one": {
+          "matching_values": 384,
+          "total_values": 384,
+          "max_absolute_difference": 0
+        }
+      },
+      {
+        "converted_row": 3,
+        "same_row": {
+          "matching_values": 0,
+          "total_values": 384,
+          "max_absolute_difference": 0.06238365173339844
+        },
+        "shift_plus_one": {
+          "matching_values": 384,
+          "total_values": 384,
+          "max_absolute_difference": 0
+        }
+      }
+    ],
+    "interpretation": "Tensor-value comparison only. No inference, retrieval improvement or acceptance claim."
+  },
+  "body_bytes_received": 167384,
+  "body_cap": 2097152,
+  "full_file_sha_verified": false,
+  "model_inference_performed": false,
+  "scientific_or_semantic_acceptance": false
+}

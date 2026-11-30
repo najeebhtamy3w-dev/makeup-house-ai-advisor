@@ -23,11 +23,13 @@ class EngineeringDebugRestoreTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.keytool = shutil.which("keytool")
-        if not cls.keytool:
-            raise unittest.SkipTest("Real keytool is required for engineering-key fixture checks")
+        cls.openssl = shutil.which("openssl")
+        if not cls.keytool or not cls.openssl:
+            raise unittest.SkipTest("Real keytool and OpenSSL are required for engineering-key fixture checks")
         cls.fixture = tempfile.TemporaryDirectory(prefix="mh-test-engineering-key-")
         parent = Path(cls.fixture.name)
         cls.material = []
+        cls.certificates = []
         for index in range(2):
             key = parent / f"isolated-{index}.keystore"
             subprocess.run([cls.keytool, "-genkeypair", "-alias", "androiddebugkey", "-storetype", "JKS",
@@ -39,6 +41,7 @@ class EngineeringDebugRestoreTest(unittest.TestCase):
                 [cls.keytool, "-exportcert", "-alias", "androiddebugkey", "-storepass", "android",
                  "-keystore", str(key)], stderr=subprocess.DEVNULL)
             cls.material.append((key.read_bytes(), hashlib.sha256(certificate).hexdigest()))
+            cls.certificates.append(certificate)
 
     @classmethod
     def tearDownClass(cls):
@@ -67,9 +70,10 @@ class EngineeringDebugRestoreTest(unittest.TestCase):
         result = self.run_restore()
         self.assertEqual(result["status"], "DEDICATED_SECRET_RESTORED_PIN_VERIFIED")
         self.assertEqual(result["certificate_sha256"], self.material[0][1])
+        self.assertEqual(result["private_key_possession_check"], "CSR_SIGNATURE_VERIFIED")
         self.assertEqual(self.key.read_bytes(), self.material[0][0])
         self.assertEqual(stat.S_IMODE(self.key.stat().st_mode), 0o600)
-        self.assertEqual(list(self.key.parent.glob(".mh-engineering-restore-*")), [])
+        self.assertEqual(list(self.key.parent.glob(".mh-engineering-*")), [])
 
     def test_existing_key_never_replaced_and_secret_not_parsed(self):
         self.key.parent.mkdir()
@@ -91,6 +95,25 @@ class EngineeringDebugRestoreTest(unittest.TestCase):
     def test_different_real_key_rejected_without_install(self):
         self.assert_clean_failure("ENGINEERING_DEBUG_BACKUP_CERTIFICATE_MISMATCH",
                                   base64.b64encode(self.material[1][0]).decode("ascii"))
+
+    def test_certificate_only_matching_pin_is_rejected_before_install_and_not_logged(self):
+        public = self.root / "fixture-public.der"; public.write_bytes(self.certificates[0])
+        certificate_only = self.root / "certificate-only.keystore"
+        subprocess.run([self.keytool, "-importcert", "-alias", "androiddebugkey", "-storetype", "JKS",
+                        "-keystore", str(certificate_only), "-storepass", "android", "-file", str(public),
+                        "-noprompt"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        encoded = base64.b64encode(certificate_only.read_bytes()).decode("ascii")
+        self.assert_clean_failure("ENGINEERING_DEBUG_BACKUP_PRIVATE_KEY_INVALID", encoded)
+        report = self.root / "public-rejection-report.json"
+        result = subprocess.run(["python3", str(SCRIPT), "--keystore", str(self.key),
+                                 "--certificate-pin", str(self.pin), "--keytool", self.keytool,
+                                 "--report", str(report)], env={**os.environ, RESTORE.SECRET_NAME: encoded},
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.key.exists())
+        self.assertEqual(json.loads(report.read_text())["error"], "ENGINEERING_DEBUG_BACKUP_PRIVATE_KEY_INVALID")
+        self.assertNotIn(encoded, result.stdout + result.stderr + report.read_text())
+        self.assertEqual(list(self.key.parent.glob(".mh-engineering-*")), [])
 
     def test_invalid_keystore_is_not_installed(self):
         self.assert_clean_failure("ENGINEERING_DEBUG_BACKUP_KEY_INVALID",

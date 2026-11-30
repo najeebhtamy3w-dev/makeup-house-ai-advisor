@@ -1,3 +1,11 @@
+# V8.1 continuation — confirmed E5 position shift, signing possession checks
+
+Remote probe source f3234e88656049db76d435387310a0d982ad27ea; run46382687271/job141725316208 PASS. Four converted F32 position rows exactly equal original rows1–4 (1536/1536 values), not rows0–3. Only167384 response bytes; zero full-weight downloads or inference. Evidence docs/v3.2/v81/e5-position-result.json. Do not rerun this completed probe. Conversion repair must preserve original BertModel positions and independently handle XLM-R tokenizer; quality gain NOT TESTED, no production semantic integration/model promotion. Original full weights and native binary absent locally; preserve owner files, no redundant downloads.
+
+Restoration now proves private-key possession by verified CSR and equality with pinned-certificate public key; certificate-only stores fail. Backup also requires positive CSR verification, not exit0 alone.20/20 affected real OpenSSL/keytool fixture tests PASS. Actual dedicated-secret restoration and owner-recipient backup remain unproven; no owner private key requested.
+
+Latest APK remains dev12/code17/source daaf67d. No rebuild for probe/build-tool-only edits.391 software results retained; Gate02FAIL, scientific/visionPARTIAL, SamsungNOTTESTED; production signing DEFERRED; financial fields excluded. Provider seek retry not before2026-11-30T17:28:32Z. SSOT docs/v3.2/v79/state.json.
+
 # V8.1 verified dev12 delivery
 
 Dev12/code17 exactsource daaf67d10171753277d5163a3f9bf4939c4de1e0, CI46375837580 and independentidentityreusePASS.391software/26Python testsPASS; NativeHost/Android/ARM64/ELF16KB/APK/signaturePASS. Includes cancellation/reconnect/privacy-safe gaps and decision validation BEFOREtoolcalls. ProviderseekBLOCKED429(0executed), notPASS. Stablecertmatchesdev8-11, differsdev7; actualSamsungupdate/offline/directSAF/USB/reinstall inferenceNOTTESTED. Gate02FAIL; no modelpromotion orproductionapproval. DedicatedDebugsecret restore seamtested but realsecret/independentencryptedbackup NOTPROVEN. Details docs/v3.2/v81/dev12-delivery; SSOT docs/v3.2/v79/state.json. Continue isolatedboundedE5positionhypothesis and securebackup preparation, notoldbenchmarks.
