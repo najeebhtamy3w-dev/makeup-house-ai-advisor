@@ -1,0 +1,19 @@
+{
+  "root_cause": "COUNT+MAX(updated_at) missed same-count/same-time content and authority edits; FTS rebuilt only when row count changed",
+  "before": "6/7 new checks FAIL before fix",
+  "after": "8/8 new checks PASS; affected CP07 checks and typecheck PASS",
+  "scope": "Full usable-claim/topic/ingredient-alias snapshot fingerprint; FTS follows actual index identity; explicit reset clears both",
+  "new_tests": [
+    "text/review changes",
+    "same-count rejected/approved swap",
+    "topic/ingredient alias edit",
+    "external connection commit",
+    "transaction rollback",
+    "FTS temp-table rollback",
+    "explicit reset",
+    "insertion tie order preserved"
+  ],
+  "model_inferences": 0,
+  "target_build": "dev13/code18",
+  "conversational_acceptance": "FAIL_UNCHANGED"
+}

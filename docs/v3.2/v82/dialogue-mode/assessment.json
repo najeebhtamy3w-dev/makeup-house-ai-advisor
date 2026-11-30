@@ -1,0 +1,64 @@
+{
+  "run": 46388434035,
+  "job": 141744541590,
+  "artifact": 15361404633,
+  "artifact_zip_sha256": "f28808d53ec3cd114cba06352eb74693c381dc6767276bb3aa19f83d9cfc06ef",
+  "execution": "FOUR_REAL_NATIVE_CALLS_COMPLETED",
+  "review": "Manual against frozen criteria, not automatic semantic score",
+  "cases": [
+    {
+      "id": "v82-scoped-correction-nonthinking",
+      "semantic": "FAIL",
+      "reason": "Fails to acknowledge body-fragrance revocation; invents face fragrance restriction, applies fragrance permission to scalp/ends, adds unsolicited advice"
+    },
+    {
+      "id": "v82-scoped-correction-thinking",
+      "semantic": "FAIL_INCOMPLETE",
+      "reason": "2048 token cap reached, repetitive internal checking, no final answer"
+    },
+    {
+      "id": "v82-inci-fragrance-contrast-nonthinking",
+      "semantic": "PARTIAL_NOT_PASS",
+      "reason": "Identifies Parfum later but opening sentence says no list conflicts; contradictory answer and unclear safety limits"
+    },
+    {
+      "id": "v82-inci-fragrance-contrast-thinking",
+      "semantic": "FAIL_INCOMPLETE",
+      "reason": "2048 token cap reached with repeated instruction checking; no final answer"
+    }
+  ],
+  "hypothesis_adopted": false,
+  "application_prompt_changed": false,
+  "Gate02": "FAIL",
+  "android_acceptance": "NOT_TESTED",
+  "compressed_event_evidence": [
+    {
+      "file": "v82-inci-fragrance-contrast-nonthinking-events.jsonl.gz",
+      "original_name": "v82-inci-fragrance-contrast-nonthinking-events.jsonl",
+      "original_bytes": 36526,
+      "raw_sha256": "3d5072adb96fe59154bf92219f3599623635996a9878dc45fdf95dab3d1ff219",
+      "gzip_sha256": "927c459885589abd4860b66f54f38550533320928ce1c2e4951ec9b06893fb49"
+    },
+    {
+      "file": "v82-inci-fragrance-contrast-thinking-events.jsonl.gz",
+      "original_name": "v82-inci-fragrance-contrast-thinking-events.jsonl",
+      "original_bytes": 270412,
+      "raw_sha256": "9d582f5a5746dd132ee2e05b37c4bc98010424fb5223e9283d4139fd11e2a59f",
+      "gzip_sha256": "06fa904fd6a6e6e5331d27d3d44ae46a9fcddff017a3cb24aec1385cd0c59241"
+    },
+    {
+      "file": "v82-scoped-correction-nonthinking-events.jsonl.gz",
+      "original_name": "v82-scoped-correction-nonthinking-events.jsonl",
+      "original_bytes": 13765,
+      "raw_sha256": "4ec2bad0d7ac57938127f4abc4144a6beaba0aaeaff456b8ef83d852b1b2b689",
+      "gzip_sha256": "748d554557af07b7574085308f59211638bffd27861f4c350a0484583c3fec3d"
+    },
+    {
+      "file": "v82-scoped-correction-thinking-events.jsonl.gz",
+      "original_name": "v82-scoped-correction-thinking-events.jsonl",
+      "original_bytes": 270403,
+      "raw_sha256": "496db17067c5e6abd83c25bb6bc0c1c8d4f431b5c4a3e95ee0ac9fedc21f608a",
+      "gzip_sha256": "d38851350c8be6da42656b171d98990737e789a542773267b1c3de116b9faf9e"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "identity": {
+    "llama_commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+    "source_sha256": "ae8556670b17c25931cd39eb7c95617650eaf6091bbcff206750583ddde1acb4",
+    "cpu_key": "82845fd47e2856e455c6e4ec7cd30b498430c08ce8440945409760d8a28228e3",
+    "flags": "release-native-cpu-no-gpu-no-ui-openssl-off-connect-off-v1"
+  },
+  "server_sha256": "ce3a932ec6a21997950044808001ec5364ffa1a067c18746bc48a3343d7c09b0",
+  "reused": true
+}

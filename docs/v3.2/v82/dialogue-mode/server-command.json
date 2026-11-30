@@ -1,0 +1,20 @@
+[
+  "/home/runner/.cache/makeup-house-probes/runtime-b1b770d-native-v1-82845fd47e2856e455c6e4ec7cd30b498430c08ce8440945409760d8a28228e3/bin/llama-server",
+  "-m",
+  "/home/runner/.cache/makeup-house-probes/qwen35-baseline-aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223/baseline.gguf",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "18083",
+  "--ctx-size",
+  "4096",
+  "--parallel",
+  "1",
+  "--threads",
+  "2",
+  "--threads-batch",
+  "2",
+  "--n-gpu-layers",
+  "0",
+  "--no-webui"
+]

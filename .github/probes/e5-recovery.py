@@ -55,6 +55,7 @@ def prepare():
  save('assets.json',{'revision':META['sha'],'files':records,'production_registry_changed':False})
  # Restore/build source only when absent. The complete original model is cached independently.
  source=CACHE/'llama';archive=CACHE/'llama.tar.gz'
+ source_reused=source.is_dir()
  if not source.is_dir():
   if not archive.is_file():
    with urllib.request.urlopen(f'https://codeload.github.com/ggml-org/llama.cpp/tar.gz/{PIN}',timeout=90) as response,archive.with_suffix('.part').open('wb') as target:
@@ -65,7 +66,7 @@ def prepare():
   with tarfile.open(archive) as tar:tar.extractall(staging,filter='data')
   os.replace(staging/('llama.cpp-'+PIN),source)
  if not archive.is_file() or digest(archive)!=ARCHIVE_SHA:raise RuntimeError('SOURCE_ARCHIVE_IDENTITY_MISSING')
- save('recovery.json',{'source_pin':PIN,'source_archive_sha256':ARCHIVE_SHA,'source_reused':source.is_dir(),'model_recovery':'verified before conversion'})
+ save('recovery.json',{'source_pin':PIN,'source_archive_sha256':ARCHIVE_SHA,'source_reused':source_reused,'model_recovery':'verified before conversion'})
 
 def convert():
  # XLM-R tokenizer is independent of BERT absolute position generation. Never
@@ -149,6 +150,7 @@ def evaluate():
  report={'status':'PASS_HOST_PARITY_AND_RETRIEVAL' if parity and all(x['hit1'] for x in ranks) else 'FAIL_NO_PROMOTION','source_commit':os.environ.get('GITHUB_SHA'),'position_tensor_exact':position_equal,'min_reference_cosine':float(cosine.min()),'max_absolute_error':float(np.max(np.abs(vectors-ref))),'max_norm_error':float(np.max(np.abs(norms-1))),'reference_parity_pass':parity,'thresholds_frozen':{'min_cosine':0.999,'max_absolute_error':0.01,'max_norm_error':1e-5},'ranks':ranks,'hits':sum(x['hit1'] for x in ranks),'queries':len(ranks),'android_acceptance':False,'scientific_rag_integrated':False,'conversational_gate_pass':False,'production_model_promoted':False}
  save('result.json',report);print(json.dumps(report,ensure_ascii=False,indent=2))
  if not parity:raise RuntimeError('REFERENCE_EMBEDDING_PARITY_FAILED')
+ if not all(row['hit1'] for row in ranks):raise RuntimeError('SEMANTIC_RETRIEVAL_ACCEPTANCE_FAILED')
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('phase',choices=['prepare','convert','build','evaluate']);args=parser.parse_args()

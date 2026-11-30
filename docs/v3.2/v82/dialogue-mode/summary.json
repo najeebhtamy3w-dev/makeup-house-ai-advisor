@@ -1,0 +1,10 @@
+{
+  "execution": "COMPLETED_FOUR_CALLS",
+  "completed_calls": 4,
+  "error": null,
+  "semantic_acceptance": "NOT_ASSESSED",
+  "model_promoted": false,
+  "application_prompt_changed": false,
+  "android_samsung": "NOT_TESTED",
+  "weights_in_artifact": false
+}

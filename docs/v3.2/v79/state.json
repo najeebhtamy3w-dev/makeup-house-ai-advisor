@@ -42,7 +42,7 @@
     "Gate04": "PARTIAL; no newphysicalproductvisionacceptance"
   },
   "owner_data": "No uninstall, deletion, or original model modification performed",
-  "next": "Recover dialogue run46388434035/job141744541590 before new inference. E5 conversion/reference parity completed; do not repeat. Actual-vector optional graph integration fails8/12 ranking (neural9/12), defaultOFF; investigate weak lexical agreement / broad neural tails with new hypothesis and independent cases before promotion. Preserve cached weights/runtime. Gate02FAIL; no new APK without owner-facing functional acceptance.",
+  "next": "Recover dev13 CI from next source commit before any rebuild. Cache root fix8/8 focusedPASS; broadregression/build pending CI. Dialogue4actualcalls COMPLETE/NOTADOPTED; do not repeat thinkingloops. Original-HF vs GGUF LLM independent reference not yet tested; metadata-only prep, no unpinnedweights. E5 parityPASS, semantic9/12/hybrid8/12partial/defaultOFF. Production signing deferred.",
   "production_signing": "DEFERRED",
   "source_commit": "1356a014e590013ac27e1197497f653c8da19b96",
   "delivery": {
@@ -236,16 +236,21 @@
     },
     "dialogue": {
       "source_commit": "358cc3738300aae9a3fca7e3a911c2d24fd9bddb",
-      "status": "IN_PROGRESS_RECOVER_RESULT_BEFORE_REPEAT",
+      "status": "COMPLETED_FOUR_CALLS_HYPOTHESIS_NOT_ADOPTED",
       "first_run": 46388116894,
       "first_result": "BLOCKED_RUNTIME_CACHE_MISSING_ZERO_CALLS",
       "first_artifact": 15360818939,
       "hypothesis": "Thinking vs forced-closed thinking on two new scoped-correction/INCI cases",
       "calls_budget": 4,
-      "actual_quality_acceptance": "NOT_TESTED",
+      "actual_quality_acceptance": "FAIL",
       "production_prompt_changed": false,
       "run": 46388434035,
-      "job": 141744541590
+      "job": 141744541590,
+      "artifact": 15361404633,
+      "thinking": "2/2 LENGTH2048_NO_FINAL",
+      "nonthinking": "Scoped correctionFAIL; INCI PARTIAL_CONTRADICTORY_NOT_PASS",
+      "assessment": "docs/v3.2/v82/dialogue-mode/assessment.json",
+      "model_downloaded": "Only absent pinned approved baseline after cache miss; saved exactSHA cache"
     },
     "rag_semantic_integration": {
       "status": "IMPLEMENTED_OPTIONAL_DEFAULT_OFF_PARTIAL_HOST_INTEGRATION",
@@ -259,6 +264,21 @@
       "mobile_bundle": "PASS",
       "actual_android_semantic_backend": "NOT_IMPLEMENTED_NOT_ACCEPTED",
       "production_default_enabled": false
+    },
+    "cache_freshness": {
+      "status": "IMPLEMENTED_FOCUSED_PASS_ANDROID_BUILD_PENDING",
+      "evidence": "docs/v3.2/v82/cache-freshness.json",
+      "new_tests": "8/8 PASS",
+      "before": "6/7 FAIL",
+      "typecheck": "PASS"
+    },
+    "dev13": {
+      "status": "PUBLISH_SOURCE_THEN_RECOVER_CI_BY_SOURCE_SHA",
+      "version": "3.2.0-dev.13-test",
+      "code": 18,
+      "runtime_change": "Usable science content/authority/topic/alias and FTS cache freshness; optional semantic provider remains unregistered",
+      "signing": "Must match public pin d03f5f12fb1dccd174e78cd94a52aff576d164b7eea24ddf053b62f7f1b1ee89; no replacement key",
+      "last_delivered": "dev12/source daaf67d"
     }
   }
 }

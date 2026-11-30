@@ -43,18 +43,30 @@ export function routeTopics(db: DB, u: Cp07Understanding): { topics: string[]; s
 interface Doc { id: string; tf: Map<string, number>; len: number }
 type Ix = { key: string; docs: Doc[]; df: Map<string, number>; avg: number; byId: Map<string, ClaimRow> };
 const caches = new WeakMap<DB, Ix>();
-function docText(db: DB, c: ClaimRow) {
-  const topic = db.prepare('SELECT title_ar, title_en FROM knowledge_topics WHERE id = ?').get(c.topic_id) as { title_ar: string; title_en: string } | undefined;
-  const ing = db.prepare('SELECT inci, names_ar, synonyms FROM ingredient_knowledge WHERE topic_id = ?').all(c.topic_id) as { inci: string; names_ar: string; synonyms: string }[];
-  return [c.text_ar, c.structured_en, topic?.title_ar ?? '', topic?.title_en ?? '', ...ing.flatMap((i) => [i.inci, ...JSON.parse(i.names_ar), ...JSON.parse(i.synonyms)])].join(' ');
-}
+type IndexedRow = ClaimRow & { _topic_ar: string|null; _topic_en: string|null; _inci: string|null; _names_ar: string|null; _synonyms: string|null };
 function index(db: DB) {
-  const key = String((db.prepare(`SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at),'') k FROM knowledge_claims WHERE ${USABLE_SQL}`).get() as { k: string }).k);
+  // One statement captures a consistent SQLite read snapshot of every indexed
+  // input and the claim's authority fields. Count/timestamp summaries miss
+  // same-count review/text replacements, aliases and external-connection edits.
+  // Actual content also detects rollback without relying on connection counters.
+  const rows = db.prepare(`SELECT c.*,t.title_ar AS _topic_ar,t.title_en AS _topic_en,
+    i.inci AS _inci,i.names_ar AS _names_ar,i.synonyms AS _synonyms
+    FROM knowledge_claims c LEFT JOIN knowledge_topics t ON t.id=c.topic_id
+    LEFT JOIN ingredient_knowledge i ON i.topic_id=c.topic_id
+    WHERE c.id IN (SELECT id FROM knowledge_claims WHERE ${USABLE_SQL})
+    ORDER BY c.rowid,i.rowid`).all() as unknown as IndexedRow[];
+  const key = JSON.stringify(rows);
   const hit = caches.get(db); if (hit?.key === key) return hit;
-  const claims = db.prepare(`SELECT * FROM knowledge_claims WHERE ${USABLE_SQL}`).all() as unknown as ClaimRow[];
+  const byId = new Map<string,ClaimRow>(), texts = new Map<string,string[]>();
+  for(const row of rows) {
+    const {_topic_ar,_topic_en,_inci,_names_ar,_synonyms,...claim}=row;
+    if(!byId.has(claim.id)){byId.set(claim.id,claim);texts.set(claim.id,[claim.text_ar,claim.structured_en,_topic_ar??'',_topic_en??'']);}
+    if(_inci!==null)texts.get(claim.id)!.push(_inci,...JSON.parse(_names_ar!),...JSON.parse(_synonyms!));
+  }
+  const claims=[...byId.values()];
   const docs: Doc[] = []; const df = new Map<string, number>();
-  for (const c of claims) { const toks = [...tokens(docText(db, c))]; const tf = new Map<string, number>(); for (const w of toks) tf.set(w, (tf.get(w) ?? 0) + 1); for (const w of tf.keys()) df.set(w, (df.get(w) ?? 0) + 1); docs.push({ id: c.id, tf, len: toks.length }); }
-  const ix: Ix = { key, docs, df, avg: docs.reduce((s, d) => s + d.len, 0) / Math.max(1, docs.length), byId: new Map(claims.map((c) => [c.id, c])) };
+  for (const c of claims) { const toks = [...tokens(texts.get(c.id)!.join(' '))]; const tf = new Map<string, number>(); for (const w of toks) tf.set(w, (tf.get(w) ?? 0) + 1); for (const w of tf.keys()) df.set(w, (df.get(w) ?? 0) + 1); docs.push({ id: c.id, tf, len: toks.length }); }
+  const ix: Ix = { key, docs, df, avg: docs.reduce((s, d) => s + d.len, 0) / Math.max(1, docs.length), byId };
   caches.set(db, ix); return ix;
 }
 export function bm25(db: DB, query: string, k1 = 1.2, b = 0.75): Map<string, number> {
@@ -65,6 +77,7 @@ export function bm25(db: DB, query: string, k1 = 1.2, b = 0.75): Map<string, num
 
 /* ---------------- FTS5 (when the SQLite build has it) ---------------- */
 let ftsOk: boolean | null = null;
+const ftsIndexes = new WeakMap<DB,Ix>();
 export function ftsAvailable(db: DB): boolean {
   if (ftsOk !== null) return ftsOk;
   try { db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS temp.cp07_fts_probe USING fts5(x)"); db.exec('DROP TABLE temp.cp07_fts_probe'); ftsOk = true; } catch { ftsOk = false; }
@@ -76,7 +89,7 @@ export function ftsSearch(db: DB, query: string): Map<string, number> {
   db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS temp.cp07_fts USING fts5(claim_id UNINDEXED, body, tokenize='unicode61 remove_diacritics 2')");
   const ix = index(db);
   const have = (db.prepare('SELECT COUNT(*) n FROM temp.cp07_fts').get() as { n: number }).n;
-  if (have !== ix.docs.length) { db.exec('DELETE FROM temp.cp07_fts'); const ins = db.prepare('INSERT INTO temp.cp07_fts(claim_id, body) VALUES (?, ?)'); for (const d of ix.docs) ins.run(d.id, [...d.tf.keys()].join(' ')); }
+  if (ftsIndexes.get(db)!==ix || have !== ix.docs.length) { db.exec('DELETE FROM temp.cp07_fts'); const ins = db.prepare('INSERT INTO temp.cp07_fts(claim_id, body) VALUES (?, ?)'); for (const d of ix.docs) ins.run(d.id, [...d.tf.keys()].join(' ')); ftsIndexes.set(db,ix); }
   const terms = [...expand(tokens(query))].map((w) => `"${w.replace(/"/g, '')}"`); if (!terms.length) return out;
   for (const r of db.prepare(`SELECT claim_id, bm25(cp07_fts) s FROM temp.cp07_fts WHERE cp07_fts MATCH ? ORDER BY s LIMIT 40`).all(terms.join(' OR ')) as { claim_id: string; s: number }[]) out.set(r.claim_id, -r.s);
   return out;
@@ -108,4 +121,4 @@ export function retrieve(db: DB, text: string, u: Cp07Understanding, opts: { lim
   for (const h of top) h.source_ids = (src.all(h.claim.id) as { source_id: string }[]).map((r) => r.source_id);
   return top;
 }
-export const resetRetrievalCache = (db: DB) => { caches.delete(db); };
+export const resetRetrievalCache = (db: DB) => { caches.delete(db); ftsIndexes.delete(db); };

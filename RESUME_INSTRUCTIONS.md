@@ -1,3 +1,11 @@
+# V8.2 dev13 functional source — recover CI before build
+
+Source targetsdev13/code18 for actualscience-cache freshness fix: count/max and FTS-rowcount bug reproduced6/7FAIL, corrected8/8focusedPASS/typecheckPASS. Cache uses a consistent full usable-claim/topic/alias snapshot; FTS tracks indexidentity and reset. Optional semantic provider remainsOFF. Publish this source, recover Android CI by commit before any repeat. Lastdelivered remainsdev12.
+
+Dialogue run46388434035 COMPLETE4calls; boththinkingarms2048length/no final, nonthinkingcorrectionFAIL/INCIcontradictoryPARTIAL. NOT ADOPTED, Gate02FAIL. Rawproof docs/v3.2/v82/dialogue-mode incl losslessgzipSSE+hashes. Baseline/runtime cached; do not redownload or rerun.
+
+E5 original-reference paritycompletedPASS; neural9/12/RRF8/12notaccepted. Fixingconversion didnotfixunderlyingArabic. NoAndroidsemanticbackend adopted. SeparateNEW missingproof: original-HFTransformers LLM vsGGUF, metadata-only prep first.
+
 # V8.2 E5 completed, RAG partial, dialogue active
 
 E5 run46388035304/artifact15361872149 COMPLETE: corrected512positions exact, nativevsoriginal mincos0.999998951/maxerror0.000230782 PASS. Retrieval9/12, same3Arabicerrors in originalreference; NO promotion. Cached exactoriginal+corrected+runtime at e5-reference-v82-original-614241f-b1b770d-46388035304; do not redownload/repeat. Evidence docs/v3.2/v82/e5-reference.
