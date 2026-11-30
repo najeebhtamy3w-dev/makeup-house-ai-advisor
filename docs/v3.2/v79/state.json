@@ -162,5 +162,13 @@
     "real_model_fd_generation": "NOT_TESTED",
     "model_downloads": 0,
     "apk_builds": 0
+  },
+  "v81": {
+    "source_software_tests": "391/391 PASS",
+    "decision_before_tools": "6 new /55affected PASS; no inference-quality PASS",
+    "debug_restore_tests": "10/10 PASS; dedicated secret not populated/proven",
+    "provider_status": "BLOCKED upstream Retry-After until2026-11-30T17:28:32Z; dependency caching added",
+    "candidate_apk": "dev12/code17 not built yet",
+    "next": "Recover dev12 CI after push; verify signature and exactsource; Gate02 remainsFAIL"
   }
 }

@@ -1,0 +1,25 @@
+{
+  "base_local_commit": "46dfc243aaede9500c478ad2289c823211eb74b6",
+  "source_file": "server/src/intelligence/orchestrator.ts",
+  "before_sha256": "1533358fc934428064abaf694f969f88e4a9d7e33a066c611ab88c25e1742d2f",
+  "after_sha256": "d9277e9b050e5b6f12b98752dacd1a9d9c819a7db081808a1065ad9e2e91bd58",
+  "new_tests": {
+    "before": {
+      "pass": 2,
+      "fail": 4
+    },
+    "after": {
+      "pass": 6,
+      "fail": 0
+    }
+  },
+  "affected_tests": {
+    "pass": 55,
+    "fail": 0
+  },
+  "typecheck": "PASS",
+  "model_calls": 0,
+  "model_downloads": 0,
+  "Gate02": "FAIL unchanged",
+  "evidence_scope": "Synthetic model JSON through actual application orchestration/SQLite/tools, not generative intelligence acceptance"
+}

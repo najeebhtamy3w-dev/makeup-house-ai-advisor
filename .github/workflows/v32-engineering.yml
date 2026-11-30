@@ -42,10 +42,16 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: makeup-house-engineering-debug-v1-${{ github.ref_name }}
+      - name: Restore pinned public Maven dependencies
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.m2/repository
+          key: makeup-house-provider-maven-${{ runner.os }}-jdk21-${{ hashFiles('tests/android-provider/pom.xml') }}
       - name: Build and independently inspect engineering APKs
         id: engineering-build
         env:
           MH_DEBUG_KEY_CACHE_HIT: ${{ steps.engineering-debug-key.outputs.cache-hit }}
+          ENGINEERING_DEBUG_KEYSTORE_BASE64: ${{ secrets.ENGINEERING_DEBUG_KEYSTORE_BASE64 }}
         run: bash scripts/ci-v32-build.sh
       - name: Preserve engineering debug identity after verified build
         if: success() && steps.engineering-debug-key.outputs.cache-hit != 'true'
@@ -53,6 +59,22 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: makeup-house-engineering-debug-v1-${{ github.ref_name }}
+      - name: Preserve dependencies only after actual provider acceptance
+        if: success()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,os
+          p='artifacts/v3.2-ci/DIRECT_PROVIDER_STATUS.json'
+          with open(os.environ['GITHUB_ENV'],'a') as out:
+           out.write('MH_PROVIDER_ACCEPTED='+str(json.load(open(p)).get('status')=='PASS').lower()+'\n')
+          PY
+      - name: Cache accepted public provider dependencies
+        if: success() && env.MH_PROVIDER_ACCEPTED == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.m2/repository
+          key: makeup-house-provider-maven-${{ runner.os }}-jdk21-${{ hashFiles('tests/android-provider/pom.xml') }}
       - name: Preserve actual outputs and failure logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

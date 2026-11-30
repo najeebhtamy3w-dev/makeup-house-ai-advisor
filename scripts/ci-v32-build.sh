@@ -37,6 +37,8 @@ TASK_DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
 TASK_DEBUG_PIN="$REPO_ROOT/android/engineering-debug-certificate.sha256"
 TASK_DEBUG_PREFLIGHT_FILE="$OUTPUT/logs/debug-identity-preflight.json"
 export TASK_DEBUG_KEYSTORE TASK_DEBUG_PIN TASK_DEBUG_PREFLIGHT_FILE
+python3 scripts/restore-engineering-debug.py --keystore "$TASK_DEBUG_KEYSTORE" --certificate-pin "$TASK_DEBUG_PIN" --keytool "$JAVA_HOME/bin/keytool" --report "$OUTPUT/logs/engineering-debug-restore.json"
+unset ENGINEERING_DEBUG_KEYSTORE_BASE64
 # Gradle's implicit debug-keystore location can differ from the cached path. Create
 # the isolated engineering identity explicitly, then pass this exact file to Gradle.
 python3 - <<'DEBUG_IDENTITY'
@@ -71,9 +73,7 @@ npm run typecheck 2>&1 | tee "$OUTPUT/logs/typecheck.log"
 # Separate optional evidence: network failure never becomes source-reading acceptance or blocks Debug delivery.
 node --no-warnings --import tsx scripts/probe-licensed-source.mts --online-probe "$OUTPUT" 2>&1 | tee "$OUTPUT/logs/source-findings-live.log"
 # Focused descriptor/source lifecycle tests; synthetic bytes, no model download or inference claim.
-mvn -B -f tests/android-provider/pom.xml -Dtest=DirectAssetLeaseTest test 2>&1 | tee "$OUTPUT/logs/direct-asset-provider-tests.log"
-mkdir -p "$OUTPUT/logs/direct-asset-provider-reports"
-cp tests/android-provider/target/surefire-reports/*DirectAssetLeaseTest* "$OUTPUT/logs/direct-asset-provider-reports/"
+bash scripts/test-direct-provider.sh "$OUTPUT"
 npm run android:sync 2>&1 | tee "$OUTPUT/logs/android-sync.log"
 python3 scripts/prepare-ocr-assets.py 2>&1 | tee "$OUTPUT/logs/ocr-assets.log"
 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1' 2>&1 | tee "$OUTPUT/logs/sdk-packages.log"
@@ -181,14 +181,16 @@ manifest={'git_sha':sha,'utc':datetime.datetime.now(datetime.timezone.utc).isofo
 commit=os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
 subprocess.run(['git','archive','--format=zip','--output='+str(out/'MAKEUP_HOUSE_V32_SOURCE.zip'),commit],cwd=repo,check=True)
 source=out/'MAKEUP_HOUSE_V32_SOURCE.zip'
-manifest={'source_commit':commit,'status':'ENGINEERING_TEST_ONLY','production_approved':False,'model_reasoning_after_template_fix':'PARTIAL: Host real inference evidence retained; intelligence and Samsung acceptance not passed','physical_samsung':'NOT TESTED','permanent_signing':'DEFERRED BY OWNER','apks':results,'source_zip':{'file':source.name,'sha256':hashlib.file_digest(source.open('rb'),'sha256').hexdigest()},'ci_run':os.environ.get('GITHUB_RUN_ID'),'version_name':version_name,'version_code':version_code,'engineering_debug_signing':signing}
+manifest={'source_commit':commit,'status':'ENGINEERING_TEST_ONLY','production_approved':False,'model_reasoning_after_template_fix':'PARTIAL: Host real inference evidence retained; intelligence and Samsung acceptance not passed','physical_samsung':'NOT TESTED','permanent_signing':'DEFERRED BY OWNER','apks':results,'source_zip':{'file':source.name,'sha256':hashlib.file_digest(source.open('rb'),'sha256').hexdigest()},'ci_run':os.environ.get('GITHUB_RUN_ID'),'version_name':version_name,'version_code':version_code,'engineering_debug_signing':signing,'direct_provider_tests':json.loads((out/'DIRECT_PROVIDER_STATUS.json').read_text()),'engineering_key_restore':json.loads((out/'logs/engineering-debug-restore.json').read_text())}
 (out/'DELIVERY_MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
 with (out/'SHA256SUMS.txt').open('a') as checks:checks.write(manifest['source_zip']['sha256']+'  '+source.name+'\n')
 (out/'FINAL_REPORT_AR.md').write_text(f'''# تسليم هندسي V3.2 — Unified Core
 
 المصدر: `{commit}`. هذا Engineering Preview، وليس إصدارًا مقبولًا إنتاجيًا.
 
-**PASS:** اختبارات البرمجيات وTypecheck وبناء Android وفحوص APK نجحت في هذا التشغيل؛ الأعداد والتفاصيل في السجلات.
+**PASS:** اختبارات البرمجيات المنفذة وTypecheck وبناء Android وفحوص APK نجحت في هذا التشغيل؛ الأعداد والتفاصيل في السجلات.
+
+**اختبارات seek:** الحالة `{manifest["direct_provider_tests"]["status"]}`. الحجب بسبب مهلة المصدر ليس نجاحًا للاختبار؛ راجع DIRECT_PROVIDER_STATUS.json.
 
 **IMPLEMENTED:** نواة المستشار الرئيسية الموحدة، الربط بمحرك Native، تشخيص خام للمدير، سياق محدود، إظهار المسار الاحتياطي وأسباب الفشل، أدوات معرفة ومنتجات ومخزون وصور ومسودات مع تأكيد الحفظ. OCR عربي/إنجليزي محلي إن كان ضمن هذا Commit؛ راجع OCR_CHECKPOINT وبصمات الأصول في APK. OCR ليس VLM.
 

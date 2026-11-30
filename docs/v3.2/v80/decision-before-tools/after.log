@@ -1,0 +1,14 @@
+✔ decision validation rejects context-as-science before an additional tool executes or consumes its trace (58.065955ms)
+✔ decision validation rejects fabricated citations before a follow-up tool can change its observations (15.792146ms)
+✔ decision validation rejects unsafe response content even when next_tools is nonempty (16.742348ms)
+✔ capability dialogue cannot bypass its no-tool-loop contract through next_tools (15.856446ms)
+✔ a valid tools-only intermediate decision still executes retrieval without a premature empty-answer rejection (15.677814ms)
+✔ an unsupported empty final decision still triggers bounded repair (26.937902ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 844.771741

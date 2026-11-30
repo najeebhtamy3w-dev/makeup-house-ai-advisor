@@ -141,7 +141,8 @@ if(step.product_id!==null&&!d.recommendations.some(p=>p.product_id===step.produc
  for(const i of d.inference_notes){cite(i.premise_ids);if(forbidden(i.summary))throw new Error('unsafe_inference');const text=i.summary+' ['+i.premise_ids.join(', ')+']';if(!fidelityCheck(text,[...facts.values()].map(f=>({id:f.id,text:f.text})),{minSupport:0.5}).ok)throw new Error('unsupported_inference');if(i.relation==='conflict'&&!i.premise_ids.some(id=>['interaction','caution','warning'].includes(facts.get(id)!.kind)))throw new Error('unsupported_conflict');}
  if(d.clarification)checkNewQuestion(r,d.clarification);
  if(d.clarification&&!safeQuestion(d.clarification,r.question))throw new Error('unsafe_clarification');
- if(!d.clarification&&!d.selected_claim_ids.length&&!d.recommendations.length&&!d.routine.length&&!d.response_segments.length)throw new Error('empty_decision');
+ // Tools-only intermediate decisions need no final answer yet; every populated field still validates first.
+ if(!d.next_tools.length&&!d.clarification&&!d.selected_claim_ids.length&&!d.recommendations.length&&!d.routine.length&&!d.response_segments.length)throw new Error('empty_decision');
  return {facts,products};
 }
 function render(db:DB,r:Run,d:ConsultationDecision,checked:ReturnType<typeof validateDecision>){
@@ -195,7 +196,8 @@ export function advanceConsultation(db:DB,userId:number,input:{ticket:string;raw
    runTools(db,r,p.tools);r.stage='decision';return request(db,r);
   }
   const d=Decision.parse(parse(input.raw));
+  const checked=validateDecision(db,r,d);
   if(d.next_tools.length){runTools(db,r,d.next_tools);return request(db,r);}
-  return render(db,r,d,validateDecision(db,r,d));
+  return render(db,r,d,checked);
  }catch(e){r.memory=priorMemory;r.plan=priorPlan;r.stage=priorStage;r.observations.length=priorObservations;if(e instanceof HttpError)throw e;const reason=e instanceof Error?e.message.slice(0,120):'invalid_output';if(r.retries<1){r.retries++;return request(db,r,'Invalid output: '+reason+'. Fix schema/IDs/support; never copy a precomputed answer.');}return fallback(db,r,reason);}
 }
