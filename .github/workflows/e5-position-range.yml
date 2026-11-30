@@ -1,0 +1,34 @@
+name: E5 bounded position-row falsification
+on:
+  push:
+    branches: [work-v32-unified-scientific-core]
+    paths:
+      - '.github/probes/e5-position-range*.py'
+      - '.github/workflows/e5-position-range.yml'
+      - 'docs/v3.2/v81/semantic-position-hypothesis.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e5-position-range-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  position-rows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate bounded protocol and directory parser without network
+        run: python3 .github/probes/e5-position-range.test.py
+      - name: Compare selected pinned tensor rows with strict two MiB body cap
+        run: python3 .github/probes/e5-position-range.py --output artifacts/e5-position-range
+      - name: Preserve bounded evidence including blocked outcomes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: e5-position-range-${{ github.sha }}
+          path: artifacts/e5-position-range/
+          if-no-files-found: warn
+          retention-days: 30
