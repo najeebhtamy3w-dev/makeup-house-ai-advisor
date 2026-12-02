@@ -1,8 +1,8 @@
-# SMART STOCK V1.4.0 DEV — حالة الاستئناف V1.7
+# SMART STOCK V1.4.0 DEV TEST — حالة الاستئناف V2.0
 
-الحالة الحالية V1.8: BUILD PASSED / 75 TESTS PASSED / UPDATE SIGNING IDENTITY BLOCKED.
+الحالة الحالية V2.0: BUILD PASSED / TARGETED TESTS 2/2 PASSED / FINAL APK SIGNATURE VERIFIED / FIELD TEST CANDIDATE.
 
-الأقسام التالية تحفظ تاريخ V1.7؛ الحالة الأحدث في قسم استئناف V1.8 أدناه.
+الأقسام التالية تاريخية؛ الحالة الأحدث في قسم V2.0 في نهاية الملف.
 
 - مرجع الكود المبني: 60bffe2a0a2954f110580f2ffc42a2916ddb6a09.
 - فرع التطوير: smart-stock/feature/dual-excel-product-photography.
@@ -90,3 +90,22 @@ PENDING OWNER DEVICE VERIFICATION: التثبيت بجانب البرنامج ا
 إذا أكد المالك عدم وجود المفتاح، فالخيار القابل للمراجعة دون المساس بالتثبيت الحالي: إنشاء نسخة احتياطية كاملة من الإعدادات في التطبيق الحالي، ثم بعد موافقته فقط تجهيز نسخة اختبار بمعرف مستقل ومفتاح دائم، واستعادة النسخة فيها والتحقق من الجلسات والكميات والإجماليات والصور. يبقى التطبيق الحالي دون حذف. Backup.java الحالي يتضمن قاعدة البيانات والمصادر والصور والإعدادات وبصمات الملفات؛ قابلية النقل بين معرفين لم تُختبر على الهاتف ولا تُضمن مسبقًا. تصدير Excel وحده ليس بديلًا للنسخة الكاملة. لم يُنفذ هذا الخيار ولم يُنشأ مفتاح أو معرف جديد.
 
 الحالة: RECOVERY_NO_KEY_FOUND_IN_ACCESSIBLE_SOURCES / GITHUB_SECRETS_INSPECTION_UNAVAILABLE / FINAL_UPDATE_DELIVERY_BLOCKED.
+
+
+## V2.0 — APK اختبار مستقل جاهز للتجربة
+
+بموجب أمر المالك أُوقف البحث عن مفتاح com.smartstock.dev نهائيًا. لا تغيير وظيفي لمحركات V1.8 ذات 75/75 اختبارًا ناجحًا، ولا تكرار لهذه المجموعة.
+
+- المصدر المبني: 8eec1c95aba2686da6ea2ed0cce9e6c7248c7ad5. GitHub Actions run 46968808034، job 143777284475: SUCCESS.
+- الهوية الجديدة المصرح بها: com.smartstock.dev.test، الاسم SMART STOCK DEV TEST — الجرد الذكي، versionCode 10401، versionName 1.4.0-dev، Debug.
+- التعديلات محصورة في Application ID والاسم واختبار العزل وإعداد التحقق بالـWorkflow. CAMERA/ML Kit والحسابات ومحركات الاستيراد والتصدير والصور والحفظ لم تتغير.
+- اختبار TestIsolationTest يثبت هوية الحزمة ومسارات قاعدة البيانات والملفات وFileProvider المستقل وغير المكشوف وغياب INTERNET. اختبار UiFlowTest.dualImportIsAvailablePlusFirstAndOrdinaryExportUsesBothFiles يثبت مسار الزوج ومشاركة/حفظ الملفين مع صلاحيات URI تحت المعرف الجديد. JUnit: 2 اختبارات، صفر إخفاق/أخطاء/تخطٍ.
+- جرى assembleDebug وفحص هوية manifest وdebuggable وغياب INTERNET. أُعيد توقيع الناتج محليًا بمفتاح DEV TEST دائم خارج Git، وليس بمفتاح البرنامج الأصلي. apksigner verify النهائي: PASS v2/v3، RSA3072. تطابق بصمة الشهادة مع شهادة المفتاح المصدر مؤكد.
+- شهادة DEV TEST SHA256: da4abe6a88162c2e721085f032e34e37377002f95c49fc2fd871789671c2ba33.
+- APK النهائي: SMART_STOCK_V1.4.0_DEV_TEST.apk، 16534823 bytes، SHA256 426a308e0896c433ccd2fd351a387cffc585e67f02c9dcec43a6e6a7225b8041.
+- مقارنة كل مدخل APK غير META-INF قبل/بعد إعادة التوقيع: تطابق كامل، بما فيه AndroidManifest.xml وDEX والموارد. لا تغييرات وظيفية بعد الاختبارات.
+- المفتاح وبيانات استعادته محفوظة في حزمة مالك خاصة SMART_STOCK_DEV_TEST_SIGNING_PRIVATE.zip خارج المستودع. لا تُرفع إلى Git أو Actions artifacts العامة. alias: smartstock-dev-test. يلزم استخدام هذا المفتاح نفسه في أي تحديث لهذا المعرف؛ APK الناتج مباشرة من CI يحمل مفتاح debug مؤقتًا ولا يُسلّم كتحديث لاحق قبل إعادة توقيعه بالمفتاح المحفوظ.
+- إجراء التوقيع المتكرر: java -jar apksigner.jar sign --ks <private-keystore> --ks-key-alias smartstock-dev-test --ks-pass file:<private-password-file> --out <final.apk> <CI-app-debug.apk> ثم verify --verbose --print-certs ومقارنة البصمة أعلاه. كلمة مرور المفتاح تطابق المخزن؛ لا تعاد قراءة ملف كلمة المرور نفسه مرتين.
+- نسخة مستقلة تُثبت بجوار النسخ الحالية وتبدأ بمساحة بيانات مستقلة؛ لا تنقل البيانات تلقائيًا. لا حذف ولا استبدال لأي نسخة حالية، ولا تعديل أو دمج للفرع المستقر.
+- DEVICE VERIFIED / OWNER ACCEPTED / INTEGRATION APPROVED: غير محققة لهذه النسخة. الخطوة التالية: تجربة المالك للملفين وحفظ24 ثم6=30 والصور وزر الالتقاط الأيسر على الهاتف. الدمج مسؤولية تفويض لاحق مستقل.
+
