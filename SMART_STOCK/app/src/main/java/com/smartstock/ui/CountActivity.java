@@ -63,7 +63,13 @@ public class CountActivity extends BaseActivity {
     MaterialButton saveBtn;
     long qtyFirstKeyAt;
     ToneGenerator tone;
-    ActivityResultLauncher<Intent> scanLauncher;
+    ActivityResultLauncher<Intent> scanLauncher, photoLauncher;
+    android.widget.ImageView productPhoto;
+    TextView photoStatus;
+    java.io.File pendingPhoto;
+    long cameraItemId = -1;
+    int photoGeneration;
+    boolean preparingPhoto;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -73,7 +79,23 @@ public class CountActivity extends BaseActivity {
                 if (c != null) { code.setText(c); lookup(c, true); }
             }
         });
+        photoLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+            if (r.getResultCode() == RESULT_OK && r.getData() != null) {
+                String name = r.getData().getStringExtra(ProductCameraActivity.EXTRA_FILE);
+                if (name == null || !name.matches("product_capture_[A-Za-z0-9_-]+\\.jpg")) return;
+                java.io.File f = new java.io.File(getCacheDir(), name);
+                if (current == null || current.id != cameraItemId) { f.delete(); return; }
+                if (pendingPhoto != null) pendingPhoto.delete();
+                pendingPhoto = f;
+                loadPendingPreview();
+            }
+        });
         buildUi();
+        if (b != null) {
+            cameraItemId = b.getLong("camera_item", -1);
+            String pending = b.getString("pending_photo");
+            if (pending != null && pending.matches("product_capture_[A-Za-z0-9_-]+\\.jpg")) pendingPhoto = new java.io.File(getCacheDir(), pending);
+        }
         long sid = activeSessionId();
         long itemId = getIntent().getLongExtra(EXTRA_ITEM, -1);
         long restore = b != null ? b.getLong("current", -1) : -1;
@@ -91,6 +113,8 @@ public class CountActivity extends BaseActivity {
     @Override protected void onSaveInstanceState(Bundle o) {
         super.onSaveInstanceState(o);
         if (current != null) o.putLong("current", current.id);
+        o.putLong("camera_item", cameraItemId);
+        if (pendingPhoto != null) o.putString("pending_photo", pendingPhoto.getName());
     }
 
     // ------------------------------------------------------------------ UI
@@ -164,6 +188,16 @@ public class CountActivity extends BaseActivity {
         });
         qr.addView(plus, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
         qr.addView(qty, Ui.weight(1));
+        LinearLayout photoBox = Ui.vbox(this, 0);
+        productPhoto = new android.widget.ImageView(this);
+        productPhoto.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        productPhoto.setContentDescription("تصوير المنتج / إعادة التصوير");
+        productPhoto.setImageResource(R.drawable.ic_camera);
+        productPhoto.setOnClickListener(v -> photograph());
+        photoBox.addView(productPhoto, new LinearLayout.LayoutParams(Ui.dp(this, 68), Ui.dp(this, 68)));
+        photoStatus = Ui.text(this, "تصوير المنتج", 10, R.color.text_muted, false);
+        photoBox.addView(photoStatus);
+        qr.addView(photoBox);
         qr.addView(minus, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
         qb.addView(qr, Ui.matchWrap(this, 4));
         LinearLayout grid = Ui.vbox(this, 0);
@@ -297,7 +331,9 @@ public class CountActivity extends BaseActivity {
     // ------------------------------------------------------------------ item
 
     void show(Models.Item it) {
+        if (current != null && current.id != it.id && pendingPhoto != null) { pendingPhoto.delete(); pendingPhoto = null; }
         current = it;
+        loadProductPhoto(it);
         pendingToken = UUID.randomUUID().toString(); // one token per pending entry => no double add
         itemBox.removeAllViews();
         LinearLayout head = Ui.hbox(this);
@@ -392,7 +428,7 @@ public class CountActivity extends BaseActivity {
     // ------------------------------------------------------------------ save
 
     void save() {
-        if (current == null || saving) return;
+        if (current == null || saving || preparingPhoto) return;
         BigDecimal in = typedQty();
         String err = Num.validateQty(in, session.allowDecimal);
         if (in == null) err = "أدخل الكمية الجديدة أولًا";
@@ -409,7 +445,9 @@ public class CountActivity extends BaseActivity {
         saveBtn.setEnabled(false);
         Models.Item it = current;
         String token = pendingToken;
-        Bg.db(this, () -> repo.addCount(it.id, in, token), r -> {
+        java.io.File selectedPhoto = pendingPhoto;
+        Bg.work(this, () -> selectedPhoto == null ? null : com.smartstock.data.ProductImages.prepareCamera(this, selectedPhoto, it.id, it.sessionId), prepared ->
+        Bg.db(this, () -> com.smartstock.data.ProductImages.save(repo, it.id, in, token, prepared), r -> {
             saving = false;
             saveBtn.setEnabled(true);
             switch (r.kind) {
@@ -420,11 +458,58 @@ public class CountActivity extends BaseActivity {
                 case DUPLICATE: nextItem(); break;
                 default: feedback(false); Ui.info(this, "تعذر الحفظ", r.message);
             }
-        }, e -> { saving = false; saveBtn.setEnabled(true); Ui.error(this, e); });
+        }, e -> { saving = false; saveBtn.setEnabled(true); Ui.error(this, e); }),
+        e -> { saving = false; saveBtn.setEnabled(true); Ui.error(this, e); });
+    }
+
+    void photograph() {
+        if (current == null || saving || preparingPhoto) return;
+        cameraItemId = current.id;
+        photoLauncher.launch(new Intent(this, ProductCameraActivity.class));
+    }
+    void loadProductPhoto(Models.Item item) {
+        int generation = ++photoGeneration;
+        productPhoto.setImageResource(R.drawable.ic_camera);
+        photoStatus.setText("تصوير المنتج");
+        photoStatus.setTextColor(Ui.color(this, R.color.text_muted));
+        if (pendingPhoto != null) { loadPendingPreview(); return; }
+        Bg.db(this, () -> com.smartstock.data.ProductImages.current(repo, item.id), record -> {
+            if (current == null || current.id != item.id || generation != photoGeneration || pendingPhoto != null) return;
+            if (record == null) return;
+            if (!record.valid()) { photoStatus.setText("الصورة غير صالحة"); return; }
+            Bg.work(this, () -> com.smartstock.data.ProductImages.preview(this, record), bitmap -> {
+                if (current == null || current.id != item.id || generation != photoGeneration || pendingPhoto != null) return;
+                if (bitmap != null) productPhoto.setImageBitmap(bitmap);
+                photoStatus.setText(record.origin.equals("IMPORTED_FROM_EXCEL") ? "الصورة موجودة • Excel" : "الصورة موجودة");
+                photoStatus.setTextColor(Ui.color(this, R.color.success));
+            }, e -> { if (generation == photoGeneration) photoStatus.setText("الصورة غير صالحة"); });
+        }, null);
+    }
+    void loadPendingPreview() {
+        if (pendingPhoto == null || current == null) return;
+        int generation = ++photoGeneration;
+        java.io.File file = pendingPhoto;
+        preparingPhoto = true;
+        Bg.work(this, () -> {
+            com.smartstock.images.WorkbookImages.validate(file, com.smartstock.data.ProductImages.VALIDATOR);
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true; android.graphics.BitmapFactory.decodeFile(file.getPath(), o);
+            int size = Math.max(o.outWidth, o.outHeight); o.inSampleSize = 1;
+            while (size / o.inSampleSize > 256) o.inSampleSize *= 2;
+            o.inJustDecodeBounds = false;
+            return android.graphics.BitmapFactory.decodeFile(file.getPath(), o);
+        }, bitmap -> {
+            preparingPhoto = false;
+            if (generation != photoGeneration || pendingPhoto != file) { if (bitmap != null) bitmap.recycle(); return; }
+            productPhoto.setImageBitmap(bitmap); photoStatus.setText("صورة جديدة • بانتظار الحفظ");
+        }, e -> { preparingPhoto = false; photoStatus.setText("الصورة غير صالحة • أعد التصوير"); Ui.error(this, e); });
     }
 
     void nextItem() {
         feedback(true);
+        ++photoGeneration;
+        if (pendingPhoto != null) { pendingPhoto.delete(); pendingPhoto = null; }
+        productPhoto.setImageResource(R.drawable.ic_camera);
         current = null;
         pendingToken = null;
         qty.setText("");

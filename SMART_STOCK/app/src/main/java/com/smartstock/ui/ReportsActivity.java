@@ -33,7 +33,7 @@ public class ReportsActivity extends BaseActivity {
         Bg.db(this, () -> {
             Models.Session s = repo.session(sid);
             if (s == null) return null;
-            return new Object[]{s, repo.stats(sid), repo.groupStats(sid), repo.ops(sid, null, 300), repo.opCount(sid)};
+            return new Object[]{s, repo.stats(sid), repo.groupStats(sid), repo.ops(sid, null, 300), repo.opCount(sid), com.smartstock.data.ProductImages.report(repo, sid)};
         }, r -> {
             if (r == null) { finish(); return; }
             session = (Models.Session) r[0];
@@ -41,6 +41,9 @@ public class ReportsActivity extends BaseActivity {
             @SuppressWarnings("unchecked") List<Models.GroupStat> gs = (List<Models.GroupStat>) r[2];
             @SuppressWarnings("unchecked") List<Models.Op> ops = (List<Models.Op>) r[3];
             render(st, gs, ops, (Integer) r[4]);
+            MaterialCardView photos = Ui.card(this);
+            Ui.box(photos).addView(Ui.text(this, "اكتمال صور المنتجات\n" + (String) r[5], 14, R.color.text, false));
+            content.addView(photos, Ui.matchWrap(this, 12));
         }, null);
     }
 

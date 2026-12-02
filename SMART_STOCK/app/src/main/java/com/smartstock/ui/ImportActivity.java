@@ -48,9 +48,25 @@ public class ImportActivity extends BaseActivity {
     XlsxImporter.HeaderScan scan;
     XlsxImporter.Result result;
     volatile boolean cancelled;
+    File partnerStaged;
+    XlsxImporter.Result partnerResult;
+    androidx.activity.result.ActivityResultLauncher<String[]> partnerPicker;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        partnerPicker = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri == null) return;
+            Ui.Progress progress = Ui.progress(this, "جاري التحقق من ملف المتكامل بلاس…");
+            Bg.work(this, () -> {
+                try (InputStream in = getContentResolver().openInputStream(uri)) { partnerStaged = Workflows.stage(this, in); }
+                com.smartstock.data.Repository.MergeInput read = Workflows.readForMerge(partnerStaged, displayName(uri), new ArrayList<>());
+                XlsxImporter.Result plus = read.result;
+                plus.images = com.smartstock.images.WorkbookImages.extract(partnerStaged, plus.sheetPath, -1,
+                    com.smartstock.data.ProductImages.rows(plus), com.smartstock.data.ProductImages.store(this), com.smartstock.data.ProductImages.VALIDATOR, null);
+                com.smartstock.data.DualWorkbook.validate(result, plus);
+                return plus;
+            }, plus -> { progress.dismiss(); partnerResult = plus; summary(); }, e -> { progress.dismiss(); partnerResult = null; Ui.error(this, e); });
+        });
         content = scaffold("استيراد ملف Excel", true);
         Uri uri = incomingUri(getIntent());
         if (uri == null) { Ui.info(this, "استيراد", "لم يتم تحديد ملف."); finish(); return; }
@@ -161,7 +177,16 @@ public class ImportActivity extends BaseActivity {
         Bg.work(this, () -> XlsxImporter.read(pkg, sheet, scan.headerRow, map, scan.headers, new XlsxImporter.Progress() {
             @Override public void onRows(int n) { Bg.main(() -> p.set("جاري قراءة الأصناف… " + n + " صف", 0, 0)); }
             @Override public boolean isCancelled() { return cancelled; }
-        }), r -> { p.dismiss(); result = r; summary(); }, e -> { p.dismiss(); fail(e); });
+        }), r -> {
+            result = r;
+            Bg.work(this, () -> {
+                r.images = com.smartstock.images.WorkbookImages.extract(staged, r.sheetPath,
+                    com.smartstock.data.ProductImages.column(r.headers), com.smartstock.data.ProductImages.rows(r),
+                    com.smartstock.data.ProductImages.store(this), com.smartstock.data.ProductImages.VALIDATOR,
+                    n -> Bg.main(() -> p.set("فحص الصور… " + n, 0, 0)));
+                return r;
+            }, done -> { p.dismiss(); summary(); }, e -> { p.dismiss(); fail(e); });
+        }, e -> { p.dismiss(); fail(e); });
     }
 
     // ------------------------------------------------------------------ summary + session details
@@ -187,6 +212,10 @@ public class ImportActivity extends BaseActivity {
             content.addView(w, Ui.matchWrap(this, 12));
         }
 
+        if (com.smartstock.data.ProductImages.column(result.headers) >= 0) {
+            content.addView(Ui.button(this, partnerResult == null ? "إرفاق ملف المتكامل بلاس للجرد المزدوج" : "✓ الملفان متطابقان • تغيير ملف المتكامل بلاس", Ui.Style.OUTLINE,
+                R.drawable.ic_import, v -> partnerPicker.launch(new String[]{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})), Ui.matchWrap(this, 10));
+        }
         com.google.android.material.card.MaterialCardView form = Ui.card(this);
         LinearLayout fb = Ui.box(form);
         fb.addView(Ui.text(this, "بيانات جلسة الجرد", 16, R.color.navy, true));
@@ -217,6 +246,7 @@ public class ImportActivity extends BaseActivity {
             d.currency = Ui.edit(cur).getText().toString().trim();
             d.allowDecimal = dec.isChecked();
             d.fileName = fileName;
+            d.partnerStaged = partnerStaged; d.partnerResult = partnerResult;
             create(d);
         }), Ui.matchWrap(this, 14));
         content.addView(Ui.button(this, "إلغاء", Ui.Style.OUTLINE, 0, v -> finish()), Ui.matchWrap(this, 4));

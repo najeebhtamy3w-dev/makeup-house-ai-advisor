@@ -51,6 +51,7 @@ public final class XlsxImporter {
     }
 
     public static final class Result {
+        public com.smartstock.images.WorkbookImages.Index images;
         public String sheetName, sheetPath;
         public int headerRow;
         public ColumnMap map;

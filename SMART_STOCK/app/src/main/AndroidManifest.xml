@@ -55,6 +55,7 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".ui.ProductCameraActivity" android:exported="false" />
         <activity android:name=".ui.CountActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
         <activity android:name=".ui.ScanActivity" android:exported="false" android:theme="@style/Theme.SmartStock.Scan" android:screenOrientation="fullUser" tools:ignore="DiscouragedApi" />
         <activity android:name=".ui.ItemsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

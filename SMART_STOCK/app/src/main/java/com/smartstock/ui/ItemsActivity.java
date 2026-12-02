@@ -60,7 +60,7 @@ public class ItemsActivity extends BaseActivity {
         ChipGroup chips = new ChipGroup(this);
         chips.setSingleSelection(true);
         chips.setSelectionRequired(true);
-        String[] labels = {"الكل", "المجرودة", "غير المجرودة", "كمية صفر", "كمية موجبة", "المضافة"};
+        String[] labels = {"الكل", "المجرودة", "غير المجرودة", "كمية صفر", "كمية موجبة", "المضافة", "بصور", "دون صور", "صور مستوردة", "مصورة خلال الجلسة", "مجرودة دون صور", "صور غير صالحة"};
         Models.Filter[] fs = Models.Filter.values();
         for (int i = 0; i < labels.length; i++) {
             Chip ch = new Chip(this);
