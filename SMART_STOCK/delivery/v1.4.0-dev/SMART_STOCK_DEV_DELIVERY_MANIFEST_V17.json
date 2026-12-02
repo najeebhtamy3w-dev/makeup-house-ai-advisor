@@ -1,0 +1,19 @@
+{
+  "source_commit": "60bffe2a0a2954f110580f2ffc42a2916ddb6a09",
+  "run_id": 46952427902,
+  "apk": "SMART_STOCK_V1.4.0_DEV.apk",
+  "bytes": 16431668,
+  "sha256": "b6beebd48e01a1791a21ae9b86df30b27e67061a4429a48f51f8c3a3fdabc46e",
+  "application_id": "com.smartstock.dev",
+  "version_name": "1.4.0-dev",
+  "version_code": 10400,
+  "signature_verified": true,
+  "certificate_sha256": "1ff7a4d18ea81dbbc219d82c24430252119037b6a377fd84852021bf7aa95678",
+  "android_tests": 70,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "device_verified": false,
+  "owner_accepted": false,
+  "integration_approved": false
+}

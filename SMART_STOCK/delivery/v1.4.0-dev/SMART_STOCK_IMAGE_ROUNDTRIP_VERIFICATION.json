@@ -97,5 +97,14 @@
   "real_camera": "NOT_TESTED",
   "android_build": "BLOCKED",
   "sample_quantities": "Uncounted synthetic template values; not an executed Android count session",
-  "host_assertions": 184
+  "host_assertions": 184,
+  "android_verification_v17": {
+    "run_id": 46952427902,
+    "source_commit": "60bffe2a0a2954f110580f2ffc42a2916ddb6a09",
+    "tests": "ImageWorkflowTest mandatory100ProductRoundTripThroughExistingCountingEngine and replacementUndoDuplicateAndCorrectionPreserveOriginal",
+    "quantity_consistency": "PASS",
+    "dual_export_verification": "PASS",
+    "backup_restore": "PASS",
+    "real_camera": "PENDING_OWNER_DEVICE_VERIFICATION"
+  }
 }
