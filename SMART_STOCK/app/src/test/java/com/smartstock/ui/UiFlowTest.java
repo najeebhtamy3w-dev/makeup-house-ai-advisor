@@ -320,4 +320,62 @@ public class UiFlowTest {
         second.pause().stop().destroy();
     }
 
+    File imageResource(String name, boolean photo) throws Exception {
+        File directory = new File(ctx.getCacheDir(), "share");directory.mkdirs();
+        File file = photo ? File.createTempFile("product_capture_", ".jpg", ctx.getCacheDir()) : new File(directory, name);
+        try (java.io.InputStream in = getClass().getResourceAsStream("/" + name); java.io.OutputStream out = new FileOutputStream(file)) {
+            assertNotNull("Generate synthetic fixtures before Android tests", in);
+            in.transferTo(out);
+        }
+        return file;
+    }
+
+    @Test public void integratedImagePreviewCaptureReplacementAndReports() throws Exception {
+        File workbook = imageResource("partial.xlsx", false);
+        XlsxImporter.Result result;
+        try (XlsxPackage pkg = new XlsxPackage(workbook, Workflows.PARSER)) {
+            XlsxImporter.HeaderScan h = XlsxImporter.scanHeader(pkg, pkg.defaultSheet());
+            result = XlsxImporter.read(pkg, pkg.defaultSheet(), h.headerRow, h.match.map, h.headers, null);
+        }
+        result.images = com.smartstock.images.WorkbookImages.extract(workbook, result.sheetPath,
+            com.smartstock.data.ProductImages.column(result.headers), com.smartstock.data.ProductImages.rows(result),
+            com.smartstock.data.ProductImages.store(ctx), com.smartstock.data.ProductImages.VALIDATOR, null);
+        Repository.SessionDraft draft = new Repository.SessionDraft();draft.name = "اختبار الصور";draft.countDate = "2026-12-02";draft.fileName = "partial.xlsx";
+        long photos = Workflows.createSession(ctx, workbook, result, draft, null);
+        Settings.setActiveSession(ctx, photos);
+        List<Models.Item> items = repo.query(photos, "", Models.Filter.ALL, null, Models.Sort.SEQ, 100, 0);
+        ActivityController<CountActivity> controller = Robolectric.buildActivity(CountActivity.class).setup();flush();
+        CountActivity a = controller.get();a.show(items.get(0));flush();
+        assertTrue(a.photoStatus.getText().toString().contains("Excel"));
+        assertEquals(View.VISIBLE, a.productPhotoBox.getVisibility());
+        shot(a, "15_imported_product_image");
+        String original = com.smartstock.data.ProductImages.current(repo, items.get(0).id).sha;
+        a.qty.setText("3");a.doSave(new BigDecimal("3"));flush();
+        assertEquals(original, com.smartstock.data.ProductImages.current(repo, items.get(0).id).sha);
+        a.show(items.get(80));flush();assertEquals("تصوير المنتج", a.photoStatus.getText().toString());
+        shot(a, "16_missing_product_image");
+        a.qty.setText("7");a.cameraItemId = a.current.id;
+        // Synthetic bytes pass through the real capture-result processor, never a fake camera UI.
+        a.receivePhoto(imageResource("p90.png", true).getName());flush();
+        assertEquals("7", a.qty.getText().toString());
+        shot(a, "17_new_product_image_pending_save");
+        a.doSave(new BigDecimal("7"));flush();
+        assertEquals("CAPTURED_VALID", com.smartstock.data.ProductImages.current(repo, items.get(80).id).status);
+        a.show(items.get(0));flush();a.cameraItemId = a.current.id;
+        a.receivePhoto(imageResource("p109.png", true).getName());flush();
+        a.doSave(BigDecimal.ONE);flush();a.show(repo.item(items.get(0).id));flush();
+        assertEquals("REPLACED_VALID", com.smartstock.data.ProductImages.current(repo, items.get(0).id).status);
+        shot(a, "18_replaced_product_image");
+        // Loading a different row must discard pending captures and show only that row's image state.
+        a.show(items.get(81));flush();assertNull(a.pendingPhoto);assertEquals("تصوير المنتج", a.photoStatus.getText().toString());
+        controller.pause().stop().destroy();
+        ActivityController<ReportsActivity> reports = Robolectric.buildActivity(ReportsActivity.class).setup();flush();
+        shot(reports.get(), "19_image_completion_report");reports.pause().stop().destroy();
+        Uri uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".files", workbook);
+        ActivityController<ImportActivity> importer = Robolectric.buildActivity(ImportActivity.class,
+            new Intent(Intent.ACTION_VIEW, uri)).setup();flush();
+        assertNotNull(importer.get().result);assertEquals(60, importer.get().result.images.valid.size());
+        shot(importer.get(), "20_image_import_summary");importer.pause().stop().destroy();
+    }
+
 }
