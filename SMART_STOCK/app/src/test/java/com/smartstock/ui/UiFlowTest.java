@@ -60,6 +60,9 @@ public class UiFlowTest {
 
     @Before public void setUp() throws Exception {
         ctx = ApplicationProvider.getApplicationContext();
+        // Each Robolectric test has a different cache directory; AndroidX's authority cache is static.
+        java.util.Map<?, ?> providerPaths = org.robolectric.util.ReflectionHelpers.getStaticField(androidx.core.content.FileProvider.class, "sCache");
+        providerPaths.clear();
         Db.reset();
         ctx.deleteDatabase(Db.NAME);
         ctx.getSharedPreferences(Settings.FILE, 0).edit().clear().commit();
