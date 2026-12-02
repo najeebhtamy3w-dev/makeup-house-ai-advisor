@@ -183,8 +183,13 @@ public class ScanActivity extends BaseActivity {
     void analyze(ImageProxy proxy) {
         Image img = proxy.getImage();
         if (img == null || confirm.isDone() || SystemClock.uptimeMillis() - openedAt < 250) { proxy.close(); return; }
-        InputImage in = InputImage.fromMediaImage(img, proxy.getImageInfo().getRotationDegrees());
-        scanner.process(in).addOnSuccessListener(list -> handle(list)).addOnCompleteListener(t -> proxy.close());
+        try {
+            InputImage in = InputImage.fromMediaImage(img, proxy.getImageInfo().getRotationDegrees());
+            scanner.process(in).addOnSuccessListener(list -> handle(list)).addOnCompleteListener(t -> proxy.close());
+        } catch (RuntimeException processingStopped) {
+            // A lifecycle race or synchronous ML Kit failure must never hold the analysis frame.
+            proxy.close();
+        }
     }
 
     void handle(List<Barcode> list) {

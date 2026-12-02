@@ -298,4 +298,26 @@ public class UiFlowTest {
         flush();
         assertNotNull(a.result);
     }
+    @Test public void quantityAndSaveTokenSurviveRecreationDuringPhotography() throws Exception {
+        ActivityController<CountActivity> first = Robolectric.buildActivity(CountActivity.class).setup();
+        flush();
+        CountActivity a = first.get();
+        Models.Item it = repo.query(sid, "", Models.Filter.ALL, null, Models.Sort.SEQ, 1, 0).get(0);
+        a.show(it);a.qty.setText("7");a.cameraItemId = it.id;
+        String token = a.pendingToken;
+        android.os.Bundle state = new android.os.Bundle();
+        first.saveInstanceState(state).pause().stop().destroy();
+        ActivityController<CountActivity> second = Robolectric.buildActivity(CountActivity.class).create(state).start().resume().visible();
+        flush();
+        CountActivity restored = second.get();
+        assertEquals("7", restored.qty.getText().toString());
+        assertEquals(token, restored.pendingToken);
+        assertEquals(it.id, restored.current.id);
+        assertEquals(it.id, restored.cameraItemId);
+        // Original single-workbook sessions without a photo column keep their original count UI.
+        assertEquals(View.GONE, restored.productPhotoBox.getVisibility());
+        assertFalse(repo.item(it.id).counted);
+        second.pause().stop().destroy();
+    }
+
 }

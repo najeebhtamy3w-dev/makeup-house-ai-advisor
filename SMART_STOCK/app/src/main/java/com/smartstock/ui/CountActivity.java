@@ -66,10 +66,12 @@ public class CountActivity extends BaseActivity {
     ActivityResultLauncher<Intent> scanLauncher, photoLauncher;
     android.widget.ImageView productPhoto;
     TextView photoStatus;
+    LinearLayout productPhotoBox;
     java.io.File pendingPhoto;
     long cameraItemId = -1;
     int photoGeneration;
     boolean preparingPhoto;
+    String deferredPhoto;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -83,11 +85,8 @@ public class CountActivity extends BaseActivity {
             if (r.getResultCode() == RESULT_OK && r.getData() != null) {
                 String name = r.getData().getStringExtra(ProductCameraActivity.EXTRA_FILE);
                 if (name == null || !name.matches("product_capture_[A-Za-z0-9_-]+\\.jpg")) return;
-                java.io.File f = new java.io.File(getCacheDir(), name);
-                if (current == null || current.id != cameraItemId) { f.delete(); return; }
-                if (pendingPhoto != null) pendingPhoto.delete();
-                pendingPhoto = f;
-                loadPendingPreview();
+                if (current == null) deferredPhoto = name;
+                else receivePhoto(name);
             }
         });
         buildUi();
@@ -103,9 +102,18 @@ public class CountActivity extends BaseActivity {
             session = (Models.Session) r[0];
             if (session == null) { Toast.makeText(this, "لا توجد جلسة نشطة", Toast.LENGTH_LONG).show(); finish(); return; }
             toolbar.setTitle("جرد: " + session.name);
+            productPhotoBox.setVisibility(com.smartstock.data.ProductImages.column(session.headers) >= 0 ? View.VISIBLE : View.GONE);
             if (session.allowDecimal) { qty.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL); Ui.singleLineRtl(qty); }
             if (session.isFinished()) Ui.info(this, "جلسة منتهية", "هذه الجلسة مُعلّمة كمنتهية. يمكنك متابعة الجرد وسيتم الحفظ بشكل طبيعي.");
-            if (r[1] != null) show((Models.Item) r[1]);
+            if (r[1] != null) {
+                show((Models.Item) r[1]);
+                if (b != null) {
+                    qty.setText(b.getString("typed_qty", ""));
+                    String restoredToken = b.getString("pending_token");
+                    if (restoredToken != null) pendingToken = restoredToken;
+                }
+                if (deferredPhoto != null) { receivePhoto(deferredPhoto); deferredPhoto = null; }
+            }
             refreshStats();
         }, null);
     }
@@ -114,6 +122,8 @@ public class CountActivity extends BaseActivity {
         super.onSaveInstanceState(o);
         if (current != null) o.putLong("current", current.id);
         o.putLong("camera_item", cameraItemId);
+        if (qty != null) o.putString("typed_qty", qty.getText().toString());
+        if (pendingToken != null) o.putString("pending_token", pendingToken);
         if (pendingPhoto != null) o.putString("pending_photo", pendingPhoto.getName());
     }
 
@@ -189,6 +199,7 @@ public class CountActivity extends BaseActivity {
         qr.addView(plus, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
         qr.addView(qty, Ui.weight(1));
         LinearLayout photoBox = Ui.vbox(this, 0);
+        productPhotoBox = photoBox;
         productPhoto = new android.widget.ImageView(this);
         productPhoto.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         productPhoto.setContentDescription("تصوير المنتج / إعادة التصوير");
@@ -462,8 +473,15 @@ public class CountActivity extends BaseActivity {
         e -> { saving = false; saveBtn.setEnabled(true); Ui.error(this, e); });
     }
 
+    void receivePhoto(String name) {
+        java.io.File f = new java.io.File(getCacheDir(), name);
+        if (current == null || current.id != cameraItemId) { f.delete(); return; }
+        if (pendingPhoto != null && !pendingPhoto.equals(f)) pendingPhoto.delete();
+        pendingPhoto = f;
+        loadPendingPreview();
+    }
     void photograph() {
-        if (current == null || saving || preparingPhoto) return;
+        if (current == null || session == null || com.smartstock.data.ProductImages.column(session.headers) < 0 || saving || preparingPhoto) return;
         cameraItemId = current.id;
         photoLauncher.launch(new Intent(this, ProductCameraActivity.class));
     }
