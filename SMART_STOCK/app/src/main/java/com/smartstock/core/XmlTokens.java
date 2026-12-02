@@ -2,6 +2,9 @@ package com.smartstock.core;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Minimal lossless XML tokenizer: returns raw text runs and raw markup ("&lt;...&gt;") exactly as
@@ -9,6 +12,27 @@ import java.io.Reader;
  * contain '&gt;'. Comments, CDATA, processing instructions and DOCTYPE are returned as single tokens.
  */
 final class XmlTokens {
+    static java.io.Reader cleanReader(InputStream raw) throws java.io.IOException {
+        java.io.BufferedInputStream in = new java.io.BufferedInputStream(raw, 1 << 16);
+        in.mark(4);
+        int b0 = in.read(), b1 = in.read(), b2 = in.read();
+        java.nio.charset.Charset cs = StandardCharsets.UTF_8;
+        if (b0 == 0xEF && b1 == 0xBB && b2 == 0xBF) {
+            // UTF-8 BOM: already consumed
+        } else if (b0 == 0xFF && b1 == 0xFE) {
+            in.reset(); in.skip(2); cs = StandardCharsets.UTF_16LE;
+        } else if (b0 == 0xFE && b1 == 0xFF) {
+            in.reset(); in.skip(2); cs = StandardCharsets.UTF_16BE;
+        } else {
+            in.reset();
+        }
+        java.io.PushbackReader r = new java.io.PushbackReader(new java.io.BufferedReader(new InputStreamReader(in, cs), 1 << 16), 1);
+        int c;
+        while ((c = r.read()) != -1 && (c == '\uFEFF' || Character.isWhitespace(c))) { /* skip */ }
+        if (c != -1) r.unread(c);
+        return r;
+    }
+
     private final Reader in;
     private int peeked = -2;
     boolean isTag;

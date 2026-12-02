@@ -84,6 +84,33 @@ public final class WorkbookImages {
         }
         public void close()throws IOException { zip.close(); }
     }
+    static final class SheetInfo {
+        final List<String> drawingIds=new ArrayList<>();
+        final Map<Integer,Double> heights=new HashMap<>();
+        double defaultHeight=15;
+    }
+    static SheetInfo sheetInfo(Package p,String path)throws Exception {
+        SheetInfo info=new SheetInfo();javax.xml.parsers.SAXParserFactory factory=javax.xml.parsers.SAXParserFactory.newInstance();factory.setNamespaceAware(true);
+        org.xml.sax.XMLReader reader=factory.newSAXParser().getXMLReader();
+        try{reader.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);}catch(Exception ignored){}
+        try{reader.setFeature("http://xml.org/sax/features/external-general-entities",false);}catch(Exception ignored){}
+        try{reader.setFeature("http://xml.org/sax/features/external-parameter-entities",false);}catch(Exception ignored){}
+        org.xml.sax.ext.DefaultHandler2 handler=new org.xml.sax.ext.DefaultHandler2(){
+            @Override public void startDTD(String name,String publicId,String systemId)throws org.xml.sax.SAXException{throw new org.xml.sax.SAXException("DOCTYPE disabled");}
+            @Override public InputSource resolveEntity(String publicId,String systemId)throws org.xml.sax.SAXException{throw new org.xml.sax.SAXException("External XML disabled");}
+            @Override public void startElement(String uri,String local,String q,org.xml.sax.Attributes a)throws org.xml.sax.SAXException{
+                try {
+                    if(SHEET.equals(uri)&&local.equals("drawing"))info.drawingIds.add(a.getValue(DOCREL,"id"));
+                    if(SHEET.equals(uri)&&local.equals("sheetFormatPr")&&a.getValue("defaultRowHeight")!=null)info.defaultHeight=Double.parseDouble(a.getValue("defaultRowHeight"));
+                    if(SHEET.equals(uri)&&local.equals("row")&&a.getValue("ht")!=null)info.heights.put(Integer.parseInt(a.getValue("r")),Double.parseDouble(a.getValue("ht")));
+                }catch(RuntimeException e){throw new org.xml.sax.SAXException("Invalid sheet geometry",e);}
+            }
+        };
+        reader.setContentHandler(handler);reader.setEntityResolver(handler);
+        reader.setProperty("http://xml.org/sax/properties/lexical-handler",handler);
+        try(InputStream in=p.open(path,64L*1024*1024)){reader.parse(new InputSource(in));}
+        return info;
+    }
     static Document parse(InputStream in)throws Exception {
         DocumentBuilderFactory f=DocumentBuilderFactory.newInstance();f.setNamespaceAware(true);
         // Android and host parsers differ: fail closed through resolver plus DOCTYPE rejection.
@@ -136,18 +163,16 @@ public final class WorkbookImages {
             while(entries.hasMoreElements()) { String n=entries.nextElement().getName().toLowerCase(Locale.ROOT);
                 if(n.contains("richdata/")||n.endsWith("cellimages.xml")) {out.unsupported++;out.warnings.add("Unsupported in-cell image structure: "+n);}
             }
-            Document ws=p.xml(sheet);Map<String,Relation> wr=p.rels(sheet);
+            SheetInfo ws=sheetInfo(p,sheet);Map<String,Relation> wr=p.rels(sheet);
             Document ct=p.xml("[Content_Types].xml");
             Map<String,String> defaults=new HashMap<>(),overrides=new HashMap<>();
             for(Element e:elements(ct,"Default"))defaults.put(e.getAttribute("Extension").toLowerCase(Locale.ROOT),e.getAttribute("ContentType"));
             for(Element e:elements(ct,"Override"))overrides.put(e.getAttribute("PartName").replaceFirst("^/",""),e.getAttribute("ContentType"));
-            Map<Integer,Double> heights=new HashMap<>();double defaultHeight=15;
-            List<Element> formats=elements(ws,"sheetFormatPr");if(!formats.isEmpty()&&!formats.get(0).getAttribute("defaultRowHeight").isEmpty())defaultHeight=Double.parseDouble(formats.get(0).getAttribute("defaultRowHeight"));
-            for(Element e:elements(ws,"row"))if(!e.getAttribute("ht").isEmpty())heights.put(Integer.parseInt(e.getAttribute("r")),Double.parseDouble(e.getAttribute("ht")));
+            Map<Integer,Double> heights=ws.heights;double defaultHeight=ws.defaultHeight;
 
             Set<String> drawingPaths=new HashSet<>();int processed=0;
-            for(Element drawing:elements(ws,"drawing")) {
-                Relation dr=wr.get(drawing.getAttributeNS(DOCREL,"id"));
+            for(String drawingId:ws.drawingIds) {
+                Relation dr=wr.get(drawingId);
                 if(dr==null||dr.external||!dr.type.endsWith("/drawing")) {out.unresolved++;out.warnings.add("Missing/external drawing relationship");continue;}
                 if(!drawingPaths.add(dr.path)){out.unresolved++;out.warnings.add("Repeated drawing relationship");continue;}
                 Document doc;
@@ -219,23 +244,22 @@ public final class WorkbookImages {
         Map<String,byte[]> changed=new HashMap<>();Map<String,File> media=new HashMap<>();
         File temp=File.createTempFile("images_export_",".xlsx",destination.getAbsoluteFile().getParentFile());
         try(Package p=new Package(source)) {
-            Document ws=p.xml(sheet),types=p.xml("[Content_Types].xml");
+            SheetInfo ws=sheetInfo(p,sheet);Document types=p.xml("[Content_Types].xml");
             Document wr=p.zip.getEntry(relsPath(sheet))==null?empty(REL,"Relationships"):p.xml(relsPath(sheet));
             Map<String,Relation> rels=p.rels(sheet);
             Map<String,Document> docs=new HashMap<>(),drrels=new HashMap<>();
             String target=null;
-            for(Element drawing:elements(ws,"drawing")) {Relation r=rels.get(drawing.getAttributeNS(DOCREL,"id"));if(r!=null&&!r.external){if(target==null)target=r.path;docs.put(r.path,p.xml(r.path));drrels.put(r.path,p.xml(relsPath(r.path)));}}
+            for(String drawingId:ws.drawingIds) {Relation r=rels.get(drawingId);if(r!=null&&!r.external){if(target==null)target=r.path;docs.put(r.path,p.xml(r.path));drrels.put(r.path,p.xml(relsPath(r.path)));}}
             if(!replacements.isEmpty() && target==null) {
                 target="xl/drawings/ss_"+UUID.randomUUID().toString().replace("-","")+".xml";
                 docs.put(target,empty(DRAW,"xdr:wsDr"));drrels.put(target,empty(REL,"Relationships"));
                 String rid="ss"+UUID.randomUUID().toString().replace("-","");
                 Element r=child(wr,wr.getDocumentElement(),REL,"Relationship",null);r.setAttribute("Id",rid);r.setAttribute("Type",DOCREL+"/drawing");r.setAttribute("Target","/"+target);
-                Element drawing=ws.createElementNS(SHEET,"drawing");drawing.setAttributeNS(DOCREL,"r:id",rid);
-                // OOXML drawing precedes legacyDrawing / tableParts / extLst.
-                Node before=null;for(Node n=ws.getDocumentElement().getFirstChild();n!=null;n=n.getNextSibling())if(n instanceof Element&&Arrays.asList("legacyDrawing","legacyDrawingHF","picture","oleObjects","controls","webPublishItems","tableParts","extLst").contains(n.getLocalName())){before=n;break;}
-                ws.getDocumentElement().insertBefore(drawing,before);
+                File worksheet=File.createTempFile("worksheet_",".xml",destination.getAbsoluteFile().getParentFile());
+                try(InputStream in=p.open(sheet,64L*1024*1024);OutputStream out=new FileOutputStream(worksheet)) {com.smartstock.core.WorksheetDrawing.insert(in,out,rid);}
+                media.put(sheet,worksheet);
                 Element ov=child(types,types.getDocumentElement(),types.getDocumentElement().getNamespaceURI(),"Override",null);ov.setAttribute("PartName","/"+target);ov.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.drawing+xml");
-                changed.put(sheet,bytes(ws));changed.put(relsPath(sheet),bytes(wr));
+                changed.put(relsPath(sheet),bytes(wr));
             }
             Map<String,Node> anchorsByCell=new HashMap<>();Map<String,Integer> nextIds=new HashMap<>();
             for(Map.Entry<String,Document> doc:docs.entrySet()) {
@@ -243,7 +267,7 @@ public final class WorkbookImages {
                 int maxId=0;for(Element ep:elements(doc.getValue(),"cNvPr"))try{maxId=Math.max(maxId,Integer.parseInt(ep.getAttribute("id")));}catch(NumberFormatException ignored){}
                 nextIds.put(doc.getKey(),maxId+1);
             }
-            Map<Integer,Long> outputHeights=new HashMap<>();for(Element cellRow:elements(ws,"row"))if(!cellRow.getAttribute("ht").isEmpty())outputHeights.put(Integer.parseInt(cellRow.getAttribute("r")),Math.round(Double.parseDouble(cellRow.getAttribute("ht"))*12700));
+            Map<Integer,Long> outputHeights=new HashMap<>();for(Map.Entry<Integer,Double> height:ws.heights.entrySet())outputHeights.put(height.getKey(),Math.round(height.getValue()*12700));
             Set<String> dirty=new HashSet<>();
             for(Map.Entry<Integer,File> e:replacements.entrySet()) {
                 int row=e.getKey();Image old=original.valid.get(row);
@@ -264,7 +288,7 @@ public final class WorkbookImages {
                 Element ov=child(types,types.getDocumentElement(),types.getDocumentElement().getNamespaceURI(),"Override",null);ov.setAttribute("PartName","/"+part);ov.setAttribute("ContentType",dim.mime);
                 Element a=child(d,d.getDocumentElement(),DRAW,"xdr:oneCellAnchor",null),f=child(d,a,DRAW,"xdr:from",null);
                 child(d,f,DRAW,"xdr:col",""+column);child(d,f,DRAW,"xdr:colOff","0");child(d,f,DRAW,"xdr:row",""+(row-1));child(d,f,DRAW,"xdr:rowOff","0");
-                Element ext=child(d,a,DRAW,"xdr:ext",null);ext.setAttribute("cx","762000");long height=outputHeights.getOrDefault(row,190500L);
+                Element ext=child(d,a,DRAW,"xdr:ext",null);ext.setAttribute("cx","762000");long height=outputHeights.getOrDefault(row,Math.round(ws.defaultHeight*12700));
                 ext.setAttribute("cy",""+Math.max(1,Math.min(762000,height)));
                 Element pic=child(d,a,DRAW,"xdr:pic",null),nv=child(d,pic,DRAW,"xdr:nvPicPr",null),pr=child(d,nv,DRAW,"xdr:cNvPr",null);
                 int nextId=nextIds.get(target);nextIds.put(target,nextId+1);
@@ -278,7 +302,7 @@ public final class WorkbookImages {
             // New empty drawing is also needed when the first photo is added.
             if(target!=null&&p.zip.getEntry(target)==null){changed.put(target,bytes(docs.get(target)));changed.put(relsPath(target),bytes(drrels.get(target)));}
             try(ZipOutputStream out=new ZipOutputStream(new FileOutputStream(temp))) {
-                Enumeration<? extends ZipEntry> es=p.zip.entries();while(es.hasMoreElements()){ZipEntry z=es.nextElement();String name=z.getName();if(changed.containsKey(name))continue;out.putNextEntry(new ZipEntry(name));try(InputStream in=p.open(name,MAX_PACKAGE)){copy(in,out);}out.closeEntry();}
+                Enumeration<? extends ZipEntry> es=p.zip.entries();while(es.hasMoreElements()){ZipEntry z=es.nextElement();String name=z.getName();if(changed.containsKey(name)||media.containsKey(name))continue;out.putNextEntry(new ZipEntry(name));try(InputStream in=p.open(name,MAX_PACKAGE)){copy(in,out);}out.closeEntry();}
                 for(Map.Entry<String,byte[]> e:changed.entrySet()){out.putNextEntry(new ZipEntry(e.getKey()));out.write(e.getValue());out.closeEntry();}
                 for(Map.Entry<String,File> e:media.entrySet()){out.putNextEntry(new ZipEntry(e.getKey()));try(InputStream in=new FileInputStream(e.getValue())){copy(in,out);}out.closeEntry();}
             }
@@ -289,6 +313,7 @@ public final class WorkbookImages {
             if(!check.complete()||check.valid.size()!=expected.size())throw new IOException("Image round-trip count/mapping failure");
             for(Map.Entry<Integer,String> e:expected.entrySet())if(!e.getValue().equals(check.valid.get(e.getKey()).sha256))throw new IOException("Image round-trip checksum failure");
         } catch(Exception e) {temp.delete();throw e;}
+        finally { File worksheet=media.get(sheet);if(worksheet!=null)worksheet.delete(); }
         if(destination.exists()&&!destination.delete()){temp.delete();throw new IOException("Cannot replace export");}
         if(!temp.renameTo(destination)){temp.delete();throw new IOException("Cannot commit export");}
     }
