@@ -1,0 +1,131 @@
+{
+  "run_id": 46963193034,
+  "source": "4809c67c57212f2fe1fb46061ff6b9cb79ddaa71",
+  "tests": [
+    75,
+    0,
+    0,
+    0
+  ],
+  "suites": [
+    {
+      "name": "com.smartstock.core.BomTest",
+      "counts": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.core.ColumnMatcherTest",
+      "counts": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.core.DateColumnTest",
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.core.NumTest",
+      "counts": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.core.XlsxExportTest",
+      "counts": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.core.ScanConfirmTest",
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.core.XlsxImportTest",
+      "counts": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.data.AddItemTest",
+      "counts": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.data.BomAndroidTest",
+      "counts": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.data.ImageWorkflowTest",
+      "counts": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.data.MergeTest",
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.data.WorkflowTest",
+      "counts": [
+        14,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "com.smartstock.ui.UiFlowTest",
+      "counts": [
+        13,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "certificate_sha256": "5a4a544b2c808f2f5a401304f2afdd30faed7ddbd9d410179cc5e5ae76bee282",
+  "matches_previous_certificate": false
+}
