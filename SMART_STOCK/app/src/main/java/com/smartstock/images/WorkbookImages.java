@@ -71,7 +71,7 @@ public final class WorkbookImages {
                 @Override public int read(byte[] b,int off,int len)throws IOException { int n=in.read(b,off,len);count(n);return n; }
             };
         }
-        Document xml(String path)throws Exception { try(InputStream in=open(path,8L*1024*1024)) { return parse(in); } }
+        Document xml(String path)throws Exception { try(InputStream in=open(path,path.contains("/worksheets/")&&!path.endsWith(".rels")?64L*1024*1024:8L*1024*1024)) { return parse(in); } }
         Map<String,Relation> rels(String owner)throws Exception {
             Map<String,Relation> out=new LinkedHashMap<>();String path=relsPath(owner);
             if(zip.getEntry(path)==null)return out;
@@ -137,6 +137,14 @@ public final class WorkbookImages {
                 if(n.contains("richdata/")||n.endsWith("cellimages.xml")) {out.unsupported++;out.warnings.add("Unsupported in-cell image structure: "+n);}
             }
             Document ws=p.xml(sheet);Map<String,Relation> wr=p.rels(sheet);
+            Document ct=p.xml("[Content_Types].xml");
+            Map<String,String> defaults=new HashMap<>(),overrides=new HashMap<>();
+            for(Element e:elements(ct,"Default"))defaults.put(e.getAttribute("Extension").toLowerCase(Locale.ROOT),e.getAttribute("ContentType"));
+            for(Element e:elements(ct,"Override"))overrides.put(e.getAttribute("PartName").replaceFirst("^/",""),e.getAttribute("ContentType"));
+            Map<Integer,Double> heights=new HashMap<>();double defaultHeight=15;
+            List<Element> formats=elements(ws,"sheetFormatPr");if(!formats.isEmpty()&&!formats.get(0).getAttribute("defaultRowHeight").isEmpty())defaultHeight=Double.parseDouble(formats.get(0).getAttribute("defaultRowHeight"));
+            for(Element e:elements(ws,"row"))if(!e.getAttribute("ht").isEmpty())heights.put(Integer.parseInt(e.getAttribute("r")),Double.parseDouble(e.getAttribute("ht")));
+
             Set<String> drawingPaths=new HashSet<>();int processed=0;
             for(Element drawing:elements(ws,"drawing")) {
                 Relation dr=wr.get(drawing.getAttributeNS(DOCREL,"id"));
@@ -156,6 +164,11 @@ public final class WorkbookImages {
                         String kind=anchor.getLocalName();if(!kind.equals("oneCellAnchor")&&!kind.equals("twoCellAnchor"))throw new IOException("Unsupported image anchor");
                         Element from=first(anchor,"from");im.row=number(from,"row")+1;im.column=number(from,"col");
                         if(!rows.contains(im.row)||im.column!=column||pics.size()!=1)throw new IOException("Image outside product photo cell / ambiguous picture");
+                        if(kind.equals("oneCellAnchor")) {
+                            Element extent=first(anchor,"ext");long cy=Long.parseLong(extent.getAttribute("cy"));
+                            long offset=number(from,"rowOff");
+                            if(cy<1||offset<0||cy+offset>Math.round(heights.getOrDefault(im.row,defaultHeight)*12700))throw new IOException("Image spans rows / invalid extent");
+                        }
                         if(kind.equals("twoCellAnchor")) {
                             Element to=first(anchor,"to");int last=number(to,"row")+1;
                             if(last!=im.row && !(last==im.row+1 && number(to,"rowOff")==0))throw new IOException("Image spans rows");
@@ -170,13 +183,16 @@ public final class WorkbookImages {
                             try(InputStream in=p.open(r.path,MAX_IMAGE);OutputStream os=new FileOutputStream(tmp)){copy(in,os);}
                             Dimensions dims;
                             try { dims=validate(tmp,validator); }catch(UnsupportedImageException e){im.status=Status.IMPORTED_UNSUPPORTED;continue;}catch(IOException e){im.status=Status.IMPORTED_INVALID;continue;}
+                            String ext=r.path.substring(r.path.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
+                            String declared=overrides.containsKey(r.path)?overrides.get(r.path):defaults.get(ext);
+                            if(!dims.mime.equals(declared)){im.status=Status.IMPORTED_INVALID;continue;}
                             im.sha256=sha256(tmp);im.mime=dims.mime;im.width=dims.width;im.height=dims.height;
                             File dst=new File(store,im.sha256+(dims.mime.equals("image/png")?".png":".jpg"));
                             if(!dst.exists()&&!tmp.renameTo(dst))throw new IOException("Image commit failed");
                             if(!sha256(dst).equals(im.sha256))throw new IOException("Image storage checksum mismatch");
                             im.file=dst;im.status=Status.IMPORTED_VALID;
                         } finally { if(tmp.exists()&&!tmp.delete())tmp.deleteOnExit(); }
-                    } catch(IOException e) {out.warnings.add(im.anchor+": "+e.getMessage());}
+                    } catch(IOException | NumberFormatException e) {out.warnings.add(im.anchor+": "+e.getMessage());}
                     finally {if(progress!=null)progress.image(++processed);}
                 }
             }
@@ -196,7 +212,9 @@ public final class WorkbookImages {
     public static void write(File source,File destination,String sheet,int column,Set<Integer> rows,Map<Integer,File> replacements,File scratch,Validator validator)throws Exception {
         if(source.getCanonicalFile().equals(destination.getCanonicalFile()))throw new IOException("Cannot overwrite original");
         Index original=extract(source,sheet,column,rows,scratch,validator,null);
-        if(!original.complete())throw new IOException("Image export blocked: resolve original image warnings first: "+original.warnings);
+        boolean replaceableInvalid = original.unsupported == 0 && original.unresolved == 0 && original.warnings.isEmpty();
+        for(Image im:original.images) if(im.status==Status.IMPORTED_INVALID && !replacements.containsKey(im.row))replaceableInvalid=false;
+        if(!original.complete() && !replaceableInvalid)throw new IOException("Image export blocked: resolve original image warnings first: "+original.warnings);
         for(Map.Entry<Integer,File> e:replacements.entrySet()){if(!rows.contains(e.getKey()))throw new IOException("Unknown product row");validate(e.getValue(),validator);}
         Map<String,byte[]> changed=new HashMap<>();Map<String,File> media=new HashMap<>();
         File temp=File.createTempFile("images_export_",".xlsx",destination.getAbsoluteFile().getParentFile());
@@ -219,14 +237,24 @@ public final class WorkbookImages {
                 Element ov=child(types,types.getDocumentElement(),types.getDocumentElement().getNamespaceURI(),"Override",null);ov.setAttribute("PartName","/"+target);ov.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.drawing+xml");
                 changed.put(sheet,bytes(ws));changed.put(relsPath(sheet),bytes(wr));
             }
+            Map<String,Node> anchorsByCell=new HashMap<>();Map<String,Integer> nextIds=new HashMap<>();
+            for(Map.Entry<String,Document> doc:docs.entrySet()) {
+                for(Element from:elements(doc.getValue(),"from"))anchorsByCell.put(doc.getKey()+"#"+(number(from,"row")+1)+":"+number(from,"col"),from.getParentNode());
+                int maxId=0;for(Element ep:elements(doc.getValue(),"cNvPr"))try{maxId=Math.max(maxId,Integer.parseInt(ep.getAttribute("id")));}catch(NumberFormatException ignored){}
+                nextIds.put(doc.getKey(),maxId+1);
+            }
+            Map<Integer,Long> outputHeights=new HashMap<>();for(Element cellRow:elements(ws,"row"))if(!cellRow.getAttribute("ht").isEmpty())outputHeights.put(Integer.parseInt(cellRow.getAttribute("r")),Math.round(Double.parseDouble(cellRow.getAttribute("ht"))*12700));
             Set<String> dirty=new HashSet<>();
             for(Map.Entry<Integer,File> e:replacements.entrySet()) {
                 int row=e.getKey();Image old=original.valid.get(row);
                 if(old!=null&&old.sha256.equals(sha256(e.getValue())))continue;
+                if(old==null)for(Image candidate:original.images)if(candidate.row==row && candidate.status==Status.IMPORTED_INVALID){old=candidate;break;}
                 if(old!=null) {
                     String path=old.anchor.substring(0,old.anchor.lastIndexOf('#'));
                     // Locate by original row, not positional indexes that shift after removals.
-                    Document d=docs.get(path);for(Element anchor:new ArrayList<>(elements(d,"from")))if(number(anchor,"row")+1==row&&number(anchor,"col")==column){Node parent=anchor.getParentNode();parent.getParentNode().removeChild(parent);break;}
+                    Node originalAnchor=anchorsByCell.get(path+"#"+row+":"+column);
+                    if(originalAnchor==null)throw new IOException("Original image anchor missing");
+                    originalAnchor.getParentNode().removeChild(originalAnchor);
                     dirty.add(path);
                 }
                 Document d=docs.get(target),rs=drrels.get(target);Dimensions dim=validate(e.getValue(),validator);
@@ -236,10 +264,11 @@ public final class WorkbookImages {
                 Element ov=child(types,types.getDocumentElement(),types.getDocumentElement().getNamespaceURI(),"Override",null);ov.setAttribute("PartName","/"+part);ov.setAttribute("ContentType",dim.mime);
                 Element a=child(d,d.getDocumentElement(),DRAW,"xdr:oneCellAnchor",null),f=child(d,a,DRAW,"xdr:from",null);
                 child(d,f,DRAW,"xdr:col",""+column);child(d,f,DRAW,"xdr:colOff","0");child(d,f,DRAW,"xdr:row",""+(row-1));child(d,f,DRAW,"xdr:rowOff","0");
-                Element ext=child(d,a,DRAW,"xdr:ext",null);ext.setAttribute("cx","762000");ext.setAttribute("cy","762000");
+                Element ext=child(d,a,DRAW,"xdr:ext",null);ext.setAttribute("cx","762000");long height=outputHeights.getOrDefault(row,190500L);
+                ext.setAttribute("cy",""+Math.max(1,Math.min(762000,height)));
                 Element pic=child(d,a,DRAW,"xdr:pic",null),nv=child(d,pic,DRAW,"xdr:nvPicPr",null),pr=child(d,nv,DRAW,"xdr:cNvPr",null);
-                int maxId=0;for(Element ep:elements(d,"cNvPr"))try{maxId=Math.max(maxId,Integer.parseInt(ep.getAttribute("id")));}catch(NumberFormatException ignored){}
-                pr.setAttribute("id",""+(maxId+1));pr.setAttribute("name","Product row "+row);child(d,nv,DRAW,"xdr:cNvPicPr",null);
+                int nextId=nextIds.get(target);nextIds.put(target,nextId+1);
+                pr.setAttribute("id",""+nextId);pr.setAttribute("name","Product row "+row);child(d,nv,DRAW,"xdr:cNvPicPr",null);
                 Element fill=child(d,pic,DRAW,"xdr:blipFill",null),blip=child(d,fill,ART,"a:blip",null);blip.setAttributeNS(DOCREL,"r:embed",rid);
                 child(d,child(d,fill,ART,"a:stretch",null),ART,"a:fillRect",null);
                 Element shape=child(d,pic,DRAW,"xdr:spPr",null),geom=child(d,shape,ART,"a:prstGeom",null);geom.setAttribute("prst","rect");child(d,geom,ART,"a:avLst",null);child(d,a,DRAW,"xdr:clientData",null);dirty.add(target);

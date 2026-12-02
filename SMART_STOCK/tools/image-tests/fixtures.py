@@ -44,3 +44,8 @@ def external(p):
     key='xl/drawings/_rels/drawing1.xml.rels';d=ET.fromstring(p[key]);d[0].set('Target','https://example.invalid/no-network.png');d[0].set('TargetMode','External');p[key]=ET.tostring(d)
 mutate('external.xlsx',external)
 print(root)
+if __name__=='__main__':
+    import sys
+    if '--performance' in sys.argv:
+        for count,images in [(100,100),(1000,1000),(4328,1000),(10000,100),(50000,100)]:
+            book(count,images,root/f'perf_{count}.xlsx')

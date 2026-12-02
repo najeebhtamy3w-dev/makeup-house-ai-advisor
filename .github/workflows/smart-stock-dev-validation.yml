@@ -3,6 +3,9 @@ on:
   push:
     branches: [smart-stock/feature/dual-excel-product-photography]
     paths: ['SMART_STOCK/**', '.github/workflows/smart-stock-dev-validation.yml']
+  pull_request:
+    branches: [ccr-73d515d5-9p4p8f]
+    paths: ['SMART_STOCK/**', '.github/workflows/smart-stock-dev-validation.yml']
 permissions:
   contents: read
 jobs:
