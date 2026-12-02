@@ -30,8 +30,9 @@ public class ImageWorkflowTest {
         try(XlsxPackage p=new XlsxPackage(f,Workflows.PARSER)){XlsxPackage.SheetRef sheet=p.defaultSheet();XlsxImporter.HeaderScan h=XlsxImporter.scanHeader(p,sheet);XlsxImporter.Result r=XlsxImporter.read(p,sheet,h.headerRow,h.match.map,h.headers,null);
             r.images=WorkbookImages.extract(f,r.sheetPath,ProductImages.column(r.headers),ProductImages.rows(r),ProductImages.store(ctx),ProductImages.VALIDATOR,null);return r;}
     }
-    long session()throws Exception {
-        File photos=fixture("partial.xlsx"),plus=fixture("plus.xlsx");XlsxImporter.Result r=read(photos);
+    long session()throws Exception { return session("plus.xlsx"); }
+    long session(String plusName)throws Exception {
+        File photos=fixture("partial.xlsx"),plus=fixture(plusName);XlsxImporter.Result r=read(photos);
         Repository.SessionDraft d=new Repository.SessionDraft();d.name="صور تجريبية";d.fileName="partial.xlsx";d.countDate="2026-12-02";d.partnerStaged=plus;d.partnerResult=read(plus);
         return Workflows.createSession(ctx,photos,r,d,null);
     }
@@ -69,5 +70,55 @@ public class ImageWorkflowTest {
         assertEquals(Models.SaveResult.Kind.OK,repo.undo(saved.op.id,token()).kind);assertEquals(old.sha,ProductImages.current(repo,it.id).sha);
         repo.correct(it.id,BigDecimal.ZERO,"اختبار",token());assertEquals(old.sha,ProductImages.current(repo,it.id).sha);
         Db.reset();repo=new Repository(Db.get(ctx));assertEquals(old.sha,ProductImages.current(repo,it.id).sha);
+    }
+    void sameSharedFields(Workflows.DualExportReport pair, String productName, String quantity) throws Exception {
+        XlsxImporter.Result images=read(pair.images.file),plus=read(pair.plus.file);
+        Map<Integer,Integer> mapping=DualWorkbook.validate(images,plus);
+        Map<Integer,XlsxImporter.Row> byRow=new HashMap<>();for(XlsxImporter.Row r:plus.rows)byRow.put(r.rowNum,r);
+        for(XlsxImporter.Row a:images.rows){
+            XlsxImporter.Row b=byRow.get(mapping.get(a.rowNum));assertNotNull(b);
+            assertEquals(a.group,b.group);assertEquals(a.name,b.name);assertEquals(a.unit,b.unit);assertEquals(a.pack,b.pack);
+            assertEquals(a.barcode,b.barcode);assertEquals(a.expiry,b.expiry);assertEquals(0,a.cost.compareTo(b.cost));assertEquals(0,a.fileQty.compareTo(b.fileQty));
+            BigDecimal imageTotal=exportedTotal(pair.images.file,images,a.rowNum),plusTotal=exportedTotal(pair.plus.file,plus,b.rowNum);
+            assertEquals(0,imageTotal.compareTo(plusTotal));assertEquals(0,imageTotal.compareTo(a.cost.multiply(a.fileQty)));
+            if(a.name.equals(productName))assertEquals(0,a.fileQty.compareTo(new BigDecimal(quantity)));
+        }
+        WorkbookImages.requireImageFree(pair.plus.file);assertEquals(-1,ProductImages.column(plus.headers));
+    }
+    BigDecimal exportedTotal(File file,XlsxImporter.Result sheet,int row)throws Exception {
+        String ref=ColumnMap.colLetters(sheet.map.get(Field.TOTAL))+row;
+        try(XlsxPackage pkg=new XlsxPackage(file,Workflows.PARSER);InputStream in=pkg.open(sheet.sheetPath)){
+            org.xmlpull.v1.XmlPullParser parser=Workflows.PARSER.newParser();parser.setInput(in,"UTF-8");boolean target=false;
+            for(int event=parser.getEventType();event!=org.xmlpull.v1.XmlPullParser.END_DOCUMENT;event=parser.next()){
+                if(event==org.xmlpull.v1.XmlPullParser.START_TAG&&"c".equals(parser.getName()))target=ref.equals(parser.getAttributeValue(null,"r"));
+                if(target&&event==org.xmlpull.v1.XmlPullParser.START_TAG&&"v".equals(parser.getName()))return new BigDecimal(parser.nextText());
+            }
+        }throw new AssertionError("Missing exported total "+ref);
+    }
+    @Test public void owner24Then6AndImageOnlyReplacementWithReorderedPlus()throws Exception {
+        long sid=session("plus_reordered.xlsx");List<Models.Item> items=new ArrayList<>();repo.forEach(sid,null,null,items::add);Models.Item it=items.get(60);
+        ProductImages.Record photo=ProductImages.prepareCamera(ctx,fixture("p90.png"),it.id,sid);
+        assertEquals(Models.SaveResult.Kind.OK,ProductImages.save(repo,it.id,new BigDecimal("24"),token(),photo).kind);
+        sameSharedFields(Workflows.exportDualVerified(ctx,sid),it.name,"24");
+        assertEquals(Models.SaveResult.Kind.OK,ProductImages.save(repo,it.id,new BigDecimal("6"),token(),null).kind);
+        String original=ProductImages.current(repo,it.id).sha;
+        sameSharedFields(Workflows.exportDualVerified(ctx,sid),it.name,"30");assertEquals(original,ProductImages.current(repo,it.id).sha);
+        ProductImages.Record replacement=ProductImages.prepareCamera(ctx,fixture("p99.png"),it.id,sid);
+        Models.SaveResult changed=ProductImages.savePhotoOnly(repo,it.id,token(),replacement);assertEquals(Models.SaveResult.Kind.OK,changed.kind);
+        assertEquals(0,repo.item(it.id).qty.compareTo(new BigDecimal("30")));assertNotEquals(original,ProductImages.current(repo,it.id).sha);
+        assertEquals(Models.SaveResult.Kind.OK,repo.undo(changed.op.id,token()).kind);assertEquals(original,ProductImages.current(repo,it.id).sha);assertEquals(0,repo.item(it.id).qty.compareTo(new BigDecimal("30")));
+        Models.Item without=items.get(81);ProductImages.save(repo,without.id,new BigDecimal("4"),token(),null);assertNull(ProductImages.current(repo,without.id));
+        Models.Item imported=items.get(0);String importedSha=ProductImages.current(repo,imported.id).sha;ProductImages.save(repo,imported.id,BigDecimal.ONE,token(),null);assertEquals(importedSha,ProductImages.current(repo,imported.id).sha);
+        Workflows.DualExportReport out=Workflows.exportDualVerified(ctx,sid);sameSharedFields(out,it.name,"30");
+        assertEquals(original,read(out.images.file).images.valid.get(it.rowNum).sha256);assertFalse(read(out.images.file).images.valid.containsKey(without.rowNum));
+        String directory=System.getProperty("smartstock.out","");if(!directory.isEmpty()){
+            File evidence=new File(directory,"v18_samples");evidence.mkdirs();Backup.copyFile(out.plus.file,new File(evidence,"SMART_STOCK_WITHOUT_IMAGES.xlsx"));Backup.copyFile(out.images.file,new File(evidence,"SMART_STOCK_WITH_IMAGES.xlsx"));
+        }
+    }
+    @Test public void photoOnlyDoesNotCountAnUncountedProduct()throws Exception {
+        long sid=session();List<Models.Item> items=new ArrayList<>();repo.forEach(sid,null,null,items::add);Models.Item item=items.get(81);
+        Models.SaveResult r=ProductImages.savePhotoOnly(repo,item.id,token(),ProductImages.prepareCamera(ctx,fixture("p105.png"),item.id,sid));
+        assertEquals(Models.SaveResult.Kind.OK,r.kind);assertFalse(repo.item(item.id).counted);assertEquals(0,repo.item(item.id).qty.signum());
+        repo.undo(r.op.id,token());assertNull(ProductImages.current(repo,item.id));assertFalse(repo.item(item.id).counted);
     }
 }

@@ -19,6 +19,9 @@ def book(count,images,path):
     b.save(path)
 book(100,60,root/'partial.xlsx');book(100,0,root/'empty.xlsx');book(100,100,root/'full.xlsx')
 b=openpyxl.load_workbook(root/'empty.xlsx');s=b.active;s.delete_cols(10);b.save(root/'plus.xlsx')
+b=openpyxl.Workbook();s=b.active;s.title='تصدير بلاس';source=openpyxl.load_workbook(root/'plus.xlsx').active;values=list(source.values);s.append(list(reversed(values[0])))
+for row in reversed(values[1:]):s.append(list(reversed(row)))
+b.save(root/'plus_reordered.xlsx')
 def mutate(name,fn):
     with ZipFile(root/'partial.xlsx') as z: parts={n:z.read(n) for n in z.namelist()}
     fn(parts)

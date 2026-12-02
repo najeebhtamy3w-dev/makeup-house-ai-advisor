@@ -378,4 +378,69 @@ public class UiFlowTest {
         shot(importer.get(), "20_image_import_summary");importer.pause().stop().destroy();
     }
 
+    @Test public void dualImportIsAvailablePlusFirstAndOrdinaryExportUsesBothFiles() throws Exception {
+        File first=imageResource("plus.xlsx",false),second=imageResource("partial.xlsx",false);
+        Uri firstUri=androidx.core.content.FileProvider.getUriForFile(ctx,ctx.getPackageName()+".files",first);
+        Uri secondUri=androidx.core.content.FileProvider.getUriForFile(ctx,ctx.getPackageName()+".files",second);
+        ActivityController<ImportActivity> controller=Robolectric.buildActivity(ImportActivity.class,new Intent(Intent.ACTION_VIEW,firstUri).putExtra(ImportActivity.EXTRA_DUAL,true)).setup();flush();
+        ImportActivity activity=controller.get();assertEquals(-1,com.smartstock.data.ProductImages.column(activity.result.headers));
+        Button start=null;for(View view:all(activity.getWindow().getDecorView()))if(view instanceof Button&&((Button)view).getText().toString().equals("بدء الجرد"))start=(Button)view;
+        assertNotNull(start);assertFalse(start.isEnabled());activity.attachPartner(secondUri);flush();
+        assertNotNull(activity.partnerResult);assertTrue(com.smartstock.data.ProductImages.column(activity.result.headers)>=0);assertEquals(-1,com.smartstock.data.ProductImages.column(activity.partnerResult.headers));
+        shot(activity,"21_dual_import_ready_plus_first");
+        Repository.SessionDraft d=new Repository.SessionDraft();d.name="ملفان";d.countDate="2026-12-02";d.fileName=activity.fileName;d.partnerStaged=activity.partnerStaged;d.partnerResult=activity.partnerResult;
+        long shared=Workflows.createSession(ctx,activity.staged,activity.result,d,null);assertTrue(com.smartstock.data.DualWorkbook.exists(repo,shared));
+        Settings.setActiveSession(ctx,shared);controller.pause().stop().destroy();
+        ActivityController<ExportActivity> exports=Robolectric.buildActivity(ExportActivity.class).setup();flush();ExportActivity export=exports.get();assertTrue(export.dualMode);
+        java.util.List<String> labels=new ArrayList<>();for(View v:all(export.getWindow().getDecorView()))if(v instanceof Button)labels.add(((Button)v).getText().toString());
+        assertTrue(labels.contains("حفظ الملفين في مجلد واحد"));assertTrue(labels.contains("مشاركة ملفي Excel معًا"));assertFalse(labels.contains("حفظ في ذاكرة الهاتف"));
+        export.prepareDual(()->{});flush();assertNotNull(export.lastDual);export.shareDual();flush();
+        Intent chooser=shadowOf(export).getNextStartedActivity();assertNotNull(chooser);
+        Intent share=chooser.getParcelableExtra(Intent.EXTRA_INTENT);assertEquals(Intent.ACTION_SEND_MULTIPLE,share.getAction());assertEquals(2,share.getParcelableArrayListExtra(Intent.EXTRA_STREAM).size());
+        PairedExportProvider provider = new PairedExportProvider();
+        android.content.pm.ProviderInfo providerInfo = new android.content.pm.ProviderInfo();providerInfo.authority="com.smartstock.test.documents";providerInfo.exported=true;providerInfo.grantUriPermissions=true;providerInfo.readPermission="android.permission.MANAGE_DOCUMENTS";providerInfo.writePermission="android.permission.MANAGE_DOCUMENTS";
+        provider.attachInfo(ctx,providerInfo);org.robolectric.shadows.ShadowContentResolver.registerProviderInternal(providerInfo.authority,provider);
+        export.saveDualToFolder(android.provider.DocumentsContract.buildTreeDocumentUri(providerInfo.authority,"root"));flush();
+        assertEquals(2,provider.files.size());
+        for(File saved:provider.files.values()) {
+            String expected=saved.getName().contains("المتكامل")?com.smartstock.data.Backup.sha256(export.lastDual.plus.file):com.smartstock.data.Backup.sha256(export.lastDual.images.file);
+            assertEquals(expected,com.smartstock.data.Backup.sha256(saved));
+        }
+        shot(export,"22_dual_export_default_actions");exports.pause().stop().destroy();
+    }
+    @Test public void photoFirstImportAlsoPairsPlusWorkbook() throws Exception {
+        File first=imageResource("partial.xlsx",false),second=imageResource("plus_reordered.xlsx",false);
+        Uri uri=androidx.core.content.FileProvider.getUriForFile(ctx,ctx.getPackageName()+".files",first);
+        ActivityController<ImportActivity> controller=Robolectric.buildActivity(ImportActivity.class,new Intent(Intent.ACTION_VIEW,uri).putExtra(ImportActivity.EXTRA_DUAL,true)).setup();flush();
+        ImportActivity activity=controller.get();activity.attachPartner(androidx.core.content.FileProvider.getUriForFile(ctx,ctx.getPackageName()+".files",second));flush();assertNotNull(activity.partnerResult);assertTrue(activity.dualRequested);controller.pause().stop().destroy();
+    }
+    @Test public void captureFlashCancelArePhysicallyLeftToRightUnderArabicRtl() throws Exception {
+        ActivityController<ProductCameraActivity> controller=Robolectric.buildActivity(ProductCameraActivity.class).create();ProductCameraActivity camera=controller.get();
+        View root=camera.getWindow().getDecorView();root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(2400,View.MeasureSpec.EXACTLY));root.layout(0,0,1080,2400);
+        assertTrue(camera.shutter.getLeft()<camera.flash.getLeft());assertTrue(camera.flash.getLeft()<camera.cancel.getLeft());assertTrue(camera.shutter.getMinHeight()>=Ui.dp(camera,72));
+        shot(camera,"23_camera_left_hand_capture_rtl");controller.destroy();
+    }
+    public static class PairedExportProvider extends android.provider.DocumentsProvider {
+        final java.util.Map<String,File> files=new java.util.LinkedHashMap<>();
+        public boolean onCreate(){return true;}
+        public android.database.Cursor queryRoots(String[] projection){
+            android.database.MatrixCursor cursor=new android.database.MatrixCursor(new String[]{"root_id","document_id","title","flags"});cursor.addRow(new Object[]{"root","root","Test documents",android.provider.DocumentsContract.Root.FLAG_SUPPORTS_CREATE});return cursor;
+        }
+        public android.database.Cursor queryDocument(String id,String[] projection){
+            android.database.MatrixCursor cursor=new android.database.MatrixCursor(new String[]{"document_id","_display_name","mime_type","flags","_size"});File file=files.get(id);
+            cursor.addRow(new Object[]{id,file==null?"root":file.getName(),file==null?android.provider.DocumentsContract.Document.MIME_TYPE_DIR:ExportActivity.XLSX,
+                file==null?android.provider.DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE:android.provider.DocumentsContract.Document.FLAG_SUPPORTS_WRITE|android.provider.DocumentsContract.Document.FLAG_SUPPORTS_DELETE,file==null?0:file.length()});return cursor;
+        }
+        public android.database.Cursor queryChildDocuments(String parent,String[] projection,String sort){return new android.database.MatrixCursor(new String[]{"document_id","_display_name","mime_type","flags","_size"});}
+        public String createDocument(String parent,String mime,String name)throws java.io.FileNotFoundException {
+            File dir=new File(getContext().getCacheDir(),"paired_saf");dir.mkdirs();String id=java.util.UUID.randomUUID().toString();files.put(id,new File(dir,name));return id;
+        }
+        public android.os.ParcelFileDescriptor openDocument(String id,String mode,android.os.CancellationSignal signal)throws java.io.FileNotFoundException {
+            File file=files.get(id);if(file==null)throw new java.io.FileNotFoundException(id);
+            return android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.parseMode(mode));
+        }
+        public void deleteDocument(String id){File file=files.remove(id);if(file!=null)file.delete();}
+        public boolean isChildDocument(String parent,String child){return "root".equals(parent)&&files.containsKey(child);}
+    }
 }

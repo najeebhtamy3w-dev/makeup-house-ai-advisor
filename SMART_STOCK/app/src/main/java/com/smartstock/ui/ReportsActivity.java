@@ -99,6 +99,7 @@ public class ReportsActivity extends BaseActivity {
     static String typeLabel(String t) {
         switch (t) {
             case "ADD": return "إضافة كمية";
+            case "PHOTO": return "حفظ صورة فقط";
             case "CORRECT": return "تصحيح";
             case "UNDO": return "تراجع";
             default: return t;

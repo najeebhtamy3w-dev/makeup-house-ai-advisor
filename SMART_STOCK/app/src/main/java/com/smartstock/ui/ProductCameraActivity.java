@@ -34,7 +34,7 @@ public class ProductCameraActivity extends BaseActivity {
     ProcessCameraProvider provider;
     File output;
     boolean taking, starting;
-    MaterialButton flash, shutter;
+    MaterialButton flash, shutter, cancel;
     SeekBar zoom, exposure;
 
     @Override protected void onCreate(Bundle b){
@@ -50,10 +50,14 @@ public class ProductCameraActivity extends BaseActivity {
         exposure=new SeekBar(this);exposure.setEnabled(false);
         controls.addView(Ui.text(this,"الإضاءة",13,R.color.card,false));controls.addView(exposure);
         LinearLayout bar=Ui.hbox(this);
+        // Physical order must stay CAPTURE — FLASH — CANCEL even under Arabic RTL.
+        bar.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_LTR);
         shutter=Ui.button(this,"التقاط",Ui.Style.PRIMARY,R.drawable.ic_camera,v->take());shutter.setEnabled(false);
         flash=Ui.button(this,"فلاش: مغلق",Ui.Style.GOLD,R.drawable.ic_flash,v->toggleFlash());flash.setEnabled(false);
+        shutter.setMinHeight(Ui.dp(this,72));
         bar.addView(shutter,Ui.weight(1));bar.addView(flash,Ui.weight(1));
-        bar.addView(Ui.button(this,"إلغاء",Ui.Style.OUTLINE,R.drawable.ic_close,v->finish()),Ui.weight(1));
+        cancel=Ui.button(this,"إلغاء",Ui.Style.OUTLINE,R.drawable.ic_close,v->finish());
+        bar.addView(cancel,Ui.weight(1));
         controls.addView(bar);
         root.addView(controls,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT,Gravity.BOTTOM));
         setContentView(root);applyInsets(root);

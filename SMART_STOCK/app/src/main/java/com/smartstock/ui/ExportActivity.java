@@ -38,23 +38,18 @@ public class ExportActivity extends BaseActivity {
     TextInputLayout nameField;
     TextView status;
     Workflows.ExportReport last;
-    ActivityResultLauncher<String> create, createDual;
-    java.io.File dualArchive;
+    ActivityResultLauncher<String> create;
+    ActivityResultLauncher<Uri> chooseFolder;
+    boolean dualMode;
+    Workflows.DualExportReport lastDual;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        createDual = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
-            if (uri == null || dualArchive == null) return;
-            java.io.File ready = dualArchive;
-            Bg.work(this, () -> {
-                try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) { if (out == null) throw new java.io.IOException("تعذر فتح الوجهة"); Workflows.copyTo(ready, out); }
-                return true;
-            }, ok -> Ui.info(this, "تم حفظ الملفين", "تحتوي الحزمة على ملف الصور وملف المتكامل بلاس من لقطة جرد واحدة."), null);
-        });
+        chooseFolder = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::saveDualToFolder);
         create = registerForActivityResult(new ActivityResultContracts.CreateDocument(XLSX), this::saveTo);
-        content = scaffold("تصدير ملف Excel", true);
+        content = scaffold("تصدير Excel", true);
         long sid = getIntent().getLongExtra(EXTRA_SESSION, activeSessionId());
-        Bg.db(this, () -> new Object[]{repo.session(sid), repo.stats(sid)}, r -> {
+        Bg.db(this, () -> new Object[]{repo.session(sid), repo.stats(sid), com.smartstock.data.DualWorkbook.exists(repo, sid)}, r -> {
             session = (Models.Session) r[0];
             if (session == null) { finish(); return; }
             if (session.isMerged()) {
@@ -63,6 +58,7 @@ public class ExportActivity extends BaseActivity {
                         .setCancelable(false).setPositiveButton("حسنًا", (d, w) -> finish()).show();
                 return;
             }
+            dualMode = (Boolean) r[2];
             render((Models.Stats) r[1]);
         }, null);
     }
@@ -89,26 +85,83 @@ public class ExportActivity extends BaseActivity {
         content.addView(nameField, Ui.matchWrap(this, 12));
         status = Ui.text(this, "", 14, R.color.success, false);
         content.addView(status, Ui.matchWrap(this, 8));
-        Bg.db(this, () -> com.smartstock.data.DualWorkbook.exists(repo, session.id), dual -> {
-            if (dual) content.addView(Ui.button(this, "تصدير الملفين معًا (حزمة ZIP)", Ui.Style.SUCCESS, R.drawable.ic_export, v -> {
-                Ui.Progress p = Ui.progress(this, "جاري تصدير الملفين والتحقق منهما…");
-                Bg.work(this, () -> {
-                    Workflows.DualExportReport reports = Workflows.exportDualVerified(this, session.id);
-                    java.io.File zip = new java.io.File(getCacheDir(), "dual_" + java.util.UUID.randomUUID() + ".zip");
-                    try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(zip))) {
-                        java.io.File[] files = {reports.images.file, reports.plus.file};
-                        String[] names = {"SMART_STOCK_WITH_IMAGES.xlsx", "SMART_STOCK_WITHOUT_IMAGES.xlsx"};
-                        for (int i = 0; i < files.length; i++) {
-                            out.putNextEntry(new java.util.zip.ZipEntry(names[i]));
-                            try (java.io.InputStream in = new java.io.FileInputStream(files[i])) { byte[] data = new byte[65536]; int n; while ((n = in.read(data)) != -1) out.write(data, 0, n); }
-                            out.closeEntry();
-                        }
-                    } return zip;
-                }, zip -> { p.dismiss(); dualArchive = zip; createDual.launch("SMART_STOCK_DUAL_EXPORT.zip"); }, e -> { p.dismiss(); Ui.error(this, e); });
-            }), Ui.matchWrap(this, 10));
+        if (dualMode) {
+            status.setText("جلسة واحدة • ملفان بالكميات والتكاليف والإجماليات والتواريخ نفسها • الصور في ملف تصوير المنتجات فقط");
+            content.addView(Ui.button(this, "حفظ الملفين في مجلد واحد", Ui.Style.PRIMARY, R.drawable.ic_save,
+                v -> prepareDual(() -> chooseFolder.launch(null))), Ui.matchWrap(this, 10));
+            content.addView(Ui.button(this, "مشاركة ملفي Excel معًا", Ui.Style.OUTLINE, R.drawable.ic_share,
+                v -> prepareDual(this::shareDual)), Ui.matchWrap(this, 6));
+        } else {
+            content.addView(Ui.button(this, "حفظ في ذاكرة الهاتف", Ui.Style.PRIMARY, R.drawable.ic_save, v -> prepare(() -> create.launch(fileName()))), Ui.matchWrap(this, 10));
+            content.addView(Ui.button(this, "مشاركة عبر التطبيقات", Ui.Style.OUTLINE, R.drawable.ic_share, v -> prepare(() -> share(this, last.file, fileName(), XLSX))), Ui.matchWrap(this, 6));
+        }
+    }
+
+    void prepareDual(Runnable next) {
+        Ui.Progress progress = Ui.progress(this, "جاري إنشاء الملفين من لقطة جرد واحدة والتحقق منهما…");
+        Bg.work(this, () -> Workflows.exportDualVerified(this, session.id), pair -> {
+            progress.dismiss(); lastDual = pair;
+            status.setText("✓ تم التحقق من الملفين: " + pair.plus.rows + " صنف — الكمية " + Num.qty(pair.plus.sumQty) + " — الإجمالي " + Num.money(pair.plus.sumValue) + " متطابقان");
+            next.run();
+        }, e -> { progress.dismiss(); Ui.error(this, e); });
+    }
+
+    String[] dualNames() {
+        String base = fileName().replaceAll("(?i)\\.xlsx$", "") + "_" + java.util.UUID.randomUUID().toString().substring(0, 8);
+        return new String[]{base + "_المتكامل_بلاس.xlsx", base + "_مع_صور_المنتجات.xlsx"};
+    }
+
+    void saveDualToFolder(Uri tree) {
+        if (tree == null) return;
+        if (lastDual == null) { prepareDual(() -> saveDualToFolder(tree)); return; }
+        Workflows.DualExportReport pair = lastDual;
+        String[] names = dualNames();
+        Ui.Progress progress = Ui.progress(this, "جاري حفظ ملفي Excel…");
+        Bg.work(this, () -> {
+            Uri parent = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, android.provider.DocumentsContract.getTreeDocumentId(tree));
+            java.util.List<Uri> created = new java.util.ArrayList<>();
+            try {
+                File[] files = {pair.plus.file, pair.images.file};
+                for (int i = 0; i < files.length; i++) {
+                    Uri document = android.provider.DocumentsContract.createDocument(getContentResolver(), parent, XLSX, names[i]);
+                    if (document == null) throw new java.io.IOException("تعذر إنشاء ملف Excel");
+                    created.add(document);
+                    try (OutputStream out = getContentResolver().openOutputStream(document, "w")) {
+                        if (out == null) throw new java.io.IOException("تعذر فتح الملف للكتابة");
+                        Workflows.copyTo(files[i], out);
+                    }
+                }
+                return true;
+            } catch (Exception failure) {
+                boolean cleaned = true;
+                for (Uri partial : created) try { cleaned &= android.provider.DocumentsContract.deleteDocument(getContentResolver(), partial); } catch (Exception e) { cleaned = false; }
+                throw new java.io.IOException(cleaned ? "لم يكتمل حفظ الملفين؛ أعد المحاولة. لم تُعدل الملفات الأصلية." : "لم يكتمل الحفظ وقد توجد ملفات جديدة غير مكتملة في المجلد. أعد المحاولة.", failure);
+            }
+        }, ok -> {
+            progress.dismiss();
+            Ui.info(this, "تم حفظ الملفين", names[0] + "\n" + names[1] + "\n\nالكميات مشتركة؛ الصور مضمنة في ملف تصوير المنتجات فقط.");
+        }, e -> { progress.dismiss(); Ui.error(this, e); });
+    }
+
+    void shareDual() {
+        Workflows.DualExportReport pair = lastDual; if (pair == null) return;
+        String[] names = dualNames();
+        Bg.work(this, () -> {
+            File dir = new File(getCacheDir(), "share");dir.mkdirs();
+            File[] sources = {pair.plus.file, pair.images.file};
+            java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+            for (int i = 0; i < sources.length; i++) {
+                File file = new File(dir, names[i]);Backup.copyFile(sources[i], file);
+                uris.add(FileProvider.getUriForFile(this, getPackageName() + ".files", file));
+            }
+            return uris;
+        }, uris -> {
+            Intent intent = new Intent(Intent.ACTION_SEND_MULTIPLE).setType(XLSX)
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            android.content.ClipData clip = android.content.ClipData.newRawUri("ملفا Excel", uris.get(0));
+            clip.addItem(new android.content.ClipData.Item(uris.get(1)));intent.setClipData(clip);
+            startActivity(Intent.createChooser(intent, "مشاركة ملفي الجرد"));
         }, null);
-        content.addView(Ui.button(this, "حفظ في ذاكرة الهاتف", Ui.Style.PRIMARY, R.drawable.ic_save, v -> prepare(() -> create.launch(fileName()))), Ui.matchWrap(this, 10));
-        content.addView(Ui.button(this, "مشاركة عبر التطبيقات", Ui.Style.OUTLINE, R.drawable.ic_share, v -> prepare(() -> share(this, last.file, fileName(), XLSX))), Ui.matchWrap(this, 6));
     }
 
     String fileName() {

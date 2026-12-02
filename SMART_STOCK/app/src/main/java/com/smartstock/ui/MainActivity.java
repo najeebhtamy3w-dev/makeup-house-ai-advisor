@@ -23,6 +23,7 @@ public class MainActivity extends BaseActivity {
 
     LinearLayout statsBox;
     ActivityResultLauncher<String[]> pickXlsx;
+    boolean importDual;
 
     static final String[] XLSX_TYPES = {
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -30,8 +31,10 @@ public class MainActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        importDual = b != null && b.getBoolean("import_dual", false);
         pickXlsx = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-            if (uri != null) startActivity(new Intent(this, ImportActivity.class).setData(uri));
+            if (uri != null) startActivity(new Intent(this, ImportActivity.class).setData(uri).putExtra(ImportActivity.EXTRA_DUAL, importDual));
+            importDual = false;
         });
         LinearLayout c = scaffold(getString(R.string.app_full_name), false);
         toolbar.setTitle("SMART STOCK — الجرد الذكي");
@@ -143,7 +146,16 @@ public class MainActivity extends BaseActivity {
     }
 
     void importExcel() {
-        pickXlsx.launch(XLSX_TYPES);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("طريقة استيراد Excel")
+            .setItems(new String[]{"جرد بملفين: المتكامل بلاس + تصوير المنتجات", "استيراد ملف واحد"}, (dialog, choice) -> {
+                importDual = choice == 0;
+                pickXlsx.launch(XLSX_TYPES);
+            }).setNegativeButton("إلغاء", null).show();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);state.putBoolean("import_dual", importDual);
     }
 
     void needSession(Class<?> cls) {

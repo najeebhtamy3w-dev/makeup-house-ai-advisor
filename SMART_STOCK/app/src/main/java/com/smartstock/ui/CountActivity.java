@@ -402,6 +402,7 @@ public class CountActivity extends BaseActivity {
     void updatePreview() {
         if (current == null) return;
         BigDecimal in = typedQty();
+        saveBtn.setText(in == null && pendingPhoto != null ? "حفظ الصورة فقط وجرد الصنف التالي" : "حفظ الكمية وجرد الصنف التالي");
         prevV.setText(Num.qty(current.qty));
         newV.setText(in == null ? "—" : Num.qty(in));
         BigDecimal after = in == null ? current.qty : current.qty.add(in);
@@ -441,6 +442,7 @@ public class CountActivity extends BaseActivity {
     void save() {
         if (current == null || saving || preparingPhoto) return;
         BigDecimal in = typedQty();
+        if (in == null && pendingPhoto != null) { doSave(null); return; }
         String err = Num.validateQty(in, session.allowDecimal);
         if (in == null) err = "أدخل الكمية الجديدة أولًا";
         if (err != null) { qty.setError(err); feedback(false); return; }
@@ -458,7 +460,8 @@ public class CountActivity extends BaseActivity {
         String token = pendingToken;
         java.io.File selectedPhoto = pendingPhoto;
         Bg.work(this, () -> selectedPhoto == null ? null : com.smartstock.data.ProductImages.prepareCamera(this, selectedPhoto, it.id, it.sessionId), prepared ->
-        Bg.db(this, () -> com.smartstock.data.ProductImages.save(repo, it.id, in, token, prepared), r -> {
+        Bg.db(this, () -> in == null ? com.smartstock.data.ProductImages.savePhotoOnly(repo, it.id, token, prepared)
+            : com.smartstock.data.ProductImages.save(repo, it.id, in, token, prepared), r -> {
             saving = false;
             saveBtn.setEnabled(true);
             switch (r.kind) {
@@ -514,7 +517,7 @@ public class CountActivity extends BaseActivity {
         }, bitmap -> {
             preparingPhoto = false;
             if (generation != photoGeneration || pendingPhoto != file) { if (bitmap != null) bitmap.recycle(); return; }
-            productPhoto.setImageBitmap(bitmap); photoStatus.setText("صورة جديدة • بانتظار الحفظ");
+            productPhoto.setImageBitmap(bitmap); photoStatus.setText("صورة جديدة • بانتظار الحفظ");updatePreview();
         }, e -> { preparingPhoto = false; photoStatus.setText("الصورة غير صالحة • أعد التصوير"); Ui.error(this, e); });
     }
 

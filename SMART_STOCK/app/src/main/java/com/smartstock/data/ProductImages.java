@@ -92,6 +92,22 @@ public final class ProductImages {
             db.setTransactionSuccessful();return r;
         }finally{db.endTransaction();}
     }
+    /** Reuses the same transactional image/count coordinator without changing quantity or counted state. */
+    public static Models.SaveResult savePhotoOnly(Repository repo,long itemId,String token,Record photo) {
+        if (photo == null) throw new IllegalArgumentException("الصورة الجديدة مطلوبة");
+        SQLiteDatabase db=repo.db();db.beginTransaction();try {
+            Models.Item before=repo.item(itemId);
+            if (before == null) throw new IllegalArgumentException("الصنف غير موجود");
+            Models.SaveResult result=save(repo,itemId,BigDecimal.ZERO,token,photo);
+            if(result.kind!=Models.SaveResult.Kind.OK)return result;
+            ContentValues item=new ContentValues();item.put("counted",before.counted?1:0);
+            db.update("items",item,"id=?",new String[]{""+itemId});
+            ContentValues op=new ContentValues();op.put("type","PHOTO");
+            db.update("ops",op,"id=?",new String[]{""+result.op.id});
+            result.item.counted=before.counted;result.op.type="PHOTO";
+            db.setTransactionSuccessful();return result;
+        }finally{db.endTransaction();}
+    }
     static void undo(SQLiteDatabase db,long opId,long itemId){try(Cursor c=db.rawQuery("SELECT previous_id FROM image_operations WHERE op_id=?",new String[]{""+opId})){if(c.moveToFirst())point(db,itemId,c.isNull(0)?null:c.getString(0));}}
     public static final String VALID_SQL = "EXISTS(SELECT 1 FROM current_images x JOIN product_images p ON p.id=x.image_id WHERE x.item_id=items.id AND p.status IN ('IMPORTED_VALID','CAPTURED_VALID','REPLACED_VALID'))";
     public static String report(Repository repo,long sid) {

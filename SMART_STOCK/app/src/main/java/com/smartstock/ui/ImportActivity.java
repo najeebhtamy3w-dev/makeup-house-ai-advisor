@@ -40,6 +40,9 @@ import java.util.Locale;
  */
 public class ImportActivity extends BaseActivity {
 
+    public static final String EXTRA_DUAL = "dual_excel_import";
+    boolean dualRequested;
+    String partnerFileName = "";
     LinearLayout content;
     File staged;
     String fileName = "ملف.xlsx";
@@ -54,20 +57,8 @@ public class ImportActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        partnerPicker = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
-            if (uri == null) return;
-            Ui.Progress progress = Ui.progress(this, "جاري التحقق من ملف المتكامل بلاس…");
-            Bg.work(this, () -> {
-                try (InputStream in = getContentResolver().openInputStream(uri)) { partnerStaged = Workflows.stage(this, in); }
-                com.smartstock.data.Repository.MergeInput read = Workflows.readForMerge(partnerStaged, displayName(uri), new ArrayList<>());
-                XlsxImporter.Result plus = read.result;
-                plus.images = com.smartstock.images.WorkbookImages.extract(partnerStaged, plus.sheetPath, -1,
-                    com.smartstock.data.ProductImages.rows(plus), com.smartstock.data.ProductImages.store(this), com.smartstock.data.ProductImages.VALIDATOR, null);
-                com.smartstock.images.WorkbookImages.requireImageFree(partnerStaged);
-                com.smartstock.data.DualWorkbook.validate(result, plus);
-                return plus;
-            }, plus -> { progress.dismiss(); partnerResult = plus; summary(); }, e -> { progress.dismiss(); partnerResult = null; Ui.error(this, e); });
-        });
+        dualRequested = getIntent().getBooleanExtra(EXTRA_DUAL, false);
+        partnerPicker = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), this::attachPartner);
         content = scaffold("استيراد ملف Excel", true);
         Uri uri = incomingUri(getIntent());
         if (uri == null) { Ui.info(this, "استيراد", "لم يتم تحديد ملف."); finish(); return; }
@@ -82,6 +73,48 @@ public class ImportActivity extends BaseActivity {
             pkg = new XlsxPackage(staged, Workflows.PARSER);
             return pkg.defaultSheet();
         }, s -> { p.dismiss(); if (s != null) chooseSheet(s); else askSheet(); }, e -> { p.dismiss(); fail(e); });
+    }
+
+    void attachPartner(Uri uri) {
+        if (uri == null || result == null) return;
+        Ui.Progress progress = Ui.progress(this, "جاري مطابقة ملفي الجرد…");
+        Bg.work(this, () -> {
+            File candidate;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new java.io.IOException("تعذر فتح الملف الثاني");
+                candidate = Workflows.stage(this, in);
+            }
+            try {
+                Repository.MergeInput read = Workflows.readForMerge(candidate, displayName(uri), new ArrayList<>());
+                XlsxImporter.Result second = read.result;
+                second.images = com.smartstock.images.WorkbookImages.extract(candidate, second.sheetPath,
+                    com.smartstock.data.ProductImages.column(second.headers), com.smartstock.data.ProductImages.rows(second),
+                    com.smartstock.data.ProductImages.store(this), com.smartstock.data.ProductImages.VALIDATOR, null);
+                acceptPartner(candidate, second, displayName(uri));
+                return true;
+            } catch (Exception e) { candidate.delete(); throw e; }
+        }, ok -> { progress.dismiss(); summary(); }, e -> { progress.dismiss(); Ui.error(this, e); });
+    }
+
+    /** Normalizes either selection order onto the existing photo-template + Plus-template engine. */
+    void acceptPartner(File candidate, XlsxImporter.Result second, String secondName) throws Exception {
+        boolean firstPhotos = com.smartstock.data.ProductImages.column(result.headers) >= 0;
+        boolean secondPhotos = com.smartstock.data.ProductImages.column(second.headers) >= 0;
+        if (firstPhotos == secondPhotos) throw new java.io.IOException(firstPhotos ? "اختر ملف المتكامل بلاس دون عمود الصور" : "اختر ملف تصوير المنتجات الذي يحتوي على عمود تصوير المنتج");
+        XlsxImporter.Result photos = firstPhotos ? result : second;
+        XlsxImporter.Result plus = firstPhotos ? second : result;
+        com.smartstock.images.WorkbookImages.requireImageFree(firstPhotos ? candidate : staged);
+        com.smartstock.data.DualWorkbook.validate(photos, plus);
+        // Commit UI references only after successful verification; keep a previously valid pair on failure.
+        if (firstPhotos) {
+            if (partnerStaged != null && !partnerStaged.equals(candidate)) partnerStaged.delete();
+            partnerStaged = candidate;partnerResult = second;partnerFileName = secondName;
+        } else {
+            partnerStaged = staged;partnerResult = result;partnerFileName = fileName;
+            staged = candidate;result = second;fileName = secondName;
+            if (pkg != null) { pkg.close();pkg = null; }
+        }
+        dualRequested = true;
     }
 
     static Uri incomingUri(Intent i) {
@@ -194,6 +227,17 @@ public class ImportActivity extends BaseActivity {
 
     void summary() {
         content.removeAllViews();
+        boolean photosSelected = com.smartstock.data.ProductImages.column(result.headers) >= 0;
+        boolean paired = partnerResult != null && partnerStaged != null;
+        com.google.android.material.card.MaterialCardView pairCard = Ui.card(this);
+        LinearLayout pairBox = Ui.box(pairCard);
+        pairBox.addView(Ui.text(this, "جلسة واحدة • ملفان متزامنان", 18, R.color.navy, true));
+        pairBox.addView(Ui.text(this, "أدخل كمية الصنف وصورته مرة واحدة. عند الحفظ والتصدير تحصل على ملف المتكامل بلاس دون صور وملف آخر بالكميات نفسها مع الصور.", 14, R.color.text, false));
+        pairBox.addView(Ui.kv(this, "ملف المتكامل بلاس", photosSelected ? (paired ? partnerFileName : "بانتظار اختيار الملف") : fileName, false));
+        pairBox.addView(Ui.kv(this, "ملف تصوير المنتجات", photosSelected ? fileName : "بانتظار اختيار الملف", false));
+        pairBox.addView(Ui.button(this, paired ? "✓ الملفان متطابقان • تغيير ملف المتكامل بلاس" : (photosSelected ? "اختر ملف المتكامل بلاس دون صور" : "اختر ملف تصوير المنتجات"), Ui.Style.OUTLINE,
+            R.drawable.ic_import, v -> partnerPicker.launch(new String[]{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})), Ui.matchWrap(this, 8));
+        content.addView(pairCard, Ui.matchWrap(this, 8));
         com.google.android.material.card.MaterialCardView card = Ui.card(this);
         LinearLayout box = Ui.box(card);
         box.addView(Ui.text(this, "ملخص الاستيراد", 18, R.color.navy, true));
@@ -213,10 +257,6 @@ public class ImportActivity extends BaseActivity {
             content.addView(w, Ui.matchWrap(this, 12));
         }
 
-        if (com.smartstock.data.ProductImages.column(result.headers) >= 0) {
-            content.addView(Ui.button(this, partnerResult == null ? "إرفاق ملف المتكامل بلاس للجرد المزدوج" : "✓ الملفان متطابقان • تغيير ملف المتكامل بلاس", Ui.Style.OUTLINE,
-                R.drawable.ic_import, v -> partnerPicker.launch(new String[]{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})), Ui.matchWrap(this, 10));
-        }
         com.google.android.material.card.MaterialCardView form = Ui.card(this);
         LinearLayout fb = Ui.box(form);
         fb.addView(Ui.text(this, "بيانات جلسة الجرد", 16, R.color.navy, true));
@@ -237,7 +277,8 @@ public class ImportActivity extends BaseActivity {
         fb.addView(dec, Ui.matchWrap(this, 8));
         content.addView(form, Ui.matchWrap(this, 12));
 
-        content.addView(Ui.button(this, "بدء الجرد", Ui.Style.SUCCESS, R.drawable.ic_check, v -> {
+        com.google.android.material.button.MaterialButton start = Ui.button(this, paired ? "بدء الجرد المشترك للملفين" : "بدء الجرد", Ui.Style.SUCCESS, R.drawable.ic_check, v -> {
+            if (dualRequested && (partnerResult == null || partnerStaged == null)) { Ui.info(this, "الملف الثاني مطلوب", "اختر الملف الآخر أولًا لبدء جلسة مشتركة للملفين."); return; }
             String n = Ui.edit(name).getText().toString().trim();
             if (n.isEmpty()) { Ui.edit(name).setError("اكتب اسم الجلسة"); return; }
             Repository.SessionDraft d = new Repository.SessionDraft();
@@ -249,7 +290,9 @@ public class ImportActivity extends BaseActivity {
             d.fileName = fileName;
             d.partnerStaged = partnerStaged; d.partnerResult = partnerResult;
             create(d);
-        }), Ui.matchWrap(this, 14));
+        });
+        start.setEnabled(!dualRequested || paired);
+        content.addView(start, Ui.matchWrap(this, 14));
         content.addView(Ui.button(this, "إلغاء", Ui.Style.OUTLINE, 0, v -> finish()), Ui.matchWrap(this, 4));
     }
 
@@ -280,6 +323,7 @@ public class ImportActivity extends BaseActivity {
         if (pkg != null) pkg.close();
         if (staged != null) //noinspection ResultOfMethodCallIgnored
             staged.delete();
+        if (partnerStaged != null) partnerStaged.delete();
     }
 
     @Override protected void onDestroy() {
