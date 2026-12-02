@@ -152,6 +152,12 @@ public final class Backup {
                 if (!c.moveToFirst() || !"ok".equalsIgnoreCase(c.getString(0))) throw new IOException("قاعدة البيانات داخل النسخة تالفة");
             }
             if (sdb.getVersion() >= 5) {
+                try (Cursor templates = sdb.rawQuery("SELECT source_file FROM dual_workbooks", null)) {
+                    while (templates.moveToNext()) {
+                        String path = templates.getString(0);
+                        if (!path.startsWith("sources/") || path.contains("..") || !new File(dir, path).exists()) throw new IOException("ملف المتكامل بلاس الأصلي مفقود من النسخة");
+                    }
+                }
                 try (Cursor images = sdb.rawQuery("SELECT local,thumbnail,sha FROM product_images WHERE local IS NOT NULL", null)) {
                     while (images.moveToNext()) {
                         String local = images.getString(0), thumb = images.getString(1);

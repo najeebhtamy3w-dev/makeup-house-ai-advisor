@@ -492,12 +492,7 @@ public class CountActivity extends BaseActivity {
         preparingPhoto = true;
         Bg.work(this, () -> {
             com.smartstock.images.WorkbookImages.validate(file, com.smartstock.data.ProductImages.VALIDATOR);
-            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
-            o.inJustDecodeBounds = true; android.graphics.BitmapFactory.decodeFile(file.getPath(), o);
-            int size = Math.max(o.outWidth, o.outHeight); o.inSampleSize = 1;
-            while (size / o.inSampleSize > 256) o.inSampleSize *= 2;
-            o.inJustDecodeBounds = false;
-            return android.graphics.BitmapFactory.decodeFile(file.getPath(), o);
+            return com.smartstock.data.ProductImages.decodePreview(file, 256);
         }, bitmap -> {
             preparingPhoto = false;
             if (generation != photoGeneration || pendingPhoto != file) { if (bitmap != null) bitmap.recycle(); return; }

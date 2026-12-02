@@ -56,8 +56,11 @@ public class ImageWorkflowTest {
         XlsxImporter.Result again=read(Workflows.exportVerified(ctx,second).file);assertEquals(80,again.images.valid.size());
         for(int row:exported.images.valid.keySet())assertEquals(exported.images.valid.get(row).sha256,again.images.valid.get(row).sha256);
         File backup=File.createTempFile("backup_",".zip",ctx.getCacheDir());try(OutputStream os=new FileOutputStream(backup)){Backup.create(ctx,os,"1.4.0-dev");}
-        Backup.Plan plan=Backup.validate(ctx,backup);Backup.apply(ctx,plan,"1.4.0-dev");repo=new Repository(Db.get(ctx));
-        ProductImages.Record restored=ProductImages.current(repo,items.get(0).id);assertNotNull(restored);assertNotNull(ProductImages.preview(ctx,restored));assertTrue(DualWorkbook.exists(repo,sid));
+        Backup.Plan plan=Backup.validate(ctx,backup);
+        // Only the disposable Robolectric app data is cleared; the validated restore plan is separate.
+        Db.reset();ctx.deleteDatabase(Db.NAME);Backup.deleteTree(ProductImages.store(ctx));
+        Backup.apply(ctx,plan,"1.4.0-dev");repo=new Repository(Db.get(ctx));
+        ProductImages.Record restored=ProductImages.current(repo,items.get(0).id);assertNotNull(restored);assertNotNull(ProductImages.preview(ctx,restored));assertTrue(DualWorkbook.exists(repo,sid));assertTrue(new File(ctx.getFilesDir(),restored.local).exists());assertEquals(restored.sha,Backup.sha256(new File(ctx.getFilesDir(),restored.local)));
     }
     @Test public void replacementUndoDuplicateAndCorrectionPreserveOriginal()throws Exception {
         long sid=session();List<Models.Item> items=new ArrayList<>();repo.forEach(sid,null,null,items::add);Models.Item it=items.get(0);ProductImages.Record old=ProductImages.current(repo,it.id);

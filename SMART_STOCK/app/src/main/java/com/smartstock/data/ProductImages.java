@@ -54,7 +54,7 @@ public final class ProductImages {
         Map<Integer,Long> ids=new HashMap<>();repo.forEach(sid,null,null,it->ids.put(it.rowNum,it.id));Set<Integer> pointed=new HashSet<>();
         for(WorkbookImages.Image im:index.images){Long id=ids.get(im.row);if(id==null)continue;
             Record r=new Record();r.id=im.id;r.itemId=id;r.sessionId=sid;r.origin=im.origin;r.status=im.status.name();r.sha=im.sha256;r.mime=im.mime;r.width=im.width;r.height=im.height;r.workbook=im.workbook;r.sheet=im.worksheet;r.row=im.row;r.anchor=im.anchor;r.relationship=im.relationship;r.createdAt=im.importedAt;
-            if(im.file!=null){r.local="images/"+im.file.getName();r.thumbnail=thumbnail(c,im.file,r.sha);}
+            if(im.file!=null){r.local="images/"+im.file.getName();}
             // Retain conflict metadata without choosing a valid photo arbitrarily.
             if(pointed.add(im.row))insert(repo.db(),r);
         }
@@ -67,12 +67,19 @@ public final class ProductImages {
     }
     static String thumbnail(Context c,File file,String sha)throws IOException {
         File out=new File(store(c),sha+"_thumb.jpg");if(!out.exists()){
-            BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeFile(file.getPath(),o);int w=o.outWidth,h=o.outHeight;
-            o.inJustDecodeBounds=false;o.inSampleSize=1;while(Math.max(w,h)/o.inSampleSize>256)o.inSampleSize*=2;
-            Bitmap b=BitmapFactory.decodeFile(file.getPath(),o);if(b==null)throw new IOException("تعذر إنشاء معاينة الصورة");
+            Bitmap b=decodePreview(file,256);
             File tmp=File.createTempFile("thumb_",".part",store(c));try(FileOutputStream s=new FileOutputStream(tmp)){if(!b.compress(Bitmap.CompressFormat.JPEG,85,s))throw new IOException("فشل حفظ المعاينة");s.getFD().sync();}finally{b.recycle();}
             if(!tmp.renameTo(out)){tmp.delete();throw new IOException("فشل اعتماد المعاينة");}
         }return "images/"+out.getName();
+    }
+    public static Bitmap decodePreview(File file,int limit)throws IOException {
+        BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeFile(file.getPath(),o);
+        if(o.outWidth<1||o.outHeight<1||(long)o.outWidth*o.outHeight>40_000_000L)throw new IOException("الصورة غير صالحة");
+        int size=Math.max(o.outWidth,o.outHeight);o.inJustDecodeBounds=false;o.inSampleSize=1;while(size/o.inSampleSize>limit)o.inSampleSize*=2;
+        Bitmap b=BitmapFactory.decodeFile(file.getPath(),o);if(b==null)throw new IOException("تعذر إنشاء معاينة الصورة");
+        int orientation=1;try{orientation=new android.media.ExifInterface(file.getPath()).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION,1);}catch(IOException ignored){}
+        Matrix matrix=new Matrix();switch(orientation){case 2:matrix.setScale(-1,1);break;case 3:matrix.setRotate(180);break;case 4:matrix.setScale(1,-1);break;case 5:matrix.setRotate(90);matrix.postScale(-1,1);break;case 6:matrix.setRotate(90);break;case 7:matrix.setRotate(-90);matrix.postScale(-1,1);break;case 8:matrix.setRotate(-90);break;default:return b;}
+        Bitmap rotated=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),matrix,true);if(rotated!=b)b.recycle();return rotated;
     }
     public static Models.SaveResult save(Repository repo,long itemId,BigDecimal qty,String token,Record photo){
         if(photo==null)return repo.addCount(itemId,qty,token);
@@ -98,8 +105,12 @@ public final class ProductImages {
     }
     private static final LruCache<String,Bitmap> CACHE=new LruCache<String,Bitmap>(8*1024*1024){protected int sizeOf(String k,Bitmap b){return b.getAllocationByteCount();}};
     public static Bitmap preview(Context c,Record r)throws IOException {
-        if(r==null||!r.valid()||r.thumbnail==null)return null;Bitmap b=CACHE.get(r.thumbnail);if(b!=null)return b;
-        File f=new File(c.getFilesDir(),r.thumbnail);BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeFile(f.getPath(),o);if(o.outWidth>512||o.outHeight>512)throw new IOException("معاينة غير صالحة");
-        b=BitmapFactory.decodeFile(f.getPath());if(b==null)throw new IOException("الصورة غير صالحة");CACHE.put(r.thumbnail,b);return b;
+        if(r==null||!r.valid()||r.local==null)return null;
+        String thumb=r.thumbnail==null?"images/"+r.sha+"_thumb.jpg":r.thumbnail;
+        Bitmap b=CACHE.get(thumb);if(b!=null)return b;
+        File f=new File(c.getFilesDir(),thumb);
+        if(!f.exists())f=new File(c.getFilesDir(),thumbnail(c,new File(c.getFilesDir(),r.local),r.sha));
+        BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeFile(f.getPath(),o);if(o.outWidth>512||o.outHeight>512)throw new IOException("معاينة غير صالحة");
+        b=BitmapFactory.decodeFile(f.getPath());if(b==null)throw new IOException("الصورة غير صالحة");CACHE.put(thumb,b);return b;
     }
 }

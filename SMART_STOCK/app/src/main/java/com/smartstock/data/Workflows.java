@@ -81,8 +81,10 @@ public final class Workflows {
             Repository repo = new Repository(Db.get(c));
             long sid = repo.createSession(d, r, summaryText(r, d.fileName), p);
             if (r.images != null) ProductImages.importIndex(c, repo, sid, r.images);
-            if (d.partnerStaged != null && d.partnerResult != null)
+            if (d.partnerStaged != null && d.partnerResult != null) {
+                com.smartstock.images.WorkbookImages.requireImageFree(d.partnerStaged);
                 DualWorkbook.attach(c, repo, sid, d.partnerStaged, d.partnerResult, DualWorkbook.validate(r, d.partnerResult));
+            }
             db.setTransactionSuccessful();
             return sid;
         } catch (Exception e) {
@@ -207,6 +209,7 @@ public final class Workflows {
                 new java.util.HashSet<>(), ProductImages.store(c), ProductImages.VALIDATOR, null);
             if (!check.images.isEmpty() || !check.complete()) throw new IOException("ملف المتكامل بلاس يحتوي على صور");
         }
+        com.smartstock.images.WorkbookImages.requireImageFree(out.plus.file);
         if (out.images.sumQty.compareTo(out.plus.sumQty) != 0 || out.images.sumValue.compareTo(out.plus.sumValue) != 0)
             throw new IOException("عدم تطابق إجماليات الملفين");
         return out;

@@ -153,6 +153,19 @@ public final class WorkbookImages {
     }
     static final class UnsupportedImageException extends IOException {}
 
+    /** Plus workbook boundary: no image parts, image types or image relationships in any sheet. */
+    public static void requireImageFree(File workbook)throws Exception {
+        try(Package p=new Package(workbook)) {
+            for(Element type:elements(p.xml("[Content_Types].xml"),"Default"))if(type.getAttribute("ContentType").startsWith("image/"))throw new IOException("Plus template declares image content");
+            for(Element type:elements(p.xml("[Content_Types].xml"),"Override"))if(type.getAttribute("ContentType").startsWith("image/"))throw new IOException("Plus template declares image content");
+            Enumeration<? extends ZipEntry> entries=p.zip.entries();while(entries.hasMoreElements()) {
+                ZipEntry entry=entries.nextElement();String name=entry.getName();String lower=name.toLowerCase(Locale.ROOT);
+                if(!entry.isDirectory()&&(lower.startsWith("xl/media/")||lower.contains("richdata/")||lower.endsWith("cellimages.xml")))throw new IOException("Plus template contains image structures");
+                if(lower.endsWith(".rels"))for(Element rel:elements(p.xml(name),"Relationship"))if(rel.getAttribute("Type").endsWith("/image"))throw new IOException("Plus template contains image references");
+            }
+        }
+    }
+
     /** row/column are Excel one-based/zero-based respectively; only approved product rows are eligible. */
     public static Index extract(File workbook,String sheet,int column,Set<Integer> rows,File store,Validator validator,Progress progress)throws Exception {
         if(!store.isDirectory()&&!store.mkdirs())throw new IOException("Image storage unavailable");

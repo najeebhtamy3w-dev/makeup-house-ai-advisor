@@ -49,3 +49,25 @@ if __name__=='__main__':
     if '--performance' in sys.argv:
         for count,images in [(100,100),(1000,1000),(4328,1000),(10000,100),(50000,100)]:
             book(count,images,root/f'perf_{count}.xlsx')
+def one_span(p):
+    key='xl/drawings/drawing1.xml';d=ET.fromstring(p[key]);d[0].find('x:ext',ns).set('cy','20000000');p[key]=ET.tostring(d)
+mutate('one_span.xlsx',one_span)
+def two_span(p):
+    anchors(p,'two');key='xl/drawings/drawing1.xml';d=ET.fromstring(p[key]);d[0].find('x:to/x:row',ns).text='4';p[key]=ET.tostring(d)
+mutate('two_span.xlsx',two_span)
+def unsupported(p):
+    data=BytesIO();PIL.new('RGB',(64,64),'red').save(data,format='GIF');p['xl/media/image1.png']=data.getvalue()
+mutate('gif.xlsx',unsupported)
+def wrong_type(p):
+    key='[Content_Types].xml';d=ET.fromstring(p[key]);
+    for e in d:
+        if e.attrib.get('Extension')=='png':e.set('ContentType','image/jpeg')
+    p[key]=ET.tostring(d)
+mutate('wrong_type.xlsx',wrong_type)
+def jpeg(p):
+    data=BytesIO();PIL.new('RGB',(64,64),'blue').save(data,format='JPEG');p['xl/media/image1.png']=data.getvalue()
+    key='[Content_Types].xml';d=ET.fromstring(p[key]);ET.SubElement(d,'{http://schemas.openxmlformats.org/package/2006/content-types}Override',{'PartName':'/xl/media/image1.png','ContentType':'image/jpeg'});p[key]=ET.tostring(d)
+mutate('jpeg.xlsx',jpeg)
+def doctype(p):
+    key='xl/worksheets/sheet1.xml';p[key]=b'<!DOCTYPE worksheet [<!ENTITY blocked SYSTEM "file:///unavailable-external-resource">]>'+p[key]
+mutate('doctype.xlsx',doctype)

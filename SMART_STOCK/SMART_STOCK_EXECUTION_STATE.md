@@ -1,12 +1,39 @@
-# SMART STOCK V1.4.0 DEV — execution state
+# SMART STOCK V1.4.0 DEV — حالة الاستئناف
 
-- Branch: smart-stock/feature/dual-excel-product-photography
-- Stable reference: origin/ccr-73d515d5-9p4p8f (unchanged)
-- Authorization: V1.2, updated by V1.5. Extend existing architecture only.
-- Recovered 6 production data classes and 4 data tests byte-for-byte from tracked V1.3.0 source ZIP. They were absent from tracked source; global ignore patterns hide data directories, so explicit add is required.
-- Implemented initial OOXML image boundary in images/WorkbookImages.java; host Java compilation passed using java com.sun.tools.javac.Main -source 17 -target 17. Functional tests pending at this checkpoint.
-- Existing extension seams: Workflows.createSession/exportVerified; ImportActivity.readAll/summary; CountActivity.show/buildUi/doSave; Repository.addCount/undo; Backup.create/validate/apply; ReportsActivity; ItemsActivity.
-- Existing ML Kit scanner, accounting, PDF engine and Gradle/AGP/dependencies unchanged.
-- Local Android build blocked: Android SDK absent; Gradle distribution download failed (Network is unreachable). No final APK built. JVM checks do not establish Android build/runtime correctness.
-- Pending: image integration, dual import/export, camera, transactional references/undo, backup/reports, acceptance tests, Android build, device verification.
-- DEVICE VERIFIED: no. OWNER ACCEPTED: no. INTEGRATION APPROVED: no. No merge authorized.
+الحالة: توسعة برمجية محفوظة، غير جاهزة للتسليم النهائي.
+
+- التفويض الحالي: V1.5، مع المتطلبات السابقة المتاحة V1.2. لم يُقدَّم النص الكامل لـV1.0/V1.1/V1.3/V1.4 في هذه الجولة، فلا يُدَّعى التحقق من تفاصيل لم تُعرض.
+- الفرع المرجعي لم يتغير: ccr-73d515d5-9p4p8f — e8fd8ec6efe01002b2f5f1f4ba895adec067b906.
+- فرع التطوير: smart-stock/feature/dual-excel-product-photography.
+- مسودة مراجعة فقط: https://github.com/najeebhtamy3w-dev/makeup-house-ai-advisor/pull/11 — لا دمج.
+- هوية التطبيق: com.smartstock.dev، الاسم SMART STOCK DEV — الجرد الذكي، الإصدار 1.4.0-dev. إعدادات Gradle Wrapper/AGP/SDK والتبعيات الأصلية بقيت كما هي، مع إضافة موارد الاختبارات فقط. مفتاح التوقيع الأصلي لم يتغير.
+
+## المنجز في المصدر
+
+1. استعادة ستة كلاسات بيانات وأربعة اختبارات من ZIP المصدر V1.3.0، تطابق بايتًا ببايت عند الاستعادة. كانت غير متتبعة بسبب ignore عام لمجلدات data؛ أُضيفت صراحة إلى git.
+2. استيراد الصور القياسية والتحقق منها، حفظ الأصل بـSHA-256، وكشف الصور غير المدعومة والربط غير المحسوم.
+3. توسعة ImportActivity وWorkflows للاستيراد المزدوج، وDualWorkbook لقالب ثانٍ مرتبط بالسجل نفسه، مع مطابقة هوية الصنف الكاملة.
+4. معاينة داخل بطاقة الكمية، تحميل عند الطلب، ومنع تسرب نتيجة تحميل صورة إلى صنف آخر. تصوير خلفي CameraX منفصل عن ScanActivity دون معرض.
+5. ProductImages يمتد فوق Repository.addCount، وحفظ المراجع مع سجل العمليات، وإرجاع الصورة السابقة عند undo. لا حذف للصورة السابقة عند الاستبدال.
+6. ترحيل قاعدة البيانات 4→5 إضافة فقط، وتوسعة Backup لملفات الصور ومراجعها وقالب المتكامل.
+7. التصدير المزدوج يستهلك لقطة كميات واحدة، ويعيد استعمال XlsxExporter وExportVerifier. تصوير صنف مضاف يستخدم صف الإلحاق الفعلي. ملف المتكامل يفحص كامل الحزمة لمنع أي محتوى صور.
+8. فلاتر الصور وتقرير الاكتمال، دون إدخال صور في PDF أو تعديل محرك الباركود أو الحسابات.
+9. إعادة استخدام XmlTokens نفسه عند إدراج drawing بتدفق، ونقل cleanReader دون تغيير سلوكه إلى الأداة المشتركة؛ XlsxPackage يفوض القراءة إليها.
+
+## الأدلة المنفذة
+
+- TEST PASSED: 184 تحققًا على حدود الصور OOXML وJVM؛ نتائج وسيناريوهات محددة في تقارير delivery/v1.4.0-dev.
+- TEST PASSED: مطابقة هويات الصفوف مع إعادة ترتيب/باركود مكرر/غياب باركود/رفض الالتباس.
+- TEST PASSED: openpyxl مستقل يثبت 60→80→80 وربط الصف/العمود وبصمات 55 صورة غير معدلة.
+- TEST PASSED محدود: فحص صياغة 57 ملف Java فقط؛ ليس Android compilation.
+- PERFORMANCE: فحص وتصدير صور اصطناعية صغيرة حتى 50000 صنف/100 صورة، و1000 صنف/1000 صورة. قياسات مضيف JVM فقط، لا اجتياز أداء الهاتف.
+
+## العوائق والخطوة التالية
+
+- BUILD PASSED: لا. Android SDK غير موجود محليًا، وتنزيل Gradle فشل بـNetwork is unreachable، حتى عند تجربة وسيط الشبكة للعملية فقط. لا تغيير في إصدارات أدوات البناء.
+- أُضيف workflow معزول لاختبارات Android وبناء داخلي تشخيصي. تحقق الاتصال أعاد workflow_runs فارغة للـpush والـpull_request؛ لم يبدأ تشغيل مسجل ولم يُستنتج سبب غير مثبت.
+- اختبارات الانحدار الأصلية وImageWorkflowTest: مضافة/محفوظة لكن لم تُنفذ على الحالة المدمجة؛ يلزم تشغيلها ثم إصلاح أي إخفاق قبل APK التسليم.
+- الخطوة التالية المحددة: تشغيل .github/workflows/smart-stock-dev-validation.yml على فرع التطوير في بيئة Android صالحة، فحص compilation ثم Robolectric، ثم بناء تشخيصي. لا تكرر الاستعادة أو اختبارات المضيف الناجحة إلا إذا تغيرت ملفاتها.
+- لا APK نهائي؛ لا لقطات فعلية؛ لا DEVICE VERIFIED؛ لا OWNER ACCEPTED؛ لا INTEGRATION APPROVED؛ لا اختبار فعلي داخل المتكامل بلاس.
+- بوابات المعاينة والكاميرا والحفظ والمعاملات والتصدير المزدوج والنسخ الاحتياطي وZERO REGRESSION ما زالت غير متحققة تشغيليًا. وجود الكود واختبارات غير منفذة لا يعادل اجتيازها.
+- Rich Data وصور الخلية الحديثة غير مدعومة وظيفيًا. التعارضات غير المحسومة تمنع تصدير صور كامل؛ الأصل محفوظ. لا تُسقط هذه القيود في التقرير النهائي.

@@ -63,6 +63,7 @@ public class ImportActivity extends BaseActivity {
                 XlsxImporter.Result plus = read.result;
                 plus.images = com.smartstock.images.WorkbookImages.extract(partnerStaged, plus.sheetPath, -1,
                     com.smartstock.data.ProductImages.rows(plus), com.smartstock.data.ProductImages.store(this), com.smartstock.data.ProductImages.VALIDATOR, null);
+                com.smartstock.images.WorkbookImages.requireImageFree(partnerStaged);
                 com.smartstock.data.DualWorkbook.validate(result, plus);
                 return plus;
             }, plus -> { progress.dismiss(); partnerResult = plus; summary(); }, e -> { progress.dismiss(); partnerResult = null; Ui.error(this, e); });
