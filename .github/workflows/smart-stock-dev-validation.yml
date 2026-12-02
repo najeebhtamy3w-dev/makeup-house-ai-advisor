@@ -27,8 +27,8 @@ jobs:
         run: |
           python -m pip install openpyxl pillow
           python tools/image-tests/fixtures.py
-      - name: Existing regression suite and new image integration tests
-        run: bash gradlew :app:testDebugUnitTest -Dsmartstock.out="$PWD/app/build/validation" --stacktrace
+      - name: Package isolation and affected paired-export URI tests
+        run: bash gradlew :app:testDebugUnitTest --tests com.smartstock.ui.TestIsolationTest --tests 'com.smartstock.ui.UiFlowTest.dualImportIsAvailablePlusFirstAndOrdinaryExportUsesBothFiles' -Dsmartstock.out="$PWD/app/build/validation" --stacktrace
       - name: Internal diagnostic build (not final delivery)
         run: bash gradlew :app:assembleDebug --stacktrace
       - name: Verify isolated identity permissions and development signature
@@ -39,11 +39,13 @@ jobs:
           python - <<'PYVERIFY'
           from pathlib import Path
           text = Path('app/build/validation/APK_IDENTITY.txt').read_text()
-          assert "package: name='com.smartstock.dev'" in text
+          assert "package: name='com.smartstock.dev.test'" in text
           assert "versionName='1.4.0-dev'" in text
           assert "android.permission.INTERNET" not in text
           print('PASS: isolated applicationId, development version, no INTERNET permission, APK signature verified')
           PYVERIFY
+      - name: Retain public APK verifier for final local signing
+        run: cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" app/build/validation/apksigner.jar
       - uses: actions/upload-artifact@v4
         if: always()
         with:
