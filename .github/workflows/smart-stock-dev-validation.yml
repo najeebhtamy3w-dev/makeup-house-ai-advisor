@@ -21,6 +21,10 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install original SDK level
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Generate synthetic image fixtures
+        run: |
+          python -m pip install openpyxl pillow
+          python tools/image-tests/fixtures.py
       - name: Existing regression suite and new image integration tests
         run: bash gradlew :app:testDebugUnitTest --stacktrace
       - name: Internal diagnostic build (not final delivery)

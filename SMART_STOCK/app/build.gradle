@@ -48,6 +48,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    sourceSets { test.resources.srcDir "../tools/image-tests/generated" }
+
     testOptions {
         unitTests.includeAndroidResources = true
         unitTests.all {

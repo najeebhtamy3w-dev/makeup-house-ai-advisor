@@ -18,6 +18,7 @@ def book(count,images,path):
             im=Image(root/f'p{i%110}.png');im.width=im.height=60;s.add_image(im,f'J{i+2}')
     b.save(path)
 book(100,60,root/'partial.xlsx');book(100,0,root/'empty.xlsx');book(100,100,root/'full.xlsx')
+b=openpyxl.load_workbook(root/'empty.xlsx');s=b.active;s.delete_cols(10);b.save(root/'plus.xlsx')
 def mutate(name,fn):
     with ZipFile(root/'partial.xlsx') as z: parts={n:z.read(n) for n in z.namelist()}
     fn(parts)
