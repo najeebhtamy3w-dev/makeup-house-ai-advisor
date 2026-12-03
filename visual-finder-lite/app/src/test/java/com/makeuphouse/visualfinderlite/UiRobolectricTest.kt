@@ -216,7 +216,17 @@ class UiRobolectricTest {
     }
 
     @Test fun lensButton_withGoogleApp_sharesPhotoToLens() {
-        shadowOf(app.packageManager).installPackage(android.content.pm.PackageInfo().apply { packageName = "com.google.android.googlequicksearchbox" })
+        val google = "com.google.android.googlequicksearchbox"
+        val pm = shadowOf(app.packageManager)
+        val application = android.content.pm.ApplicationInfo().apply { packageName = google; enabled = true }
+        pm.installPackage(android.content.pm.PackageInfo().apply { packageName = google; applicationInfo = application })
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/jpeg").setPackage(google)
+        pm.addResolveInfoForIntent(send, android.content.pm.ResolveInfo().apply {
+            isDefault = true
+            activityInfo = android.content.pm.ActivityInfo().apply {
+                packageName = google; name = "$google.Lens"; applicationInfo = application; enabled = true; exported = true
+            }
+        })
         online()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val vm = withImage(sc)
@@ -251,12 +261,18 @@ class UiRobolectricTest {
                 val i = shadowOf(a).nextStartedActivity
                 assertEquals(SearchActivity::class.java.name, i.component!!.className)
                 assertEquals("https://images.google.com/", i.getStringExtra("url"))
-                assertTrue(i.getStringExtra("hint")!!.contains("instagram"))
+                assertEquals("google", i.getStringExtra("mode"))
+                assertTrue(i.getBooleanExtra("prepared", false))
                 ActivityScenario.launch<SearchActivity>(i).use { s2 ->
+                    lateinit var browser: WebView
+                    s2.onActivity { sa -> browser = sa.findViewById(R.id.web) }
+                    waitFor { shadowOf(browser).lastLoadedUrl == "https://images.google.com/" }
                     s2.onActivity { sa ->
                         val web = sa.findViewById<WebView>(R.id.web)
                         assertEquals("https://images.google.com/", shadowOf(web).lastLoadedUrl)
                         assertEquals(View.VISIBLE, sa.findViewById<View>(R.id.banner).visibility)
+                        assertEquals(View.VISIBLE, sa.findViewById<View>(R.id.btnLensPhone).visibility)
+                        assertTrue(web.settings.userAgentString.contains("X11; Linux x86_64"))
                         var got: Array<Uri>? = null
                         val params = object : WebChromeClient.FileChooserParams() {
                             override fun getMode() = MODE_OPEN; override fun getAcceptTypes() = arrayOf("image/*")
