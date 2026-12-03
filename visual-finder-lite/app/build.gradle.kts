@@ -17,6 +17,7 @@ val engStoreFile = sp("storeFile", "VFL_KEYSTORE")?.let { file(it) }?.takeIf { i
 android {
     namespace = "com.makeuphouse.visualfinderlite"
     compileSdk = 36
+    testBuildType = "fieldDebug"
 
     defaultConfig {
         applicationId = "com.makeuphouse.visualfinderlite"

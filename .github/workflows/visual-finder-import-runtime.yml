@@ -2,7 +2,7 @@ name: Visual Finder import runtime gate
 on:
   push:
     branches: [development/visual-finder-lite-v2-excel-workflow]
-    paths: ['visual-finder-lite/app/src/androidTest/**', '.github/workflows/visual-finder-import-runtime.yml']
+    paths: ['visual-finder-lite/app/build.gradle.kts', 'visual-finder-lite/app/src/main/**', 'visual-finder-lite/app/src/androidTest/**', '.github/workflows/visual-finder-import-runtime.yml']
 permissions:
   contents: read
 jobs:
