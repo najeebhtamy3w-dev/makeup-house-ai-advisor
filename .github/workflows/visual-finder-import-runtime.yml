@@ -61,16 +61,16 @@ jobs:
           ./gradlew -Pvfl.standaloneFix=true assembleFieldDebug --stacktrace
           mkdir -p "../v21-delivery"
           src=$(find app/build/outputs/apk/fieldDebug -name '*.apk' -print -quit)
-          apk="../v21-delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.1-DEBUG.apk"
+          apk="../v21-delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.1-DEBUG-FIX1.apk"
           cp "$src" "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee ../v21-delivery/signature.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > ../v21-delivery/badging.txt
-          grep -q "package: name='com.makeuphouse.visualfinderlite.v21debug' versionCode='10'" ../v21-delivery/badging.txt
+          grep -q "package: name='com.makeuphouse.visualfinderlite.v21debug.fix1' versionCode='11'" ../v21-delivery/badging.txt
           grep -qx "native-code: 'arm64-v8a'" ../v21-delivery/badging.txt
           (cd ../v21-delivery && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.package_s22.outcome == 'success' }}
         with:
-          name: Visual-Finder-Lite-V2.1-Debug
+          name: Visual-Finder-Lite-V2.1-Debug-Fix1
           path: v21-delivery/
           if-no-files-found: error

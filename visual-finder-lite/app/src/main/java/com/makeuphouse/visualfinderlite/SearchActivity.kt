@@ -66,6 +66,8 @@ class SearchActivity : ComponentActivity() {
     private lateinit var errorBox: View
     private lateinit var pageProgress: ProgressBar
     private var downloadingImage = false
+    private var touchX=0f
+    private var touchY=0f
     private var pendingImage: Uri? = null       // manual mode: image to auto-attach once
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var lensPhone: Button
@@ -116,6 +118,7 @@ class SearchActivity : ComponentActivity() {
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
         web.setDownloadListener(Downloads())
+        web.setOnTouchListener{_,event->if(event.actionMasked==android.view.MotionEvent.ACTION_DOWN){touchX=event.x;touchY=event.y};false}
         web.setOnLongClickListener { onLongPress() }
 
         findViewById<Button>(R.id.navBack).setOnClickListener { goBack() }
@@ -309,6 +312,29 @@ class SearchActivity : ComponentActivity() {
 
     private fun onLongPress(): Boolean {
         val hit=web.hitTestResult
+        if(com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.isGooglePage(web.url.orEmpty())){
+            val x=(touchX/web.width.coerceAtLeast(1)).coerceIn(0f,1f)
+            val y=(touchY/web.height.coerceAtLeast(1)).coerceIn(0f,1f)
+            web.evaluateJavascript(com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.contextScript(x,y)){raw->
+                runCatching{
+                    val encoded=org.json.JSONTokener(raw).nextValue() as? String?:return@runCatching
+                    val data=org.json.JSONObject(encoded)
+                    val links=mutableListOf(data.optString("src"),hit.extra.orEmpty())
+                    val list=data.optJSONArray("links")
+                    if(list!=null)for(i in 0 until list.length())links.add(list.optString(i))
+                    val original=com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.original(links)
+                    if(original!=null)download(original)
+                    else {
+                        val preview=data.optString("src").takeIf{it.startsWith("https://")||it.startsWith("data:image/")}
+                        AlertDialog.Builder(this).setTitle("الصورة الأصلية غير متاحة من هذه النتيجة")
+                            .setMessage("افتح معاينة النتيجة ثم اضغط مطوّلًا على الصورة الكبيرة، أو شارك الصورة من تطبيق Google إلى الباحث البصري. المعاينة الحالية قد تكون مصغّرة.")
+                            .setPositiveButton("إغلاق",null)
+                            .apply{if(preview!=null)setNeutralButton("استخدام المعاينة الحالية"){_,_->download(preview)}}.show()
+                    }
+                }.onFailure{Toast.makeText(this,"تعذر تحديد الصورة؛ افتح معاينتها ثم أعد المحاولة",Toast.LENGTH_LONG).show()}
+            }
+            return true
+        }
         when(hit.type){
             WebView.HitTestResult.IMAGE_TYPE -> download(hit.extra?:return false)
             WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
@@ -394,7 +420,7 @@ class SearchActivity : ComponentActivity() {
             temporary?.delete()
             downloadingImage = false
             r.onSuccess { saved ->
-                if (forProduct) { Toast.makeText(this@SearchActivity, "أُضيفت للمقارنة. اضغط حفظ Excel بعد التأكد.", Toast.LENGTH_LONG).show(); setResult(RESULT_OK); finish(); return@onSuccess }
+                if (forProduct) { Toast.makeText(this@SearchActivity, "أُضيفت للمقارنة. اضغط اعتماد وحفظ بعد التأكد.", Toast.LENGTH_LONG).show(); setResult(RESULT_OK); finish(); return@onSuccess }
                 Toast.makeText(this@SearchActivity, R.string.dl_done, Toast.LENGTH_LONG).show()
                 showBanner(getString(R.string.dl_done) + "  •  " + getString(R.string.dl_view) + " ›") {
                     try {
@@ -410,7 +436,7 @@ class SearchActivity : ComponentActivity() {
                     else -> R.string.dl_failed
                 }
                 val dialog = AlertDialog.Builder(this@SearchActivity)
-                if (forProduct) dialog.setMessage("تعذّر تنزيل هذه الصورة. اضغط مطوّلًا على الصورة المعروضة ثم اختر «استخدام للصنف». وإذا سبق تنزيلها، ارجع للصنف واختر «إضافة نتيجة منزّلة للصورة الجديدة».")
+                if (forProduct) dialog.setMessage("تعذّر تنزيل هذه الصورة. اضغط مطوّلًا على الصورة المعروضة ثم اختر «استخدام للصنف». وإذا سبق تنزيلها، ارجع للصنف واختر «من المعرض أسفل الصورة الجديدة».")
                     .setNeutralButton("العودة للصنف"){_,_->finish()}
                 else dialog.setMessage(msg)
                 dialog.setPositiveButton(android.R.string.ok, null).show()

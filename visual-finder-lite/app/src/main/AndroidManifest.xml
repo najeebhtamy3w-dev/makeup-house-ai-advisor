@@ -42,6 +42,14 @@
         </activity>
 
         <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".GoogleResultActivity" android:exported="true" android:label="استخدام الصورة في الباحث البصري">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <activity android:name=".ExcelActivity" android:exported="false" />
         <activity android:name=".BarcodeScanActivity" android:exported="false" />
 

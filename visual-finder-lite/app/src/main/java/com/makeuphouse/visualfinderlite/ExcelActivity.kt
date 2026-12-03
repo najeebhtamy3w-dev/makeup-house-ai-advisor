@@ -58,7 +58,7 @@ class ExcelActivity : ComponentActivity() {
     private val pickFileReference=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->
         receivePickedImage(uri, ProductImageInput.FILE_REFERENCE)
     }
-    private val pickDownloaded=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->
+    private val pickDownloaded=registerForActivityResult(ActivityResultContracts.PickVisualMedia()){ uri->
         receivePickedImage(uri, ProductImageInput.DOWNLOADED_RESULT)
     }
     private val searchResult=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){ result->
@@ -78,7 +78,7 @@ class ExcelActivity : ComponentActivity() {
         when(input){
             ProductImageInput.GALLERY_REFERENCE -> pickGalleryReference.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             ProductImageInput.FILE_REFERENCE -> pickFileReference.launch(arrayOf("image/*"))
-            ProductImageInput.DOWNLOADED_RESULT -> pickDownloaded.launch(arrayOf("image/*"))
+            ProductImageInput.DOWNLOADED_RESULT -> pickDownloaded.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
     private val scanner=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){ result->
@@ -311,7 +311,10 @@ class ExcelActivity : ComponentActivity() {
             }
             val selected=p.candidate?:p.approved
             val candidateBox=imagePanel(pair,if(p.approved!=null&&p.candidate==null)"الصورة المعتمدة" else "الصورة الجديدة",selected?.let(::File))
-            candidateBox.addView(actionView("استيراد نتيجة البحث"){chooseImage(p,ProductImageInput.DOWNLOADED_RESULT)})
+            candidateBox.addView(actionView("من المعرض"){chooseImage(p,ProductImageInput.DOWNLOADED_RESULT)}.apply{
+                setCompoundDrawablesRelativeWithIntrinsicBounds(android.R.drawable.ic_menu_gallery,0,0,0)
+                contentDescription="من المعرض إلى الصورة الجديدة"
+            })
             if(p.referencePhoto!=null&&original?.absolutePath==p.referencePhoto)text("الصورة الأصلية المعروضة: مرجع محلي للمقارنة. ملف Excel الأصلي لا يتغير.")
             if(original==null&&p.original!=null)text("تعذرت معاينة الأصلية؛ تبقى محفوظة في المصدر.")
             if(pendingExport!=null)button("استكمال حفظ نسخة Excel"){launchExportPicker()}
@@ -486,6 +489,8 @@ class ExcelActivity : ComponentActivity() {
                 }
             }
             try {
+                val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
+                com.makeuphouse.visualfinderlite.lens.GoogleReturn.remember(this@ExcelActivity,token)
                 startActivity(GoogleLens.shareIntent(uri(prepared)))
                 message(getString(R.string.google_result_instructions))
             } catch (_: android.content.ActivityNotFoundException) {
