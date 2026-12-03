@@ -43,8 +43,8 @@ class ImportRuntimeTest {
  if(!ok){device.dumpWindowHierarchy(java.io.File(app.getExternalFilesDir(null),"import-failure.xml"));device.takeScreenshot(java.io.File(app.getExternalFilesDir(null),"import-failure.png"))}
  assertTrue("Import never reached first product",ok);step("FIRST_PRODUCT_SHOWN")
  device.pressBack()
- assertTrue("Saved session was not listed",device.wait(Until.hasObject(By.textContains("منتجات_اختبار.xlsx — تصدير بلاس")),20000))
- device.findObject(By.textContains("منتجات_اختبار.xlsx — تصدير بلاس")).click()
+ assertTrue("Saved session was not listed",device.wait(Until.hasObject(By.textContains("تصدير بلاس • صف")),20000))
+ device.findObject(By.textContains("تصدير بلاس • صف")).click()
  assertTrue("Saved session did not reopen",device.wait(Until.hasObject(By.textContains("إجمالي 4328")),20000))
  step("SAVED_SESSION_REOPENED")
  }
