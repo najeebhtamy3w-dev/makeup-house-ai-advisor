@@ -34,7 +34,7 @@ class HomeActivity:ComponentActivity(){
         fun button(label:String,style:Int=R.style.Btn_Outline,action:()->Unit):Button{
             return Button(this,null,0,style).apply{text=label;isAllCaps=false;setOnClickListener{action()};body.addView(this,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(12)})}
         }
-        button("استيراد ملف Excel",R.style.Btn_Primary){openExcel(import=true)}
+        button("استيراد ملف Excel",R.style.Btn_Primary){openExcel(importing=true)}
         resume=button("استئناف جلسة العمل السابقة",R.style.Btn_Gold){session?.let{openExcel(it)}}.apply{isEnabled=false}
         progress=TextView(this).apply{text="جارٍ قراءة الجلسة السابقة…";gravity=android.view.Gravity.CENTER;setTextColor(getColor(R.color.charcoal_soft));body.addView(this)}
         button("إدارة جلسات العمل"){openExcel()}
@@ -68,7 +68,7 @@ class HomeActivity:ComponentActivity(){
             }catch(e:Exception){progress.text="تعذرت قراءة التقدم؛ افتح إدارة الجلسات للمحاولة";resume.isEnabled=false}
         }
     }
-    private fun openExcel(id:String?=null,import:Boolean=false,reports:Boolean=false){startActivity(Intent(this,ExcelActivity::class.java).putExtra("session",id).putExtra("import",import).putExtra("reports",reports))}
+    private fun openExcel(id:String?=null,importing:Boolean=false,reports:Boolean=false){startActivity(Intent(this,ExcelActivity::class.java).putExtra("session",id).putExtra("import",importing).putExtra("reports",reports))}
     private fun exit(){AlertDialog.Builder(this).setMessage(R.string.exit_confirm).setPositiveButton(R.string.exit_app){_,_->finish()}.setNegativeButton(R.string.exit_cancel,null).show()}
     private fun showError(e:Exception){AlertDialog.Builder(this).setTitle("تعذر فتح التقارير").setMessage(e.message?:"حاول مرة أخرى").setPositiveButton("إغلاق",null).show()}
     private fun dp(v:Int)=(v*resources.displayMetrics.density+0.5f).toInt()

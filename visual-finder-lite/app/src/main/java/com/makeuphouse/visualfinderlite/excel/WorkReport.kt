@@ -40,7 +40,7 @@ object WorkReport {
                     val status=when{p.approved!=null->if(p.original==null)"صورة مضافة"else "صورة مستبدلة";p.candidate!=null->"بانتظار الاعتماد";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم أعثر على صورة";else->"غير معالج"}
                     row(i+2,listOf(p.row.toString(),p.name,p.code,p.altCode,p.group,status,if(p.original!=null)"نعم"else "لا",if(p.approved!=null)"نعم"else "لا",p.approvedSource.orEmpty()))
                 }
-                out("</sheetData></worksheet>");zip.closeEntry();zip.finish();raw.fd.sync()
+                out("</sheetData></worksheet>");zip.closeEntry();zip.finish();raw.fd.sync();zip.close()
             }
             check(temp.renameTo(file)){"تعذر حفظ التقرير"}
         }finally{temp.delete()}
