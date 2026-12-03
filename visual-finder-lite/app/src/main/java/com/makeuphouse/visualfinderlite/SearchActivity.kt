@@ -52,6 +52,7 @@ class SearchActivity : ComponentActivity() {
     private lateinit var banner: TextView
     private lateinit var errorBox: View
     private lateinit var pageProgress: ProgressBar
+    private var downloadingImage = false
     private var pendingImage: Uri? = null       // manual mode: image to auto-attach once
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var ua: String   // read on the main thread only
@@ -154,10 +155,7 @@ class SearchActivity : ComponentActivity() {
         val hit = web.hitTestResult
         val url = hit.extra ?: return false
         if (hit.type == WebView.HitTestResult.IMAGE_TYPE || hit.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.dl_title).setMessage(R.string.dl_message)
-                .setPositiveButton(R.string.dl_menu_save) { _, _ -> download(url) }
-                .setNegativeButton(R.string.dl_cancel, null).show()
+            download(url)
             return true
         }
         return false
@@ -167,7 +165,9 @@ class SearchActivity : ComponentActivity() {
     private fun onNewWindow(url: String) {
         lifecycleScope.launch {
             val isImage = ImageSniffer.urlLooksLikeImage(url) || withContext(Dispatchers.IO) { headIsImage(url) }
-            if (isImage) {
+            if (isImage && intent.hasExtra("excelToken")) {
+                download(url)
+            } else if (isImage) {
                 AlertDialog.Builder(this@SearchActivity)
                     .setTitle(R.string.dl_title).setMessage(R.string.dl_message)
                     .setPositiveButton(R.string.dl_save) { _, _ -> download(url) }
@@ -190,15 +190,19 @@ class SearchActivity : ComponentActivity() {
     }.getOrDefault(false)
 
     private fun download(url: String) {
+        if (downloadingImage) return
         if (intent.hasExtra("excelToken")) {
             AlertDialog.Builder(this).setTitle("الصورة المختارة")
-                .setItems(arrayOf("استخدام الصورة للصنف الذي بدأ البحث", "حفظ في المعرض فقط", "إلغاء")) { _, choice ->
-                    if (choice < 2) performDownload(url, choice == 0)
-                }.show()
+                .setMessage("قارن الصورة مع صورة الصنف أولًا، ثم احفظها داخل نسخة Excel.")
+                .setPositiveButton("استخدام للصنف") { _, _ -> performDownload(url, true) }
+                .setNeutralButton("المعرض فقط") { _, _ -> performDownload(url, false) }
+                .setNegativeButton("إلغاء", null).show()
         } else performDownload(url, false)
     }
 
     private fun performDownload(url: String, forProduct: Boolean) {
+        if (downloadingImage) return
+        downloadingImage = true
         Toast.makeText(this, R.string.dl_in_progress, Toast.LENGTH_SHORT).show()
         val referer = web.url
         lifecycleScope.launch {
@@ -214,8 +218,9 @@ class SearchActivity : ComponentActivity() {
                 saved
             } }
             temporary?.delete()
+            downloadingImage = false
             r.onSuccess { saved ->
-                if (forProduct) { Toast.makeText(this@SearchActivity, "حُفظت كصورة مرشحة للصنف الأصلي؛ تحتاج اعتمادك", Toast.LENGTH_LONG).show(); finish(); return@onSuccess }
+                if (forProduct) { Toast.makeText(this@SearchActivity, "أُضيفت للمقارنة. اضغط حفظ Excel بعد التأكد.", Toast.LENGTH_LONG).show(); setResult(RESULT_OK); finish(); return@onSuccess }
                 Toast.makeText(this@SearchActivity, R.string.dl_done, Toast.LENGTH_LONG).show()
                 showBanner(getString(R.string.dl_done) + "  •  " + getString(R.string.dl_view) + " ›") {
                     try {
@@ -230,7 +235,11 @@ class SearchActivity : ComponentActivity() {
                     is ImageDownloader.Failure.Unsupported -> R.string.dl_unsupported
                     else -> R.string.dl_failed
                 }
-                AlertDialog.Builder(this@SearchActivity).setMessage(msg).setPositiveButton(android.R.string.ok, null).show()
+                val dialog = AlertDialog.Builder(this@SearchActivity)
+                if (forProduct) dialog.setMessage("تعذّر تنزيل هذه الصورة. اضغط مطوّلًا على الصورة المعروضة ثم اختر «استخدام للصنف». وإذا سبق حفظها في المعرض، ارجع للصنف واختر «من الملفات».")
+                    .setNeutralButton("العودة للصنف"){_,_->finish()}
+                else dialog.setMessage(msg)
+                dialog.setPositiveButton(android.R.string.ok, null).show()
             }
         }
     }

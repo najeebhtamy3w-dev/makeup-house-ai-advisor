@@ -50,6 +50,67 @@ class ExcelSessionTest {
         store.undo(s.id,2);assertNull(store.get(s.id,2).approved)
         XlsxPackage(store.export(s.id)).use{assertTrue(it.pictures(it.sheets[0]).isEmpty())};store.close()
     }
+    @Test fun excelSaveAffirmsComparisonAndExportsReplacementWithoutChangingSource(){
+        SessionStore(app).use{store->
+            val first=workbook()
+            val input=File(app.cacheDir,"photo_source.xlsx")
+            val original=image()
+            XlsxPackage(first).use{it.export(input,it.table(0,0),2,false,listOf(
+                XlsxPackage.Replacement(2,original,"png"),XlsxPackage.Replacement(3,original,"png")))}
+            val internal=store.copySource(Uri.fromFile(input))
+            val session=XlsxPackage(internal).use{store.create(internal,"photo_source.xlsx",it.table(0,0),0,1,-1,2,false)}
+            val replacement=File(app.cacheDir,"replacement.png").apply{
+                val bmp=Bitmap.createBitmap(60,80,Bitmap.Config.ARGB_8888)
+                bmp.eraseColor(0xffff0000.toInt());outputStream().use{bmp.compress(Bitmap.CompressFormat.PNG,100,it)};bmp.recycle()
+            }
+            store.receive(store.newRequest(session.id,2),Uri.fromFile(replacement),"تنزيل تجريبي")
+            val intent=android.content.Intent(app,ExcelActivity::class.java).putExtra("session",session.id)
+            androidx.test.core.app.ActivityScenario.launch<ExcelActivity>(intent).use{scenario->
+                fun walk(v:android.view.View):List<android.view.View> =
+                    if(v is android.view.ViewGroup)listOf(v)+(0 until v.childCount).flatMap{walk(v.getChildAt(it))} else listOf(v)
+                fun await(block:()->Boolean){
+                    val end=System.currentTimeMillis()+15000
+                    while(true){
+                        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                        if(block())return
+                        check(System.currentTimeMillis()<end){"Timed out waiting for Excel save flow"}
+                        Thread.sleep(40)
+                    }
+                }
+                var clicked=false
+                await {
+                    scenario.onActivity{a->
+                        val views=walk(a.window.decorView)
+                        val labels=views.filterIsInstance<android.widget.TextView>().map{it.text.toString()}
+                        val save=views.filterIsInstance<android.widget.Button>().firstOrNull{it.text.toString()=="حفظ Excel"}
+                        if(save!=null && labels.containsAll(listOf("الصورة الأصلية","الصورة الجديدة"))){
+                            save.performClick();clicked=true
+                        }
+                    }
+                    clicked
+                }
+                scenario.onActivity{
+                    org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
+                        .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+                }
+                var output:File?=null
+                await {
+                    output=File(store.root,session.id).listFiles()?.firstOrNull{it.name.startsWith("export_")&&it.extension=="xlsx"}
+                    output!=null
+                }
+                XlsxPackage(output!!).use{copy->
+                    val pictures=copy.pictures(copy.sheets.single()).associateBy{it.row}
+                    assertEquals(setOf(2,3),pictures.keys)
+                    assertArrayEquals(replacement.readBytes(),copy.read(pictures.getValue(2).media))
+                    assertArrayEquals(original.readBytes(),copy.read(pictures.getValue(3).media))
+                    assertEquals("00123",copy.table(0,0).products.first().cells[1])
+                }
+                assertEquals(session.hash,XlsxPackage.sha256(internal))
+                assertEquals(session.hash,XlsxPackage.sha256(input))
+            }
+        }
+    }
+
     @Test fun duplicateBarcodesFiltersAndCandidatesStayIsolatedBetweenSessions(){
         SessionStore(app).use{store->val a=create(store);val b=create(store)
             assertEquals(2,store.duplicateCount(store.get(a.id,2)))
