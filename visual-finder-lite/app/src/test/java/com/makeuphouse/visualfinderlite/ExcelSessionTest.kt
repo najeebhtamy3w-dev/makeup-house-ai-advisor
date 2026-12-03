@@ -50,7 +50,7 @@ class ExcelSessionTest {
         store.undo(s.id,2);assertNull(store.get(s.id,2).approved)
         XlsxPackage(store.export(s.id)).use{assertTrue(it.pictures(it.sheets[0]).isEmpty())};store.close()
     }
-    @Test fun excelSaveAffirmsComparisonAndExportsReplacementWithoutChangingSource(){
+    @Test fun approvalPersistsLocallyAndExplicitExportPreservesSourceAndOtherImages(){
         SessionStore(app).use{store->
             val first=workbook()
             val input=File(app.cacheDir,"photo_source.xlsx")
@@ -82,7 +82,7 @@ class ExcelSessionTest {
                     scenario.onActivity{a->
                         val views=walk(a.window.decorView)
                         val labels=views.filterIsInstance<android.widget.TextView>().map{it.text.toString()}
-                        val save=views.filterIsInstance<android.widget.Button>().firstOrNull{it.text.toString()=="حفظ Excel"}
+                        val save=views.filterIsInstance<android.widget.Button>().firstOrNull{it.text.toString()=="اعتماد وحفظ"}
                         if(save!=null && labels.containsAll(listOf("الصورة الأصلية","الصورة الجديدة"))){
                             save.performClick();clicked=true
                         }
@@ -92,6 +92,18 @@ class ExcelSessionTest {
                 scenario.onActivity{
                     org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
                         .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+                }
+                await { store.get(session.id,2).approved!=null }
+                assertFalse(File(store.root,session.id).listFiles().orEmpty().any{it.name.startsWith("export_")&&it.extension=="xlsx"})
+                var exportClicked=false
+                await {
+                    scenario.onActivity{a->
+                        val views=walk(a.window.decorView)
+                        if(views.filterIsInstance<android.widget.TextView>().any{it.text.toString()=="الصورة المعتمدة"}){
+                            views.filterIsInstance<android.widget.Button>().firstOrNull{it.text.toString()=="تصدير Excel"}?.let{it.performClick();exportClicked=true}
+                        }
+                    }
+                    exportClicked
                 }
                 var output:File?=null
                 await {
@@ -155,7 +167,7 @@ class ExcelSessionTest {
             val deadline=System.currentTimeMillis()+15000
             while(store.session(session.id).current!=3 && System.currentTimeMillis()<deadline){org.robolectric.shadows.ShadowLooper.idleMainLooper();Thread.sleep(40)}
             assertEquals(3,store.session(session.id).current)
-            scenario.recreate();waitButton("Google Images — بحث نصي")
+            scenario.recreate();waitButton("Google")
             scenario.onActivity{a->
                 val view=a.window.decorView
                 val bitmap=Bitmap.createBitmap(view.width.coerceAtLeast(1),view.height.coerceAtLeast(1),Bitmap.Config.ARGB_8888)
@@ -165,7 +177,11 @@ class ExcelSessionTest {
             }
             assertEquals(3,store.session(session.id).current)
             // Explicit home button exits only the workspace; durable session remains.
-            waitButton("الرئيسية").performClick()
+            scenario.onActivity { waitButton("أدوات الجلسة والخيارات المتقدمة").performClick() }
+            scenario.onActivity {
+                val dialog=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
+                buttons(dialog.window!!.decorView).single{it.text.toString()=="الرئيسية"}.performClick()
+            }
             assertEquals(3,store.session(session.id).current)
         };store.close()
     }
