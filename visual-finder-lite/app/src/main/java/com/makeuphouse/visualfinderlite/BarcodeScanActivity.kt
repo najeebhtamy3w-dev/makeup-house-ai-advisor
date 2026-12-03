@@ -100,7 +100,7 @@ class BarcodeScanActivity : ComponentActivity() {
     private fun createUi() {
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         viewfinder = PreviewView(this).apply {
-            scaleType = PreviewView.ScaleType.FILL_CENTER
+            scaleType = PreviewView.ScaleType.FIT_CENTER
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
             contentDescription = "معاينة الكاميرا"
             // CameraX maps the touch into sensor coordinates even after rotation/scale.
