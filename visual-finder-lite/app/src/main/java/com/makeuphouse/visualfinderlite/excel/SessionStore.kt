@@ -17,8 +17,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     val root = File(context.filesDir, "excel_sessions").apply { mkdirs() }
     override fun onConfigure(db:SQLiteDatabase){db.execSQL("PRAGMA synchronous=FULL")}
     private fun syncDirectory(dir:File){
-        val fd=android.system.Os.open(dir.absolutePath,android.system.OsConstants.O_RDONLY,0)
-        try{android.system.Os.fsync(fd)}finally{android.system.Os.close(fd)}
+        java.nio.channels.FileChannel.open(dir.toPath(),java.nio.file.StandardOpenOption.READ).use{it.force(true)}
     }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL,source TEXT NOT NULL,hash TEXT NOT NULL,sheet INTEGER NOT NULL,sheet_name TEXT NOT NULL,header INTEGER NOT NULL,photo INTEGER NOT NULL,added INTEGER NOT NULL,current_row INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL)")
