@@ -15,7 +15,9 @@ left_bits = "".join((left if k == "L" else g)[int(d)]
                     for k, d in zip(parity[int(code[0])], code[1:7]))
 bits = "101" + left_bits + "01010" + "".join(r[int(d)] for d in code[7:]) + "101"
 width, height, unit, bar_height = 1280, 720, 3, 150
-start, top = (width - len(bits) * unit) // 2, (height - bar_height) // 2
+# The API 35 emulator's imagefile scene projects the texture right of center.
+# Place the card at the corresponding optical center so both quiet margins are visible.
+start, top = width // 3 - len(bits) * unit // 2, (height - bar_height) // 2
 band = b"\xff" * start + b"".join((b"\x00" if bit == "1" else b"\xff") * unit for bit in bits)
 band += b"\xff" * (width - len(band))
 rgb_band = b"".join(bytes([v]) * 3 for v in band)
