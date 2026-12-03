@@ -31,12 +31,12 @@ jobs:
           set -euo pipefail
           mkdir -p delivery
           apk=$(find visual-finder-lite/app/build/outputs/apk/fieldDebug -name '*.apk' -print -quit)
-          cp "$apk" delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.0-DEBUG.apk
+          cp "$apk" delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.1-DEBUG.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs delivery/*.apk > delivery/signature.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging delivery/*.apk > delivery/badging.txt
           python - <<'PY'
           import pathlib,json,hashlib,os,re
-          p=pathlib.Path('delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.0-DEBUG.apk')
+          p=pathlib.Path('delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.1-DEBUG.apk')
           badging=pathlib.Path('delivery/badging.txt').read_text()
           signature=pathlib.Path('delivery/signature.txt').read_text()
           assert "package: name='com.makeuphouse.visualfinderlite.v2debug'" in badging
@@ -58,15 +58,15 @@ jobs:
           target: default
           disable-animations: true
           script: |
-            adb install delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.0-DEBUG.apk
-            adb shell am start -W -n com.makeuphouse.visualfinderlite.v2debug/com.makeuphouse.visualfinderlite.MainActivity
+            adb install delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.1-DEBUG.apk
+            adb shell am start -W -n com.makeuphouse.visualfinderlite.v2debug/com.makeuphouse.visualfinderlite.HomeActivity
             adb shell pidof com.makeuphouse.visualfinderlite.v2debug
             adb shell dumpsys package com.makeuphouse.visualfinderlite.v2debug > delivery/emulator-package.txt
             adb logcat -d -b crash > delivery/emulator-crashes.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vfl-v2-field-debug
+          name: vfl-v21-field-verification
           path: |
             delivery/
             visual-finder-lite/app/build/reports/
