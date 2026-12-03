@@ -24,7 +24,7 @@ object WorkReport {
         val temp=File(file.parentFile,file.name+".part")
         try{
             FileOutputStream(temp).use{raw->
-                val zip=ZipOutputStream(raw)
+                ZipOutputStream(raw).use{zip->
                 fun entry(name:String,value:String){zip.putNextEntry(ZipEntry(name));zip.write(value.toByteArray(Charsets.UTF_8));zip.closeEntry()}
                 entry("[Content_Types].xml","""<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>""")
                 entry("_rels/.rels","""<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>""")
@@ -40,7 +40,8 @@ object WorkReport {
                     val status=when{p.approved!=null->if(p.original==null)"صورة مضافة"else "صورة مستبدلة";p.candidate!=null->"بانتظار الاعتماد";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم أعثر على صورة";else->"غير معالج"}
                     row(i+2,listOf(p.row.toString(),p.name,p.code,p.altCode,p.group,status,if(p.original!=null)"نعم"else "لا",if(p.approved!=null)"نعم"else "لا",p.approvedSource.orEmpty()))
                 }
-                out("</sheetData></worksheet>");zip.closeEntry();zip.finish();raw.fd.sync();zip.close()
+                out("</sheetData></worksheet>");zip.closeEntry();zip.finish();raw.fd.sync()
+                }
             }
             check(temp.renameTo(file)){"تعذر حفظ التقرير"}
         }finally{temp.delete()}

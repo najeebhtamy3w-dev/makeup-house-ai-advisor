@@ -32,6 +32,13 @@ class RefinementRuntimeTest {
         assertTrue(device.wait(Until.hasObject(By.res(app.packageName,"previewFrame")),12000))
         click("العودة إلى الرئيسية")
         assertTrue(device.wait(Until.hasObject(By.text("استيراد ملف Excel")),12000))
+        device.takeScreenshot(File(app.getExternalFilesDir(null),"refinement-home.png"))
+        click("خروج");click(app.getString(R.string.exit_cancel))
+        assertTrue(device.wait(Until.hasObject(By.text("استيراد ملف Excel")),5000))
+        click("خروج")
+        val confirm=device.wait(Until.findObject(By.res("android","button1")),5000)
+        assertNotNull(confirm);confirm!!.click()
+        assertTrue(device.wait(Until.gone(By.text("استيراد ملف Excel")),5000))
     }
     @Test fun workspaceRolesApprovalReportsAndRecovery(){
         val fixture=File(app.cacheDir,"refinement-fixture.xlsx");FixtureDocumentsProvider().make(fixture)

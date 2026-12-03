@@ -27,12 +27,16 @@ class HomeActivity:ComponentActivity(){
         val root=ScrollView(this).apply{setBackgroundColor(getColor(R.color.ivory));isFillViewport=true;addView(body)}
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root){v,i->val b=i.getInsets(WindowInsetsCompat.Type.systemBars());v.updatePadding(top=b.top,bottom=b.bottom,left=b.left,right=b.right);i}
-        fun title(value:String,size:Float,color:Int){body.addView(TextView(this).apply{text=value;textSize=size;gravity=android.view.Gravity.CENTER;setTextColor(getColor(color));setPadding(0,dp(6),0,dp(8));setTypeface(typeface,android.graphics.Typeface.BOLD)})}
+        fun title(value:String,size:Float,color:Int){body.addView(TextView(this).apply{text=value;textSize=size;gravity=android.view.Gravity.CENTER;setTextColor(getColor(color));setPadding(0,dp(6),0,dp(8));setTypeface(if(value=="MAKEUP HOUSE")android.graphics.Typeface.SERIF else typeface,android.graphics.Typeface.BOLD)})}
         title("MAKEUP HOUSE",27f,R.color.burgundy)
         title("VISUAL FINDER LITE V2.1",14f,R.color.gold)
         title("صور أفضل • بياناتك محفوظة",15f,R.color.charcoal_soft)
         fun button(label:String,style:Int=R.style.Btn_Outline,action:()->Unit):Button{
-            return Button(this,null,0,style).apply{text=label;isAllCaps=false;setOnClickListener{action()};body.addView(this,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(12)})}
+            return Button(this,null,0,style).apply{
+                val icon=when(label){"استيراد ملف Excel"->android.R.drawable.ic_menu_upload;"استئناف جلسة العمل السابقة"->android.R.drawable.ic_media_play;"إدارة جلسات العمل"->android.R.drawable.ic_menu_agenda;"التقارير"->android.R.drawable.ic_menu_info_details;"خروج"->android.R.drawable.ic_lock_power_off;else->android.R.drawable.ic_menu_search}
+                val drawable=getDrawable(icon)!!.mutate().apply{setTint(getColor(if(style==R.style.Btn_Primary)R.color.white else R.color.burgundy))}
+                setCompoundDrawablesRelativeWithIntrinsicBounds(drawable,null,null,null);compoundDrawablePadding=dp(8)
+                text=label;isAllCaps=false;setOnClickListener{action()};body.addView(this,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(12)})}
         }
         button("استيراد ملف Excel",R.style.Btn_Primary){openExcel(importing=true)}
         resume=button("استئناف جلسة العمل السابقة",R.style.Btn_Gold){session?.let{openExcel(it)}}.apply{isEnabled=false}

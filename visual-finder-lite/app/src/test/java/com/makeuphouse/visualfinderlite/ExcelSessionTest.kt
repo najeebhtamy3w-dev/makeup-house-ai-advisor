@@ -177,7 +177,8 @@ class ExcelSessionTest {
             }
             assertEquals(3,store.session(session.id).current)
             // Explicit home button exits only the workspace; durable session remains.
-            scenario.onActivity { waitButton("أدوات الجلسة والخيارات المتقدمة").performClick() }
+            val tools=waitButton("أدوات الجلسة والخيارات المتقدمة")
+            scenario.onActivity { tools.performClick() }
             scenario.onActivity {
                 val dialog=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
                 buttons(dialog.window!!.decorView).single{it.text.toString()=="الرئيسية"}.performClick()

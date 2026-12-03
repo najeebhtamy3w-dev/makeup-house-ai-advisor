@@ -286,7 +286,6 @@ class ExcelActivity : ComponentActivity() {
             val (s,all,visible)=snapshot.first;val p=snapshot.second;val original=snapshot.third
             catalogBar.visibility=View.VISIBLE;quick.removeAllViews();body.removeAllViews()
             quick.setPadding(dp(8),dp(7),dp(8),dp(7));quick.setBackgroundColor(tint(R.color.white))
-            section("صور المنتجات")
             val summary=text("${s.sheetName} • إجمالي ${all.size}")
             summary.setTextColor(tint(R.color.charcoal_soft))
             val pendingExport=prefs.getString("exportPath",null)?.let(::File)?.takeIf{it.exists()&&it.parentFile?.name==id}
@@ -313,8 +312,6 @@ class ExcelActivity : ComponentActivity() {
             val candidateBox=imagePanel(pair,if(p.approved!=null&&p.candidate==null)"الصورة المعتمدة" else "الصورة الجديدة",selected?.let(::File))
             candidateBox.addView(actionView("استيراد نتيجة البحث"){chooseImage(p,ProductImageInput.DOWNLOADED_RESULT)})
             if(p.referencePhoto!=null&&original?.absolutePath==p.referencePhoto)text("الصورة الأصلية المعروضة: مرجع محلي للمقارنة. ملف Excel الأصلي لا يتغير.")
-            if(p.candidate!=null)text("قارن الصورتين ثم اعتمد الجديدة؛ التصدير من أدوات الجلسة.")
-            else if(p.approved!=null)text("الصورة محفوظة في الجلسة. يمكنك تصدير نسخة Excel عند الطلب.")
             if(original==null&&p.original!=null)text("تعذرت معاينة الأصلية؛ تبقى محفوظة في المصدر.")
             if(pendingExport!=null)button("استكمال حفظ نسخة Excel"){launchExportPicker()}
             fun quickButton(title:String,primary:Boolean=false,run:()->Unit){
@@ -324,8 +321,7 @@ class ExcelActivity : ComponentActivity() {
             quickButton("اعتماد وحفظ",true){if(p.candidate!=null)approve() else message("اختر صورة جديدة أولًا؛ الصور المعتمدة محفوظة بالفعل") }
             quickButton("التالي"){move(visible,1)}
             scroll.post{if(ticket==generation)scroll.scrollTo(0,0)}
-            section("البحث عن صورة")
-            val q=EditText(this@ExcelActivity).apply{hint="استعلام البحث — لا يغيّر بيانات Excel";setText(prefs.getString("query_${id}_${p.row}",SearchQueries.variants(p.name,p.code.ifBlank{p.altCode}).firstOrNull().orEmpty()))};body.addView(q)
+            val q=EditText(this@ExcelActivity).apply{hint="اسم المنتج أو الباركود — قابل للتعديل";setSingleLine(true);setText(prefs.getString("query_${id}_${p.row}",SearchQueries.variants(p.name,p.code.ifBlank{p.altCode}).firstOrNull().orEmpty()))}
             q.addTextChangedListener(object:android.text.TextWatcher {
                 override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int)=Unit
                 override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){prefs.edit().putString("query_${id}_${p.row}",s.toString()).apply()}
@@ -336,7 +332,12 @@ class ExcelActivity : ComponentActivity() {
                 contentDescription="طريقة البحث عن صورة"
                 adapter=ArrayAdapter(this@ExcelActivity,android.R.layout.simple_spinner_dropdown_item,modes)
                 setSelection(if(original!=null)0 else 2)
-            };body.addView(mode)
+            };body.addView(mode);body.addView(q)
+            q.visibility=if(original==null)View.VISIBLE else View.GONE
+            mode.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
+                override fun onNothingSelected(parent:AdapterView<*>?)=Unit
+                override fun onItemSelected(parent:AdapterView<*>?,view:View?,position:Int,itemId:Long){q.visibility=if(position==2)View.VISIBLE else View.GONE}
+            }
             fun runSearch(google:Boolean){
                 val image=when(mode.selectedItemPosition){0->original;1->selected?.let(::File);else->null}
                 if(mode.selectedItemPosition!=2 && image==null){message("لا توجد صورة في المربع المحدد؛ اختر الاسم والكود أو أضف صورة");return}
@@ -357,6 +358,7 @@ class ExcelActivity : ComponentActivity() {
                 fun tool(title:String,action:()->Unit){tools.addView(actionView(title){dialog.dismiss();action()})}
                 tool("حفظ والانتقال إلى التالي"){if(p.candidate!=null)approve{move(visible,1)}else message("اختر صورة جديدة أولًا")}
                 if(p.approved!=null||p.candidate!=null)tool("التراجع عن آخر صورة"){work("استعادة الصورة السابقة"){withContext(Dispatchers.IO){store.undo(id,p.row)};showProduct()}}
+                tool("تعديل استعلام البحث"){mode.setSelection(2);q.requestFocus()}
                 tool("استراتيجية الاستعلام"){
                     val suggestions=(SearchQueries.variants(p.name,p.code)+SearchQueries.variants(p.name,p.altCode)).distinct()
                     AlertDialog.Builder(this@ExcelActivity).setItems(suggestions.toTypedArray()){_,i->q.setText(suggestions[i])}.show()
