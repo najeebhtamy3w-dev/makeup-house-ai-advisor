@@ -68,26 +68,26 @@ class ExcelActivity : ComponentActivity() {
     }
     override fun onCreate(state:Bundle?){
         super.onCreate(state);store=SessionStore(applicationContext)
-        scroll=ScrollView(this);body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(24,16,24,24)};scroll.addView(body);setContentView(scroll)
+        scroll=ScrollView(this@ExcelActivity);body=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(24,16,24,24)};scroll.addView(body);setContentView(scroll)
         ViewCompat.setOnApplyWindowInsetsListener(scroll){v,i->val b=i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime());v.updatePadding(top=b.top,bottom=b.bottom,left=b.left,right=b.right);i}
         sid=state?.getString("sid")?:intent.getStringExtra("session")
         row=state?.getInt("row")?:0;query=state?.getString("query").orEmpty();filter=state?.getString("filter")?:"ALL";group=state?.getString("group").orEmpty()
-        onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){override fun handleOnBackPressed(){if(busy){message("انتظر اكتمال العملية أو استخدم إلغاء") }else if(sid!=null){sid=null;showSessions()}else finish()}})
+        onBackPressedDispatcher.addCallback(this@ExcelActivity,object:OnBackPressedCallback(true){override fun handleOnBackPressed(){if(busy){message("انتظر اكتمال العملية أو استخدم إلغاء") }else if(sid!=null){sid=null;showSessions()}else finish()}})
         if(intent.getBooleanExtra("import",false) && state==null){showSessions();importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
         else if(sid!=null)showProduct() else showSessions()
     }
     override fun onResume(){super.onResume();if(::body.isInitialized && sid!=null && !busy)showProduct()}
     override fun onSaveInstanceState(out:Bundle){super.onSaveInstanceState(out);out.putString("sid",sid);out.putInt("row",row);out.putString("query",query);out.putString("filter",filter);out.putString("group",group)}
-    private fun text(s:String)=TextView(this).also{it.text=s;it.textSize=16f;it.setPadding(4,8,4,8);body.addView(it)}
-    private fun button(label:String,action:()->Unit){body.addView(Button(this).apply{text=label;setOnClickListener{if(!busy)action()}})}
-    private fun message(s:String){Toast.makeText(this,s,Toast.LENGTH_LONG).show()}
-    private fun error(e:Throwable){if(e is CancellationException)return;AlertDialog.Builder(this).setTitle("تعذر إكمال العملية").setMessage(e.message?:e.javaClass.simpleName).setPositiveButton("حسنًا",null).show()}
+    private fun text(s:String)=TextView(this@ExcelActivity).also{it.text=s;it.textSize=16f;it.setPadding(4,8,4,8);body.addView(it)}
+    private fun button(label:String,action:()->Unit){body.addView(Button(this@ExcelActivity).apply{text=label;setOnClickListener{if(!busy)action()}})}
+    private fun message(s:String){Toast.makeText(this@ExcelActivity,s,Toast.LENGTH_LONG).show()}
+    private fun error(e:Throwable){if(e is CancellationException)return;AlertDialog.Builder(this@ExcelActivity).setTitle("تعذر إكمال العملية").setMessage(e.message?:e.javaClass.simpleName).setPositiveButton("حسنًا",null).show()}
     private fun work(label:String,action:suspend ()->Unit){
         if(busy)return
         busy=true
-        val indicator=ProgressBar(this);body.addView(indicator)
+        val indicator=ProgressBar(this@ExcelActivity);body.addView(indicator)
         val labelView=text(label)
-        val cancel=Button(this).apply{text="إلغاء العملية";setOnClickListener{operation?.cancel()}}
+        val cancel=Button(this@ExcelActivity).apply{text="إلغاء العملية";setOnClickListener{operation?.cancel()}}
         body.addView(cancel)
         operation=lifecycleScope.launch{
             try{action()}catch(e:Exception){error(e)}finally{busy=false;operation=null;body.removeView(indicator);body.removeView(labelView);body.removeView(cancel)}
@@ -116,17 +116,17 @@ class ExcelActivity : ComponentActivity() {
         AlertDialog.Builder(this@ExcelActivity).setTitle("اختر ورقة المنتجات").setItems(sheets){_,i->select(i)}.setNegativeButton("إلغاء"){_,_->source.parentFile?.deleteRecursively()}.show()
     }}
     private fun mapColumns(source:File,name:String,table:XlsxPackage.Table){
-        val layout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(20,8,20,8)}
+        val layout=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(20,8,20,8)}
         val keys=table.headers.keys.sorted();val labels=arrayOf("غير موجود")+keys.map{ "${XlsxPackage.columnName(it)} — ${table.headers[it]}" }
         fun field(label:String,predicate:(String)->Boolean):Spinner{
-            layout.addView(TextView(this).apply{text=label});return Spinner(this).also{s->s.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,labels);s.setSelection((keys.indexOfFirst{predicate(table.headers[it].orEmpty())}+1).coerceAtLeast(0));layout.addView(s)}
+            layout.addView(TextView(this@ExcelActivity).apply{text=label});return Spinner(this@ExcelActivity).also{s->s.adapter=ArrayAdapter(this@ExcelActivity,android.R.layout.simple_spinner_dropdown_item,labels);s.setSelection((keys.indexOfFirst{predicate(table.headers[it].orEmpty())}+1).coerceAtLeast(0));layout.addView(s)}
         }
         val n=field("اسم الصنف",XlsxPackage::isName);val c=field("الكود / الباركود",XlsxPackage::isCode)
         val g=field("المجموعة"){XlsxPackage.normalize(it).let{v->v.contains("مجموعه")||v=="groupname"||v=="category"}}
         val p=field("تصوير المنتج",XlsxPackage::isPhoto)
-        val header=EditText(this).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
+        val header=EditText(this@ExcelActivity).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
         fun col(s:Spinner)=keys.getOrNull(s.selectedItemPosition-1)?:-1
-        val dialog=AlertDialog.Builder(this).setTitle("تعيين الأعمدة — لا تتغير بيانات المصدر").setView(layout).setPositiveButton("استيراد",null).setNegativeButton("إلغاء",null).create()
+        val dialog=AlertDialog.Builder(this@ExcelActivity).setTitle("تعيين الأعمدة — لا تتغير بيانات المصدر").setView(layout).setPositiveButton("استيراد",null).setNegativeButton("إلغاء",null).create()
         dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
             val h=header.text.toString().toIntOrNull()?:return@setOnClickListener
             if(h!=table.headerRow){dialog.dismiss();work("قراءة صف العناوين"){val next=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(table.sheet.index,h)}};mapColumns(source,name,next)};return@setOnClickListener}
@@ -140,7 +140,7 @@ class ExcelActivity : ComponentActivity() {
                     store.create(source,name,table,col(n),col(c),col(g),photo,added)
                 };sid=s.id;row=s.current;prefs.edit().putString("lastSession",s.id).apply();showProduct()
             }}
-            if(col(p)<0)AlertDialog.Builder(this).setMessage("لا يوجد عمود صور معيّن. هل توافق على إضافة عمود تصوير المنتج عند التصدير؟").setPositiveButton("أوافق"){_,_->complete(true)}.setNegativeButton("إلغاء",null).show() else complete(false)
+            if(col(p)<0)AlertDialog.Builder(this@ExcelActivity).setMessage("لا يوجد عمود صور معيّن. هل توافق على إضافة عمود تصوير المنتج عند التصدير؟").setPositiveButton("أوافق"){_,_->complete(true)}.setNegativeButton("إلغاء",null).show() else complete(false)
         }};dialog.show()
     }
     private fun showProduct(){
@@ -162,7 +162,7 @@ class ExcelActivity : ComponentActivity() {
             val search=EditText(this@ExcelActivity).apply{hint="بحث محلي بالاسم أو الكود / الباركود";setText(query)};body.addView(search)
             button("بحث محلي"){query=search.text.toString();showProduct()};button("مسح الباركود بالكاميرا"){capture(true)}
             button("التصفية والمجموعة"){filters(all.map{it.group}.distinct())}
-            button("انتقال إلى رقم صف"){val input=EditText(this).apply{inputType=2};AlertDialog.Builder(this).setTitle("رقم الصف الأصلي").setView(input).setPositiveButton("انتقال"){_,_->val r=input.text.toString().toIntOrNull();if(visible.any{it.row==r}){row=r!!;showProduct()}else message("الصف غير موجود ضمن التصفية الحالية")}.setNegativeButton("إلغاء",null).show()}
+            button("انتقال إلى رقم صف"){val input=EditText(this@ExcelActivity).apply{inputType=2};AlertDialog.Builder(this@ExcelActivity).setTitle("رقم الصف الأصلي").setView(input).setPositiveButton("انتقال"){_,_->val r=input.text.toString().toIntOrNull();if(visible.any{it.row==r}){row=r!!;showProduct()}else message("الصف غير موجود ضمن التصفية الحالية")}.setNegativeButton("إلغاء",null).show()}
             if(p==null){text("لا توجد منتجات مطابقة للتصفية");button("تصدير Excel"){export()};return@launch}
             row=p.row
             val duplicates=withContext(Dispatchers.IO){store.duplicateCount(p)}
@@ -195,12 +195,12 @@ class ExcelActivity : ComponentActivity() {
         }catch(e:Exception){error(e)}}
     }
     private fun imagePanel(parent:LinearLayout,label:String,file:File?){
-        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;layoutParams=LinearLayout.LayoutParams(0,-2,1f)};parent.addView(box)
-        box.addView(TextView(this).apply{text=label})
-        val view=ImageView(this).apply{layoutParams=LinearLayout.LayoutParams(-1,420);scaleType=ImageView.ScaleType.FIT_CENTER;contentDescription=label};box.addView(view)
-        if(file==null){box.addView(TextView(this).apply{text="لا توجد صورة"});return}
+        val box=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;layoutParams=LinearLayout.LayoutParams(0,-2,1f)};parent.addView(box)
+        box.addView(TextView(this@ExcelActivity).apply{text=label})
+        val view=ImageView(this@ExcelActivity).apply{layoutParams=LinearLayout.LayoutParams(-1,420);scaleType=ImageView.ScaleType.FIT_CENTER;contentDescription=label};box.addView(view)
+        if(file==null){box.addView(TextView(this@ExcelActivity).apply{text="لا توجد صورة"});return}
         lifecycleScope.launch{val bitmap=withContext(Dispatchers.IO){decode(file,800)};if(view.parent!=null)view.setImageBitmap(bitmap)}
-        view.setOnClickListener{val zoom=ImageView(this).apply{adjustViewBounds=true};lifecycleScope.launch{zoom.setImageBitmap(withContext(Dispatchers.IO){decode(file,2048)})};AlertDialog.Builder(this).setTitle(label).setView(zoom).setPositiveButton("إغلاق",null).show()}
+        view.setOnClickListener{val zoom=ImageView(this@ExcelActivity).apply{adjustViewBounds=true};lifecycleScope.launch{zoom.setImageBitmap(withContext(Dispatchers.IO){decode(file,2048)})};AlertDialog.Builder(this@ExcelActivity).setTitle(label).setView(zoom).setPositiveButton("إغلاق",null).show()}
     }
     private fun decode(f:File,size:Int):android.graphics.Bitmap?{val b=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(f.path,b);val o=BitmapFactory.Options();while(maxOf(b.outWidth,b.outHeight)/o.inSampleSize>size)o.inSampleSize*=2;return BitmapFactory.decodeFile(f.path,o)}
     private fun move(list:List<SessionStore.Product>,delta:Int){val index=list.indexOfFirst{it.row==row};val next=list.getOrNull(index+delta);if(next!=null){row=next.row;showProduct()}else{message("نهاية القائمة الحالية");showProduct()}}
@@ -209,9 +209,9 @@ class ExcelActivity : ComponentActivity() {
         fun save(){work("اعتماد الصورة"){withContext(Dispatchers.IO){store.approve(id,target)};if(next){val list=withContext(Dispatchers.IO){store.list(id,query,filter,group)};val following=list.firstOrNull{it.row>target};if(following!=null)row=following.row};showProduct()}}
         AlertDialog.Builder(this@ExcelActivity).setMessage("هل تحققت من تطابق المنتج والحجم والإصدار؟${if(duplicates>0)"\nهذه الصورة مستخدمة في $duplicates منتجات أخرى" else ""}").setPositiveButton("اعتماد وحفظ"){_,_->save()}.setNegativeButton("إلغاء",null).show()
     }}
-    private fun filters(groups:List<String>){val names=arrayOf("الكل","بدون صور","غير معالج","منجز","مؤجل","لم يعثر على صورة");val codes=arrayOf("ALL","MISSING","UNPROCESSED","DONE","DEFERRED","NOT_FOUND");AlertDialog.Builder(this).setTitle("حالة المنتجات").setItems(names){_,i->filter=codes[i];AlertDialog.Builder(this).setTitle("المجموعة").setItems((listOf("كل المجموعات")+groups).toTypedArray()){_,j->group=if(j==0)"" else groups[j-1];showProduct()}.show()}.show()}
+    private fun filters(groups:List<String>){val names=arrayOf("الكل","بدون صور","غير معالج","منجز","مؤجل","لم يعثر على صورة");val codes=arrayOf("ALL","MISSING","UNPROCESSED","DONE","DEFERRED","NOT_FOUND");AlertDialog.Builder(this@ExcelActivity).setTitle("حالة المنتجات").setItems(names){_,i->filter=codes[i];AlertDialog.Builder(this@ExcelActivity).setTitle("المجموعة").setItems((listOf("كل المجموعات")+groups).toTypedArray()){_,j->group=if(j==0)"" else groups[j-1];showProduct()}.show()}.show()}
     private fun search(p:SessionStore.Product,url:String,image:File?){
-        if(!Network.isOnline(this)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
+        if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
         work("تجهيز طلب مرتبط بالصف ${p.row}"){
             val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
             val prepared=if(image==null)null else withContext(Dispatchers.IO){
@@ -242,6 +242,6 @@ class ExcelActivity : ComponentActivity() {
         val out=withContext(Dispatchers.IO){runInterruptible{store.export(id)}}
         prefs.edit().putString("exportPath",out.path).commit();saveFile.launch("منتجات_صور_محسنة.xlsx")
     }}
-    private fun uri(file:File)=FileProvider.getUriForFile(this,"$packageName.files",file)
+    private fun uri(file:File)=FileProvider.getUriForFile(this@ExcelActivity,"$packageName.files",file)
     private fun status(p:SessionStore.Product)=when{p.candidate!=null->"بانتظار الاعتماد";p.approved!=null->if(p.original==null)"صورة مضافة — مكتمل"else "صورة مستبدلة — مكتمل";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم يعثر على صورة";p.original!=null->"غير معالج — يحتوي على صورة أصلية";else->"غير معالج — بدون صورة"}
 }
