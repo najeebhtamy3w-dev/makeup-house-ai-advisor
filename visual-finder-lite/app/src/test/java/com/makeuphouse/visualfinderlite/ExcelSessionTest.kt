@@ -132,6 +132,14 @@ class ExcelSessionTest {
         }
     }
 
+    @Test fun exportDestinationCannotAliasOriginalSafDocument(){
+        val a=Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2Fsource.xlsx")
+        val b=Uri.parse("content://com.android.externalstorage.documents/tree/primary%3ADownload/document/primary%3ADownload%2Fsource.xlsx")
+        val c=Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2Fresult.xlsx")
+        assertTrue(com.makeuphouse.visualfinderlite.excel.DocumentIdentity.same(a,b))
+        assertFalse(com.makeuphouse.visualfinderlite.excel.DocumentIdentity.same(a,c))
+    }
+
     @Test fun queryDoesNotIncludeCommercialValuesAndRecognizesInternalCode(){
         assertTrue(SearchQueries.isRetailBarcode("4006381333931"));assertFalse(SearchQueries.isRetailBarcode("4006381333932"));assertFalse(SearchQueries.isRetailBarcode("A-33"))
         assertEquals(listOf("منتج", "A-33", "منتج A-33"),SearchQueries.variants("منتج","A-33"))

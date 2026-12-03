@@ -59,6 +59,8 @@ class ExcelActivity : ComponentActivity() {
         val path=prefs.getString("exportPath",null)
         if(dest!=null && path!=null)work("كتابة الملف المتحقق منه"){
             withContext(Dispatchers.IO){
+                val sourceUri=prefs.getString("sourceUri_${File(path).parentFile!!.name}",null)?.let(Uri::parse)
+                require(sourceUri==null || !com.makeuphouse.visualfinderlite.excel.DocumentIdentity.same(sourceUri,dest)){"لا يمكن الكتابة فوق الملف الأصلي؛ اختر اسمًا أو موقعًا آخر"}
                 contentResolver.openOutputStream(dest,"wt")!!.use { out->File(path).inputStream().use{it.copyTo(out)} }
                 // Verify SAF delivered bytes, not just the staging file.
                 val checkFile=File(cacheDir,"verify_${System.nanoTime()}.xlsx")
@@ -125,6 +127,7 @@ class ExcelActivity : ComponentActivity() {
     private fun import(uri:Uri){work("نسخ ملف المصدر وفحصه؛ قد تستغرق الملفات الكبيرة وقتًا"){
         val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{if(it.moveToFirst())it.getString(0)else null}?:"products.xlsx"
         val source=withContext(Dispatchers.IO){runInterruptible{store.copySource(uri)}}
+        prefs.edit().putString("sourceUri_${source.parentFile!!.name}",uri.toString()).commit()
         val sheets=withContext(Dispatchers.IO){XlsxPackage(source).use{it.sheets.map{s->s.name}.toTypedArray()}}
         fun select(index:Int){work("قراءة أعمدة ورقة المنتجات"){
             val table=withContext(Dispatchers.IO){runInterruptible{XlsxPackage(source).use{it.table(index,0)}}}
