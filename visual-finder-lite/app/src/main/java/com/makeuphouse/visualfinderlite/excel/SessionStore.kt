@@ -13,7 +13,7 @@ import java.io.FileOutputStream
 import java.util.UUID
 
 /** All methods are blocking and must be called on IO. Files become durable BEFORE DB references commit. */
-class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 2) {
+class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 3) {
     val root = File(context.filesDir, "excel_sessions").apply { mkdirs() }
     override fun onConfigure(db:SQLiteDatabase){db.execSQL("PRAGMA synchronous=FULL")}
     private fun syncDirectory(dir:File){
@@ -21,25 +21,27 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL,source TEXT NOT NULL,hash TEXT NOT NULL,sheet INTEGER NOT NULL,sheet_name TEXT NOT NULL,header INTEGER NOT NULL,photo INTEGER NOT NULL,added INTEGER NOT NULL,current_row INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL)")
-        db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,grp TEXT NOT NULL,original TEXT,image_state TEXT NOT NULL DEFAULT 'UNKNOWN',status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
+        db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,alt_code TEXT NOT NULL DEFAULT '',grp TEXT NOT NULL,original TEXT,image_state TEXT NOT NULL DEFAULT 'UNKNOWN',status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
         db.execSQL("CREATE INDEX product_name ON products(session,name)")
         db.execSQL("CREATE INDEX product_code ON products(session,code)")
+        db.execSQL("CREATE INDEX product_alt_code ON products(session,alt_code)")
         db.execSQL("CREATE INDEX product_group ON products(session,grp,row)")
         db.execSQL("CREATE TABLE history(id INTEGER PRIMARY KEY AUTOINCREMENT,session TEXT NOT NULL,row INTEGER NOT NULL,approved TEXT,source TEXT,status TEXT NOT NULL)")
         db.execSQL("CREATE TABLE requests(token TEXT PRIMARY KEY,session TEXT NOT NULL,row INTEGER NOT NULL,created INTEGER NOT NULL)")
     }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if(oldVersion<2)db.execSQL("ALTER TABLE products ADD COLUMN image_state TEXT NOT NULL DEFAULT 'UNKNOWN'")
+        if(oldVersion<3){db.execSQL("ALTER TABLE products ADD COLUMN alt_code TEXT NOT NULL DEFAULT ''");db.execSQL("CREATE INDEX product_alt_code ON products(session,alt_code)")}
     }
     data class Session(val id:String,val name:String,val source:File,val hash:String,val sheet:Int,val sheetName:String,val header:Int,val photo:Int,val added:Boolean,val current:Int)
-    data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?)
+    data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?,val altCode:String="")
     data class ImageInfo(val file:File,val width:Int,val height:Int,val mime:String,val hash:String) {
         val extension get() = when(mime) { "image/png"->"png";"image/webp"->"webp";else->"jpg" }
     }
     private fun Cursor.s(name:String):String = getString(getColumnIndexOrThrow(name)).orEmpty()
     private fun Cursor.ns(name:String):String? = getString(getColumnIndexOrThrow(name))
     private fun Cursor.i(name:String) = getInt(getColumnIndexOrThrow(name))
-    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"))
+    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"),c.s("alt_code"))
     private fun session(c:Cursor)=Session(c.s("id"),c.s("name"),File(c.s("source")),c.s("hash"),c.i("sheet"),c.s("sheet_name"),c.i("header"),c.i("photo"),c.i("added")==1,c.i("current_row"))
     fun sessions():List<Session> = readableDatabase.rawQuery("SELECT * FROM sessions ORDER BY created DESC",null).use { c->buildList { while(c.moveToNext())add(session(c)) } }
     fun session(id:String):Session = readableDatabase.rawQuery("SELECT * FROM sessions WHERE id=?",arrayOf(id)).use { check(it.moveToFirst());session(it) }
@@ -56,7 +58,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             val source=File(dir,"source.xlsx");check(temp.renameTo(source));syncDirectory(dir);return source
         } catch(e:Exception){dir.deleteRecursively();throw e}
     }
-    fun create(source:File,name:String,table:XlsxPackage.Table,nameCol:Int,codeCol:Int,groupCol:Int,photoCol:Int,added:Boolean):Session {
+    fun create(source:File,name:String,table:XlsxPackage.Table,nameCol:Int,codeCol:Int,groupCol:Int,photoCol:Int,added:Boolean,altCodeCol:Int=-1):Session {
         val id=source.parentFile!!.name
         require(table.products.isNotEmpty()) { "الورقة لا تحتوي على منتجات" }
         val hash=XlsxPackage.sha256(source)
@@ -65,15 +67,15 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             writableDatabase.insertOrThrow("sessions",null,ContentValues().apply {
                 put("id",id);put("name",name);put("source",source.absolutePath);put("hash",hash);put("sheet",table.sheet.index);put("sheet_name",table.sheet.name);put("header",table.headerRow);put("photo",photoCol);put("added",if(added)1 else 0);put("current_row",table.products.first().row);put("created",System.currentTimeMillis())
             })
-            val stmt=writableDatabase.compileStatement("INSERT INTO products(session,row,name,code,grp,original) VALUES(?,?,?,?,?,?)")
-            stmt.use { for(p in table.products){it.clearBindings();it.bindString(1,id);it.bindLong(2,p.row.toLong());it.bindString(3,p.cells[nameCol].orEmpty());it.bindString(4,p.cells[codeCol].orEmpty());it.bindString(5,p.cells[groupCol].orEmpty());val pic=p.pictures.firstOrNull { image->image.column==photoCol };if(pic==null)it.bindNull(6)else it.bindString(6,pic.media);it.executeInsert()} }
+            val stmt=writableDatabase.compileStatement("INSERT INTO products(session,row,name,code,grp,original,alt_code) VALUES(?,?,?,?,?,?,?)")
+            stmt.use { for(p in table.products){it.clearBindings();it.bindString(1,id);it.bindLong(2,p.row.toLong());it.bindString(3,p.cells[nameCol].orEmpty());it.bindString(4,p.cells[codeCol].orEmpty());it.bindString(5,p.cells[groupCol].orEmpty());val pic=p.pictures.firstOrNull { image->image.column==photoCol };if(pic==null)it.bindNull(6)else it.bindString(6,pic.media);it.bindString(7,p.cells[altCodeCol].orEmpty());it.executeInsert()} }
             writableDatabase.setTransactionSuccessful()
         }finally{writableDatabase.endTransaction()}
         return session(id)
     }
     fun list(id:String,query:String="",filter:String="ALL",group:String=""):List<Product> {
         val args=mutableListOf(id);val where=StringBuilder("session=?")
-        if(query.isNotBlank()){where.append(" AND (name LIKE ? ESCAPE '\\' OR code LIKE ? ESCAPE '\\')");val escaped=query.replace("\\","\\\\").replace("%","\\%").replace("_","\\_");args.add("%$escaped%");args.add("%$escaped%")}
+        if(query.isNotBlank()){where.append(" AND (name LIKE ? ESCAPE '\\' OR code LIKE ? ESCAPE '\\' OR alt_code LIKE ? ESCAPE '\\')");val escaped=query.replace("\\","\\\\").replace("%","\\%").replace("_","\\_");args.add("%$escaped%");args.add("%$escaped%");args.add("%$escaped%")}
         when(filter){
             "MISSING"->where.append(" AND (original IS NULL OR image_state='INVALID') AND approved IS NULL")
             "UNPROCESSED"->where.append(" AND status='UNPROCESSED'")

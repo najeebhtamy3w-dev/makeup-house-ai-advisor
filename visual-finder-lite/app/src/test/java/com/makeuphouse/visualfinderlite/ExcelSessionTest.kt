@@ -29,14 +29,14 @@ class ExcelSessionTest {
             "_rels/.rels" to """<Relationships xmlns="$rel"><Relationship Id="r1" Type="$r/officeDocument" Target="xl/workbook.xml"/></Relationships>""",
             "xl/workbook.xml" to """<workbook xmlns="$ss" xmlns:r="$r"><sheets><sheet name="تصدير بلاس" sheetId="1" r:id="r1"/></sheets></workbook>""",
             "xl/_rels/workbook.xml.rels" to """<Relationships xmlns="$rel"><Relationship Id="r1" Type="$r/worksheet" Target="worksheets/sheet1.xml"/></Relationships>""",
-            "xl/worksheets/sheet1.xml" to """<worksheet xmlns="$ss"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>اسم الصنف</t></is></c><c r="B1" t="inlineStr"><is><t>الباركود</t></is></c><c r="C1" t="inlineStr"><is><t>تصوير المنتج</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>منتج أول</t></is></c><c r="B2" t="inlineStr"><is><t>00123</t></is></c></row><row r="3"><c r="A3" t="inlineStr"><is><t>منتج ثان</t></is></c><c r="B3" t="inlineStr"><is><t>00123</t></is></c></row><row r="4"><c r="A4" t="inlineStr"><is><t>منتج 100% خاص</t></is></c></row></sheetData></worksheet>"""
+            "xl/worksheets/sheet1.xml" to """<worksheet xmlns="$ss"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>اسم الصنف</t></is></c><c r="B1" t="inlineStr"><is><t>الباركود</t></is></c><c r="C1" t="inlineStr"><is><t>تصوير المنتج</t></is></c><c r="D1" t="inlineStr"><is><t>الكود الداخلي</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>منتج أول</t></is></c><c r="B2" t="inlineStr"><is><t>00123</t></is></c><c r="D2" t="inlineStr"><is><t>SKU-1</t></is></c></row><row r="3"><c r="A3" t="inlineStr"><is><t>منتج ثان</t></is></c><c r="B3" t="inlineStr"><is><t>00123</t></is></c><c r="D3" t="inlineStr"><is><t>SKU-2</t></is></c></row><row r="4"><c r="A4" t="inlineStr"><is><t>منتج 100% خاص</t></is></c></row></sheetData></worksheet>"""
         )
         ZipOutputStream(f.outputStream()).use{z->parts.forEach{(n,v)->z.putNextEntry(ZipEntry(n));z.write(v.toByteArray());z.closeEntry()}};return f
     }
     private fun image():File=File(app.cacheDir,"pic_${System.nanoTime()}.png").also{f->val b=Bitmap.createBitmap(60,80,Bitmap.Config.ARGB_8888);b.eraseColor(0xff0000ff.toInt());f.outputStream().use{b.compress(Bitmap.CompressFormat.PNG,100,it)};b.recycle()}
     private fun create(store:SessionStore):SessionStore.Session {
         val source=store.copySource(Uri.fromFile(workbook()))
-        return XlsxPackage(source).use{store.create(source,"synthetic.xlsx",it.table(0,0),0,1,-1,2,false)}
+        return XlsxPackage(source).use{store.create(source,"synthetic.xlsx",it.table(0,0),0,1,-1,2,false,3)}
     }
     @Test fun delayedCandidateBindsToOriginalRowAndSurvivesReopening(){
         var store=SessionStore(app);val s=create(store);val token=store.newRequest(s.id,2)
@@ -54,6 +54,7 @@ class ExcelSessionTest {
         SessionStore(app).use{store->val a=create(store);val b=create(store)
             assertEquals(2,store.duplicateCount(store.get(a.id,2)))
             assertEquals(2,store.list(a.id,"00123").size)
+            assertEquals(3,store.list(a.id,"SKU-2").single().row)
             assertEquals(1,store.list(a.id,"100%").size)
             assertEquals(3,store.list(a.id,filter="MISSING").size)
             store.status(a.id,3,"DEFERRED");assertEquals(3,store.list(a.id,filter="DEFERRED").single().row)

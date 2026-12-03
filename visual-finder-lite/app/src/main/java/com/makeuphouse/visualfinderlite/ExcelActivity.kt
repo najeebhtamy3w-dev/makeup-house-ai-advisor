@@ -140,6 +140,7 @@ class ExcelActivity : ComponentActivity() {
             layout.addView(TextView(this@ExcelActivity).apply{text=label});return Spinner(this@ExcelActivity).also{s->s.adapter=ArrayAdapter(this@ExcelActivity,android.R.layout.simple_spinner_dropdown_item,labels);s.setSelection((keys.indexOfFirst{predicate(table.headers[it].orEmpty())}+1).coerceAtLeast(0));layout.addView(s)}
         }
         val n=field("اسم الصنف",XlsxPackage::isName);val c=field("الكود / الباركود",XlsxPackage::isCode)
+        val alt=field("كود إضافي إن وجد عمود مستقل (اختياري)"){false}
         val g=field("المجموعة"){XlsxPackage.normalize(it).let{v->v.contains("مجموعه")||v=="groupname"||v=="category"}}
         val p=field("تصوير المنتج",XlsxPackage::isPhoto)
         val header=EditText(this@ExcelActivity).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
@@ -155,7 +156,7 @@ class ExcelActivity : ComponentActivity() {
                     val maxCell=table.products.flatMap{it.cells.keys}.maxOrNull()?:0
                     val maxPicture=table.products.flatMap{it.pictures}.maxOfOrNull{it.column}?:0
                     val photo=if(added)maxOf(keys.maxOrNull()?:0,maxCell,maxPicture)+1 else col(p)
-                    store.create(source,name,table,col(n),col(c),col(g),photo,added)
+                    store.create(source,name,table,col(n),col(c),col(g),photo,added,col(alt))
                 };sid=s.id;row=s.current;prefs.edit().putString("lastSession",s.id).apply();showProduct()
             }}
             if(col(p)<0)AlertDialog.Builder(this@ExcelActivity).setMessage("لا يوجد عمود صور معيّن. هل توافق على إضافة عمود تصوير المنتج عند التصدير؟").setPositiveButton("أوافق"){_,_->complete(true)}.setNegativeButton("إلغاء",null).show() else complete(false)
@@ -192,20 +193,20 @@ class ExcelActivity : ComponentActivity() {
             quickButton("التالي"){move(visible,1)}
             quickButton("الرئيسية"){finish()}
             val duplicates=withContext(Dispatchers.IO){store.duplicateCount(p)}
-            text("${p.name.ifBlank{"اسم غير متاح"}}\nالكود / الباركود: ${p.code}\nالمجموعة: ${p.group}\nصف ${p.row} • ${visible.indexOfFirst{it.row==p.row}+1}/${visible.size}\n${status(p)}${if(duplicates>1)"\nتنبيه: كود مكرر في $duplicates صفوف؛ الربط برقم الصف" else ""}")
+            text("${p.name.ifBlank{"اسم غير متاح"}}\nالباركود / الكود: ${p.code}\nالكود الإضافي: ${p.altCode}\nالمجموعة: ${p.group}\nصف ${p.row} • ${visible.indexOfFirst{it.row==p.row}+1}/${visible.size}\n${status(p)}${if(duplicates>1)"\nتنبيه: كود مكرر في $duplicates صفوف؛ الربط برقم الصف" else ""}")
             val pair=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.HORIZONTAL};body.addView(pair)
             imagePanel(pair,"الصورة الأصلية",original)
             val selected=p.candidate?:p.approved
             imagePanel(pair,if(p.candidate!=null)"مرشحة — بانتظار الاعتماد" else "الصورة المعتمدة",selected?.let(::File))
             if(original==null)text(if(p.original!=null)"الصورة الأصلية تالفة أو غير مدعومة؛ البحث النصي جاهز" else "لا توجد صورة لهذا الصنف؛ البحث النصي جاهز")
             if(selected!=null){val info=withContext(Dispatchers.IO){runCatching{SessionStore.inspect(File(selected))}.getOrNull()};if(info!=null)text("${info.width}×${info.height} • ${"%.2f".format(info.width.toLong()*info.height/1_000_000.0)} MP • ${info.file.length()/1024} KB\nالمصدر: ${p.candidateSource?:p.approvedSource.orEmpty()}")}
-            val q=EditText(this@ExcelActivity).apply{hint="استعلام البحث — لا يغيّر بيانات Excel";setText(prefs.getString("query_${id}_${p.row}",SearchQueries.variants(p.name,p.code).firstOrNull().orEmpty()))};body.addView(q)
+            val q=EditText(this@ExcelActivity).apply{hint="استعلام البحث — لا يغيّر بيانات Excel";setText(prefs.getString("query_${id}_${p.row}",SearchQueries.variants(p.name,p.code.ifBlank{p.altCode}).firstOrNull().orEmpty()))};body.addView(q)
             q.addTextChangedListener(object:android.text.TextWatcher {
                 override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int)=Unit
                 override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){prefs.edit().putString("query_${id}_${p.row}",s.toString()).apply()}
                 override fun afterTextChanged(s:android.text.Editable?)=Unit
             })
-            button("استراتيجية الاستعلام"){val suggestions=SearchQueries.variants(p.name,p.code);AlertDialog.Builder(this@ExcelActivity).setTitle("اختر استعلامًا أو أضف الحجم / العلامة يدويًا").setItems(suggestions.toTypedArray()){_,i->q.setText(suggestions[i])}.show()}
+            button("استراتيجية الاستعلام"){val suggestions=(SearchQueries.variants(p.name,p.code)+SearchQueries.variants(p.name,p.altCode)).distinct();AlertDialog.Builder(this@ExcelActivity).setTitle("اختر استعلامًا أو أضف الحجم / العلامة يدويًا").setItems(suggestions.toTypedArray()){_,i->q.setText(suggestions[i])}.show()}
             button("Google Images — بحث نصي"){search(p,"https://www.google.com/search?tbm=isch&q="+Uri.encode(q.text.toString()),null)}
             button("Yandex Images — بحث نصي"){search(p,"https://yandex.com/images/search?text="+Uri.encode(q.text.toString()),null)}
             if(original!=null){button("Google Lens — الصورة الأصلية"){search(p,GoogleLens.WEB_URL,original)};button("Yandex — بحث عكسي بالصورة الأصلية"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,original)}}
