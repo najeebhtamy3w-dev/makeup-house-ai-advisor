@@ -1,0 +1,77 @@
+package com.makeuphouse.visualfinderlite
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
+import com.makeuphouse.visualfinderlite.excel.SessionStore
+import com.makeuphouse.visualfinderlite.excel.XlsxPackage
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[36])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ExcelSessionTest {
+    private val app=ApplicationProvider.getApplicationContext<Application>()
+    private fun workbook():File {
+        val f=File(app.cacheDir,"fixture_${System.nanoTime()}.xlsx")
+        val ss=XlsxPackage.SS;val rel=XlsxPackage.REL;val r=XlsxPackage.R
+        val parts=mapOf(
+            "[Content_Types].xml" to """<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>""",
+            "_rels/.rels" to """<Relationships xmlns="$rel"><Relationship Id="r1" Type="$r/officeDocument" Target="xl/workbook.xml"/></Relationships>""",
+            "xl/workbook.xml" to """<workbook xmlns="$ss" xmlns:r="$r"><sheets><sheet name="تصدير بلاس" sheetId="1" r:id="r1"/></sheets></workbook>""",
+            "xl/_rels/workbook.xml.rels" to """<Relationships xmlns="$rel"><Relationship Id="r1" Type="$r/worksheet" Target="worksheets/sheet1.xml"/></Relationships>""",
+            "xl/worksheets/sheet1.xml" to """<worksheet xmlns="$ss"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>اسم الصنف</t></is></c><c r="B1" t="inlineStr"><is><t>الباركود</t></is></c><c r="C1" t="inlineStr"><is><t>تصوير المنتج</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>منتج أول</t></is></c><c r="B2" t="inlineStr"><is><t>00123</t></is></c></row><row r="3"><c r="A3" t="inlineStr"><is><t>منتج ثان</t></is></c><c r="B3" t="inlineStr"><is><t>00123</t></is></c></row><row r="4"><c r="A4" t="inlineStr"><is><t>منتج 100% خاص</t></is></c></row></sheetData></worksheet>"""
+        )
+        ZipOutputStream(f.outputStream()).use{z->parts.forEach{(n,v)->z.putNextEntry(ZipEntry(n));z.write(v.toByteArray());z.closeEntry()}};return f
+    }
+    private fun image():File=File(app.cacheDir,"pic_${System.nanoTime()}.png").also{f->val b=Bitmap.createBitmap(60,80,Bitmap.Config.ARGB_8888);b.eraseColor(0xff0000ff.toInt());f.outputStream().use{b.compress(Bitmap.CompressFormat.PNG,100,it)};b.recycle()}
+    private fun create(store:SessionStore):SessionStore.Session {
+        val source=store.copySource(Uri.fromFile(workbook()))
+        return XlsxPackage(source).use{store.create(source,"synthetic.xlsx",it.table(0,0),0,1,-1,2,false)}
+    }
+    @Test fun delayedCandidateBindsToOriginalRowAndSurvivesReopening(){
+        var store=SessionStore(app);val s=create(store);val token=store.newRequest(s.id,2)
+        store.position(s.id,3);store.receive(token,Uri.fromFile(image()),"https://example.test/product.png")
+        assertNotNull(store.get(s.id,2).candidate);assertNull(store.get(s.id,3).candidate);assertNull(store.get(s.id,2).approved)
+        store.close();store=SessionStore(app)
+        assertEquals(3,store.session(s.id).current);assertNotNull(store.get(s.id,2).candidate)
+        store.approve(s.id,2);assertNotNull(store.get(s.id,2).approved);assertNull(store.get(s.id,2).candidate)
+        val out=store.export(s.id);XlsxPackage(out).use{p->assertEquals(1,p.pictures(p.sheets[0]).size);assertEquals("00123",p.table(0,0).products[0].cells[1])}
+        assertEquals(s.hash,XlsxPackage.sha256(s.source))
+        store.undo(s.id,2);assertNull(store.get(s.id,2).approved)
+        XlsxPackage(store.export(s.id)).use{assertTrue(it.pictures(it.sheets[0]).isEmpty())};store.close()
+    }
+    @Test fun duplicateBarcodesFiltersAndCandidatesStayIsolatedBetweenSessions(){
+        SessionStore(app).use{store->val a=create(store);val b=create(store)
+            assertEquals(2,store.duplicateCount(store.get(a.id,2)))
+            assertEquals(2,store.list(a.id,"00123").size)
+            assertEquals(1,store.list(a.id,"100%").size)
+            assertEquals(3,store.list(a.id,filter="MISSING").size)
+            store.status(a.id,3,"DEFERRED");assertEquals(3,store.list(a.id,filter="DEFERRED").single().row)
+            val t=store.newRequest(a.id,2);store.receive(t,Uri.fromFile(image()),"local");store.approve(a.id,2)
+            assertEquals(1,store.list(a.id,filter="DONE").size);assertTrue(store.list(b.id,filter="DONE").isEmpty())
+        }
+    }
+    @Test fun corruptOrNonImageNeverBecomesCandidateOrApproved(){
+        SessionStore(app).use{store->val s=create(store);val t=store.newRequest(s.id,2);val f=File(app.cacheDir,"not-image.png").apply{writeText("<html>not an image</html>")}
+            assertThrows(IllegalArgumentException::class.java){store.receive(t,Uri.fromFile(f),"bad")}
+            assertNull(store.get(s.id,2).candidate);assertNull(store.get(s.id,2).approved)
+            assertThrows(IllegalStateException::class.java){store.approve(s.id,2)}
+            assertEquals(s.id,store.target(t).first)
+        }
+    }
+    @Test fun queryDoesNotIncludeCommercialValuesAndRecognizesInternalCode(){
+        assertTrue(SearchQueries.isRetailBarcode("4006381333931"));assertFalse(SearchQueries.isRetailBarcode("4006381333932"));assertFalse(SearchQueries.isRetailBarcode("A-33"))
+        assertEquals(listOf("منتج", "A-33", "منتج A-33"),SearchQueries.variants("منتج","A-33"))
+        assertEquals(listOf("00123"),SearchQueries.variants("","00123"))
+    }
+}

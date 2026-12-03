@@ -62,6 +62,12 @@ class MainActivity : ComponentActivity() {
             v.updatePadding(top = b.top, bottom = b.bottom, left = b.left, right = b.right); insets
         }
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                android.app.AlertDialog.Builder(this@MainActivity).setMessage("هل تريد إغلاق التطبيق؟ جلسات Excel محفوظة محليًا.")
+                    .setPositiveButton("إغلاق") { _, _ -> finish() }.setNegativeButton("متابعة العمل", null).show()
+            }
+        })
         preview = findViewById(R.id.preview)
         previewEmpty = findViewById(R.id.previewEmpty)
         progress = findViewById(R.id.progress)

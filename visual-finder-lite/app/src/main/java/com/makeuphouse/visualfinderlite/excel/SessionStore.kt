@@ -13,18 +13,20 @@ import java.io.FileOutputStream
 import java.util.UUID
 
 /** All methods are blocking and must be called on IO. Files become durable BEFORE DB references commit. */
-class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 1) {
+class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 2) {
     val root = File(context.filesDir, "excel_sessions").apply { mkdirs() }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL,source TEXT NOT NULL,hash TEXT NOT NULL,sheet INTEGER NOT NULL,sheet_name TEXT NOT NULL,header INTEGER NOT NULL,photo INTEGER NOT NULL,added INTEGER NOT NULL,current_row INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL)")
-        db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,grp TEXT NOT NULL,original TEXT,status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
+        db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,grp TEXT NOT NULL,original TEXT,image_state TEXT NOT NULL DEFAULT 'UNKNOWN',status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
         db.execSQL("CREATE INDEX product_name ON products(session,name)")
         db.execSQL("CREATE INDEX product_code ON products(session,code)")
         db.execSQL("CREATE INDEX product_group ON products(session,grp,row)")
         db.execSQL("CREATE TABLE history(id INTEGER PRIMARY KEY AUTOINCREMENT,session TEXT NOT NULL,row INTEGER NOT NULL,approved TEXT,source TEXT,status TEXT NOT NULL)")
         db.execSQL("CREATE TABLE requests(token TEXT PRIMARY KEY,session TEXT NOT NULL,row INTEGER NOT NULL,created INTEGER NOT NULL)")
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if(oldVersion<2)db.execSQL("ALTER TABLE products ADD COLUMN image_state TEXT NOT NULL DEFAULT 'UNKNOWN'")
+    }
     data class Session(val id:String,val name:String,val source:File,val hash:String,val sheet:Int,val sheetName:String,val header:Int,val photo:Int,val added:Boolean,val current:Int)
     data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?)
     data class ImageInfo(val file:File,val width:Int,val height:Int,val mime:String,val hash:String) {
@@ -68,7 +70,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
         val args=mutableListOf(id);val where=StringBuilder("session=?")
         if(query.isNotBlank()){where.append(" AND (name LIKE ? ESCAPE '\\' OR code LIKE ? ESCAPE '\\')");val escaped=query.replace("\\","\\\\").replace("%","\\%").replace("_","\\_");args.add("%$escaped%");args.add("%$escaped%")}
         when(filter){
-            "MISSING"->where.append(" AND original IS NULL AND approved IS NULL")
+            "MISSING"->where.append(" AND (original IS NULL OR image_state='INVALID') AND approved IS NULL")
             "UNPROCESSED"->where.append(" AND status='UNPROCESSED'")
             "DONE"->where.append(" AND approved IS NOT NULL")
             "DEFERRED"->where.append(" AND status='DEFERRED'")
@@ -77,6 +79,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
         if(group.isNotEmpty()){where.append(" AND grp=?");args.add(group)}
         return readableDatabase.rawQuery("SELECT * FROM products WHERE $where ORDER BY row",args.toTypedArray()).use { c->buildList{while(c.moveToNext())add(product(c))} }
     }
+    fun originalValidity(id:String,row:Int,valid:Boolean){writableDatabase.execSQL("UPDATE products SET image_state=? WHERE session=? AND row=?",arrayOf(if(valid)"VALID" else "INVALID",id,row))}
     fun position(id:String,row:Int){writableDatabase.execSQL("UPDATE sessions SET current_row=? WHERE id=?",arrayOf(row,id))}
     fun status(id:String,row:Int,status:String){require(status in setOf("DEFERRED","NOT_FOUND","UNPROCESSED","PROCESSING"));writableDatabase.execSQL("UPDATE products SET status=? WHERE session=? AND row=? AND approved IS NULL",arrayOf(status,id,row))}
     fun newRequest(id:String,row:Int):String {

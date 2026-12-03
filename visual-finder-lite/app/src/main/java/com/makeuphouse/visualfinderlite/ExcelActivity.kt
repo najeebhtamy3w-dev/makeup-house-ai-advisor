@@ -60,8 +60,8 @@ class ExcelActivity : ComponentActivity() {
             withContext(Dispatchers.IO){
                 contentResolver.openOutputStream(dest,"wt")!!.use { out->File(path).inputStream().use{it.copyTo(out)} }
                 // Verify SAF delivered bytes, not just the staging file.
-                val check=File(cacheDir,"verify_${System.nanoTime()}.xlsx")
-                try{contentResolver.openInputStream(dest)!!.use { input->check.outputStream().use{input.copyTo(it)} };check(XlsxPackage.sha256(check)==XlsxPackage.sha256(File(path))){"فشل التحقق من نسخة التصدير"}}finally{check.delete()}
+                val checkFile=File(cacheDir,"verify_${System.nanoTime()}.xlsx")
+                try{contentResolver.openInputStream(dest)!!.use { input->checkFile.outputStream().use{input.copyTo(it)} };check(XlsxPackage.sha256(checkFile)==XlsxPackage.sha256(File(path))){"فشل التحقق من نسخة التصدير"}}finally{checkFile.delete()}
             }
             prefs.edit().remove("exportPath").apply();message("اكتمل التصدير والتحقق من نسخة الملف");showProduct()
         }
@@ -84,9 +84,13 @@ class ExcelActivity : ComponentActivity() {
     private fun error(e:Throwable){if(e is CancellationException)return;AlertDialog.Builder(this).setTitle("تعذر إكمال العملية").setMessage(e.message?:e.javaClass.simpleName).setPositiveButton("حسنًا",null).show()}
     private fun work(label:String,action:suspend ()->Unit){
         if(busy)return
-        busy=true;text(label)
+        busy=true
+        val indicator=ProgressBar(this);body.addView(indicator)
+        val labelView=text(label)
+        val cancel=Button(this).apply{text="إلغاء العملية";setOnClickListener{operation?.cancel()}}
+        body.addView(cancel)
         operation=lifecycleScope.launch{
-            try{action()}catch(e:Exception){error(e)}finally{busy=false;operation=null}
+            try{action()}catch(e:Exception){error(e)}finally{busy=false;operation=null;body.removeView(indicator);body.removeView(labelView);body.removeView(cancel)}
         }
     }
     private fun showSessions(){
@@ -102,10 +106,10 @@ class ExcelActivity : ComponentActivity() {
     }
     private fun import(uri:Uri){work("نسخ ملف المصدر وفحصه؛ قد تستغرق الملفات الكبيرة وقتًا"){
         val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{if(it.moveToFirst())it.getString(0)else null}?:"products.xlsx"
-        val source=withContext(Dispatchers.IO){store.copySource(uri)}
+        val source=withContext(Dispatchers.IO){runInterruptible{store.copySource(uri)}}
         val sheets=withContext(Dispatchers.IO){XlsxPackage(source).use{it.sheets.map{s->s.name}.toTypedArray()}}
         fun select(index:Int){work("قراءة أعمدة ورقة المنتجات"){
-            val table=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(index,0)}}
+            val table=withContext(Dispatchers.IO){runInterruptible{XlsxPackage(source).use{it.table(index,0)}}}
             mapColumns(source,name,table)
         }}
         // Dialog callbacks execute after this job has finished.
@@ -146,7 +150,8 @@ class ExcelActivity : ComponentActivity() {
                 val s=store.session(id);val all=store.list(id);val visible=store.list(id,query,filter,group)
                 val current=visible.firstOrNull{it.row==(if(row>0)row else s.current)}?:visible.firstOrNull()
                 if(current!=null)store.position(id,current.row)
-                val original=current?.let{runCatching{store.original(it)?.also(SessionStore::inspect)}.getOrNull()}
+                val original=current?.let{runCatching{store.original(it)?.also{f->SessionStore.inspect(f)}}.getOrNull()}
+                if(current?.original!=null)store.originalValidity(id,current.row,original!=null)
                 Triple(Triple(s,all,visible),current,original)
             }
             if(ticket!=generation || sid!=id)return@launch
@@ -168,7 +173,12 @@ class ExcelActivity : ComponentActivity() {
             imagePanel(pair,if(p.candidate!=null)"مرشحة — بانتظار الاعتماد" else "الصورة المعتمدة",selected?.let(::File))
             if(original==null)text(if(p.original!=null)"الصورة الأصلية تالفة أو غير مدعومة؛ البحث النصي جاهز" else "لا توجد صورة لهذا الصنف؛ البحث النصي جاهز")
             if(selected!=null){val info=withContext(Dispatchers.IO){runCatching{SessionStore.inspect(File(selected))}.getOrNull()};if(info!=null)text("${info.width}×${info.height} • ${"%.2f".format(info.width.toLong()*info.height/1_000_000.0)} MP • ${info.file.length()/1024} KB\nالمصدر: ${p.candidateSource?:p.approvedSource.orEmpty()}")}
-            val q=EditText(this@ExcelActivity).apply{hint="استعلام البحث — لا يغيّر بيانات Excel";setText(listOf(p.name,p.code).filter{it.isNotBlank()}.joinToString(" "))};body.addView(q)
+            val q=EditText(this@ExcelActivity).apply{hint="استعلام البحث — لا يغيّر بيانات Excel";setText(prefs.getString("query_${id}_${p.row}",SearchQueries.variants(p.name,p.code).firstOrNull().orEmpty()))};body.addView(q)
+            q.addTextChangedListener(object:android.text.TextWatcher {
+                override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int)=Unit
+                override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){prefs.edit().putString("query_${id}_${p.row}",s.toString()).apply()}
+                override fun afterTextChanged(s:android.text.Editable?)=Unit
+            })
             button("استراتيجية الاستعلام"){val suggestions=SearchQueries.variants(p.name,p.code);AlertDialog.Builder(this@ExcelActivity).setTitle("اختر استعلامًا أو أضف الحجم / العلامة يدويًا").setItems(suggestions.toTypedArray()){_,i->q.setText(suggestions[i])}.show()}
             button("Google Images — بحث نصي"){search(p,"https://www.google.com/search?tbm=isch&q="+Uri.encode(q.text.toString()),null)}
             button("Yandex Images — بحث نصي"){search(p,"https://yandex.com/images/search?text="+Uri.encode(q.text.toString()),null)}
@@ -204,7 +214,20 @@ class ExcelActivity : ComponentActivity() {
         if(!Network.isOnline(this)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
         work("تجهيز طلب مرتبط بالصف ${p.row}"){
             val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
-            val i=if(image==null)SearchActivity.results(this@ExcelActivity,url)else SearchActivity.manual(this@ExcelActivity,uri(image),url,"اختر صورة ثم استخدمها للصنف. يمكنك الرجوع إلى المنتج أو الرئيسية من الشريط.")
+            val prepared=if(image==null)null else withContext(Dispatchers.IO){
+                File(File(store.root,p.session),"search_${java.util.UUID.randomUUID()}.jpg").also{out->
+                    com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(image),out).recycle()
+                }
+            }
+            val i=when {
+                prepared==null -> SearchActivity.results(this@ExcelActivity,url)
+                url==com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL -> {
+                    val ua=android.webkit.WebSettings.getDefaultUserAgent(this@ExcelActivity)
+                    val result=withContext(Dispatchers.IO){runCatching{com.makeuphouse.visualfinderlite.yandex.YandexContract.similarUrl(com.makeuphouse.visualfinderlite.yandex.YandexUploader(ua).upload(prepared))}}
+                    result.fold({SearchActivity.results(this@ExcelActivity,it)}, {SearchActivity.manual(this@ExcelActivity,uri(prepared),url,"تعذر الرفع التلقائي؛ أرفق الصورة عبر صفحة Yandex")})
+                }
+                else -> SearchActivity.manual(this@ExcelActivity,uri(prepared),url,"ابحث بالصورة واختر صورة مرشحة أو عد لاختيار الصورة المنزلة من المعرض")
+            }
             startActivity(i.putExtra("excelToken",token).putExtra("excelSession",p.session))
         }
     }

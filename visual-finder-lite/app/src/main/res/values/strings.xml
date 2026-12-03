@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ميك أب هاوس – الباحث البصري</string>
     <string name="brand_title">MAKEUP HOUSE</string>
-    <string name="brand_subtitle">VISUAL FINDER LITE</string>
+    <string name="brand_subtitle">VISUAL FINDER LITE V2.0</string>
     <string name="tagline">صوّر المنتج، ثم ابحث عن صوره المشابهة في Yandex</string>
 
     <string name="btn_capture">تصوير المنتج</string>
