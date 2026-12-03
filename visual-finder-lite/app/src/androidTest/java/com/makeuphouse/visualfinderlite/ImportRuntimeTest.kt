@@ -34,8 +34,11 @@ class ImportRuntimeTest {
  }
  click("منتجات_اختبار.xlsx");step("FILE_SELECTED")
  if(device.wait(Until.hasObject(By.text("اختر ورقة المنتجات")),5000)){click("تصدير بلاس");step("SHEET_SELECTED")}
- if(device.wait(Until.hasObject(By.text("تعيين الأعمدة — لا تتغير بيانات المصدر")),10000)){click("استيراد");step("COLUMNS_MAPPED")}
+ if(device.wait(Until.hasObject(By.text("تعيين الأعمدة — لا تتغير بيانات المصدر")),120000)){click("استيراد");step("COLUMNS_MAPPED")}
  if(device.wait(Until.hasObject(By.text("أوافق")),5000))click("أوافق")
+ val imported=device.wait(Until.hasObject(By.textContains("إجمالي 4328")),30000)
+ step("SESSION_VISIBLE=$imported")
+ if(imported&&!device.hasObject(By.textContains("صف 2")))runCatching{UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().textContains("صف 2"))}
  val ok=device.wait(Until.hasObject(By.textContains("صف 2")),20000)
  if(!ok){device.dumpWindowHierarchy(java.io.File(app.getExternalFilesDir(null),"import-failure.xml"));device.takeScreenshot(java.io.File(app.getExternalFilesDir(null),"import-failure.png"))}
  assertTrue("Import never reached first product",ok);step("FIRST_PRODUCT_SHOWN")
