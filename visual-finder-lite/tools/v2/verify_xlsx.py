@@ -9,7 +9,8 @@ here=Path(__file__).resolve().parent
 out=here/'results';out.mkdir(exist_ok=True)
 classes=out/'classes';classes.mkdir(exist_ok=True)
 source=here.parents[1]/'app/src/main/java/com/makeuphouse/visualfinderlite/excel/XlsxPackage.java'
-subprocess.run(['javac','-d',str(classes),str(source),str(here/'PackageHarness.java')],check=True)
+compiler=['javac'] if shutil.which('javac') else ['java','com.sun.tools.javac.Main']
+subprocess.run(compiler+['-d',str(classes),str(source),str(here/'PackageHarness.java')],check=True)
 for name,color in [('old','red'),('new','blue'),('second','green')]:
     PIL.new('RGB',(480,640),color).save(out/f'{name}.png')
 reports=[]
@@ -34,9 +35,12 @@ def run(p,name,photo=9,added=False,replacements=((2,'new'),(3,'second'))):
     args=['java','-Xmx512m','-cp',str(classes),'PackageHarness',str(p),str(dest),str(photo),str(added).lower()]
     for row,image in replacements:args += [str(row),str(out/f'{image}.png')]
     rss=out/f'{name}_rss_kb.txt'
-    t=time.monotonic();r=subprocess.run(['/usr/bin/time','-f','%M','-o',str(rss)]+args,check=True,capture_output=True,text=True);elapsed=time.monotonic()-t
+    timed_args=['/usr/bin/time','-f','%M','-o',str(rss)]+args if Path('/usr/bin/time').exists() else args
+    t=time.monotonic();r=subprocess.run(timed_args,check=True,capture_output=True,text=True);elapsed=time.monotonic()-t
     a,b=load_workbook(p),load_workbook(dest)
     assert a.sheetnames==b.sheetnames
+    assert all(sa.max_row==sb.max_row for sa,sb in zip(a,b)), 'Row dimensions changed'
+    assert all(sa.max_column==sb.max_column or (added and sa==a.worksheets[0] and sb.max_column==max(sa.max_column,photo+1)) for sa,sb in zip(a,b)), 'Column dimensions changed'
     expected=cells(a);actual=cells(b)
     if added: actual[b.worksheets[0].title].pop(f'{chr(65+photo)}1')
     assert expected==actual, 'Cell values/types/formulas/styles changed'
@@ -60,12 +64,15 @@ def run(p,name,photo=9,added=False,replacements=((2,'new'),(3,'second'))):
         if hasattr(original.anchor,'ext'):assert original.anchor.ext==current.anchor.ext,'Image extent changed'
         if hasattr(original.anchor,'to'):assert original.anchor.to==current.anchor.to,'Image end anchor changed'
         if row not in changed:assert original._data()==current._data(),'Untouched image changed'
-    reports.append({'case':name,'PASS':True,'seconds':elapsed,'host_peak_rss_kb':int(rss.read_text().strip()),'source_bytes':p.stat().st_size,'output_bytes':dest.stat().st_size,'source_sha256':before,'output_sha256':sha(dest),'production':r.stdout.strip(),'image_count':len(pictures)})
+    reports.append({'case':name,'PASS':True,'seconds':elapsed,'host_peak_rss_kb':int(rss.read_text().strip()) if Path('/usr/bin/time').exists() else None,'source_bytes':p.stat().st_size,'output_bytes':dest.stat().st_size,'source_sha256':before,'output_sha256':sha(dest),'production':r.stdout.strip(),'image_count':len(pictures)})
 
 p=fixture('mixed');run(p,'mixed_result')
 run(fixture('missing',photos=False),'missing_result')
 run(fixture('no_column',photos=False,column=False),'added_column_result',photo=10,added=True)
 run(fixture('large6000',rows=6000),'large6000_result')
+blank=fixture('formatted_empty',photos=False,column=False)
+w=load_workbook(blank);w.active['B100'].number_format='@';w.save(blank)
+run(blank,'formatted_empty_result',photo=10,added=True)
 run(p,'no_changes',replacements=())
 # Shared media targets: two anchors reference one package image; changing one must not alter the other.
 shared=out/'shared.xlsx'

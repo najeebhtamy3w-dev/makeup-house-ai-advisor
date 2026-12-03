@@ -172,7 +172,14 @@ public final class XlsxPackage implements Closeable {
             if(head==null)throw new IOException("Missing header");
             Element c=sheet.createElementNS(SS,"c");c.setAttribute("r",columnName(photoColumn)+table.headerRow);c.setAttribute("t","inlineStr");
             Element is=sheet.createElementNS(SS,"is"),t=sheet.createElementNS(SS,"t");t.setTextContent("تصوير المنتج");is.appendChild(t);c.appendChild(is);head.appendChild(c);
-            Element dim=first(sheet,"dimension");if(dim!=null)dim.setAttribute("ref","A1:"+columnName(photoColumn)+Math.max(table.headerRow,table.products.isEmpty()?table.headerRow:table.products.get(table.products.size()-1).row));
+            Element dim=first(sheet,"dimension");if(dim!=null){
+                String[] range=dim.getAttribute("ref").split(":");String end=range[range.length-1];
+                int lastRow=table.headerRow;for(Element r:elements(sheet,"row"))lastRow=Math.max(lastRow,Integer.parseInt(r.getAttribute("r")));
+                try{lastRow=Math.max(lastRow,Integer.parseInt(end.replaceAll("[^0-9]","")));}catch(NumberFormatException ignored){}
+                int lastCol=Math.max(photoColumn,column(end));
+                String begin=range.length>1?range[0]:"A1";
+                dim.setAttribute("ref",begin+":"+columnName(lastCol)+lastRow);
+            }
             edits.put(table.sheet.path,serialize(sheet));
         }
         if(!approved.isEmpty()){

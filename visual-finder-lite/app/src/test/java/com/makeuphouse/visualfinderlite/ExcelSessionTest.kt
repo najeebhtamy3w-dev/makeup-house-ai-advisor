@@ -135,5 +135,7 @@ class ExcelSessionTest {
         assertTrue(SearchQueries.isRetailBarcode("4006381333931"));assertFalse(SearchQueries.isRetailBarcode("4006381333932"));assertFalse(SearchQueries.isRetailBarcode("A-33"))
         assertEquals(listOf("منتج", "A-33", "منتج A-33"),SearchQueries.variants("منتج","A-33"))
         assertEquals(listOf("00123"),SearchQueries.variants("","00123"))
+        assertEquals(listOf("منتج"),SearchQueries.variants("منتج",""))
+        assertTrue(SearchQueries.variants("","").isEmpty())
     }
 }

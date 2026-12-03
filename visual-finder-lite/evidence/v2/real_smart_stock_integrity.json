@@ -5,8 +5,10 @@
     "rows": 101,
     "original_images": 61,
     "output_images": 62,
+    "untouched_images_verified": 60,
     "source_hash": "64b04c5b67f9214c4813c2769f75cc1ab22504e872ba80fd867d47f87ada16a0",
-    "runtime": "rows=100 ms=523 maxHeap=536870912"
+    "runtime": "rows=100 ms=403 maxHeap=536870912",
+    "environment": "Work JVM 21, real SMART STOCK V18 evidence files; not phone or Microsoft Excel"
   },
   {
     "source": "SMART_STOCK_WITHOUT_IMAGES.xlsx",
@@ -14,7 +16,9 @@
     "rows": 101,
     "original_images": 0,
     "output_images": 2,
+    "untouched_images_verified": 0,
     "source_hash": "9768e974cb0a0d10ee31a93f29e33ff782fa4577d7ecbe843c1095b9e1298699",
-    "runtime": "rows=100 ms=370 maxHeap=536870912"
+    "runtime": "rows=100 ms=344 maxHeap=536870912",
+    "environment": "Work JVM 21, real SMART STOCK V18 evidence files; not phone or Microsoft Excel"
   }
 ]
