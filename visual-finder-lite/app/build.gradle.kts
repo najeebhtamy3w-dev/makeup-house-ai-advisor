@@ -22,8 +22,8 @@ android {
         applicationId = "com.makeuphouse.visualfinderlite"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "2.0.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -74,6 +74,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 base.archivesName.set("MAKEUP-HOUSE-VISUAL-FINDER-LITE-${android.defaultConfig.versionName}")
 
 dependencies {
+    implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.activity:activity-ktx:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")

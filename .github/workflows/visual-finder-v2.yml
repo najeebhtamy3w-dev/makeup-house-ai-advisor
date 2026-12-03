@@ -1,0 +1,35 @@
+name: Visual Finder V2 verification
+on:
+  push:
+    branches: [development/visual-finder-lite-v2-excel-workflow]
+    paths: ['visual-finder-lite/**', '.github/workflows/visual-finder-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python -m pip install openpyxl pillow
+      - name: Real OOXML integrity and 6000 row tests
+        run: python visual-finder-lite/tools/v2/verify_xlsx.py
+      - name: Original Android tests, lint, internal compilation
+        working-directory: visual-finder-lite
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vfl-v2-verification
+          path: |
+            visual-finder-lite/app/build/reports/
+            visual-finder-lite/tools/v2/results/
+          if-no-files-found: warn

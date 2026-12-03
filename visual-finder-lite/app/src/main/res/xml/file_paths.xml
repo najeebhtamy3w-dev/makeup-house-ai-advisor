@@ -2,4 +2,6 @@
 <paths>
     <!-- Only the private work folder is ever shared (camera output + prepared search image). -->
     <cache-path name="work" path="vf_work/" />
+    <files-path name="excel" path="excel_sessions/" />
+    <files-path name="downloads" path="excel_downloads/" />
 </paths>

@@ -19,7 +19,7 @@ import java.net.URL
  * file gets the extension/MIME of its REAL format. Unique timestamped names avoid collisions
  * (MediaStore also de-duplicates on its own).
  */
-class ImageDownloader(private val context: Context, private val userAgent: String) {
+class ImageDownloader(private val context: Context, private val userAgent: String, private val privateOutput: java.io.File? = null) {
     sealed class Failure(msg: String) : Exception(msg) {
         class NotImage : Failure("not an image")
         class Network(m: String) : Failure(m)
@@ -67,11 +67,26 @@ class ImageDownloader(private val context: Context, private val userAgent: Strin
     private fun saveDataUrl(url: String): Saved {
         val comma = url.indexOf(',')
         if (comma < 0 || !url.substring(0, comma).contains(";base64")) throw Failure.Unsupported()
+        if (url.length > 44 * 1024 * 1024) throw Failure.Storage("too large")
         val bytes = try { Base64.decode(url.substring(comma + 1), Base64.DEFAULT) } catch (e: IllegalArgumentException) { throw Failure.NotImage() }
         return save(BufferedInputStream(bytes.inputStream()))
     }
 
     private fun save(input: BufferedInputStream): Saved {
+        privateOutput?.let { file ->
+            try {
+                java.io.FileOutputStream(file).use { out ->
+                    val buffer = ByteArray(65536); var total = 0L
+                    while (true) { val n = input.read(buffer); if (n < 0) break; total += n
+                        if (total > 32L * 1024 * 1024) throw Failure.Storage("too large")
+                        out.write(buffer, 0, n)
+                    }
+                    out.fd.sync()
+                }
+                val info = com.makeuphouse.visualfinderlite.excel.SessionStore.inspect(file)
+                return Saved(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", file), file.name, info.mime, file.length())
+            } catch (e: Exception) { file.delete(); throw e }
+        }
         input.mark(64)
         val head = ByteArray(32)
         val n = input.readNBytesCompat(head)

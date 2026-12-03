@@ -74,6 +74,19 @@ class MainActivity : ComponentActivity() {
         errorText = findViewById(R.id.errorText)
         btnManual = findViewById(R.id.btnManual)
 
+        val controls = btnGallery.parent as android.view.ViewGroup
+        fun excelButton(label: String, action: () -> Unit) {
+            controls.addView(Button(this).apply { text = label; setOnClickListener { action() } })
+        }
+        excelButton("استيراد ملف Excel للمنتجات") {
+            startActivity(Intent(this, ExcelActivity::class.java).putExtra("import", true))
+        }
+        excelButton("استئناف جلسة العمل السابقة") {
+            val last = getSharedPreferences("excel_ui", MODE_PRIVATE).getString("lastSession", null)
+            startActivity(Intent(this, ExcelActivity::class.java).putExtra("session", last))
+        }
+        excelButton("إدارة جلسات العمل المحفوظة") { startActivity(Intent(this, ExcelActivity::class.java)) }
+
         btnCapture.setOnClickListener { capture() }
         btnGallery.setOnClickListener { pick() }
         btnSearch.setOnClickListener { vm.search() }

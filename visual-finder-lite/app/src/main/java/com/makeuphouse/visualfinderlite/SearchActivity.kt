@@ -98,7 +98,14 @@ class SearchActivity : ComponentActivity() {
         findViewById<Button>(R.id.navReload).setOnClickListener { reload() }
         findViewById<Button>(R.id.btnErrorRetry).setOnClickListener { reload() }
         findViewById<Button>(R.id.navBrowser).setOnClickListener { openExternal(web.url ?: startUrl()) }
-        findViewById<Button>(R.id.navHome).setOnClickListener { finish() }
+        findViewById<Button>(R.id.navHome).setOnClickListener {
+            if (intent.hasExtra("excelToken")) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            else finish()
+        }
+        if (intent.hasExtra("excelToken")) {
+            val toolbar = findViewById<Button>(R.id.navHome).parent as android.view.ViewGroup
+            toolbar.addView(Button(this).apply { text = "المنتج"; setOnClickListener { finish() } })
+        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goBack()
         })
@@ -183,11 +190,32 @@ class SearchActivity : ComponentActivity() {
     }.getOrDefault(false)
 
     private fun download(url: String) {
+        if (intent.hasExtra("excelToken")) {
+            AlertDialog.Builder(this).setTitle("الصورة المختارة")
+                .setItems(arrayOf("استخدام الصورة للصنف الذي بدأ البحث", "حفظ في المعرض فقط", "إلغاء")) { _, choice ->
+                    if (choice < 2) performDownload(url, choice == 0)
+                }.show()
+        } else performDownload(url, false)
+    }
+
+    private fun performDownload(url: String, forProduct: Boolean) {
         Toast.makeText(this, R.string.dl_in_progress, Toast.LENGTH_SHORT).show()
         val referer = web.url
         lifecycleScope.launch {
-            val r = withContext(Dispatchers.IO) { runCatching { ImageDownloader(applicationContext, ua).download(url, referer) } }
+            val temporary = if (forProduct) java.io.File(java.io.File(filesDir, "excel_downloads").apply { mkdirs() }, "${java.util.UUID.randomUUID()}.image") else null
+            val r = withContext(Dispatchers.IO) { runCatching {
+                val saved = ImageDownloader(applicationContext, ua, temporary).download(url, referer)
+                if (forProduct) {
+                    com.makeuphouse.visualfinderlite.excel.SessionStore(applicationContext).use { store ->
+                        // Token is immutable and survives activity recreation; selected row is never consulted.
+                        store.receive(intent.getStringExtra("excelToken")!!, saved.uri, url)
+                    }
+                }
+                saved
+            } }
+            temporary?.delete()
             r.onSuccess { saved ->
+                if (forProduct) { Toast.makeText(this@SearchActivity, "حُفظت كصورة مرشحة للصنف الأصلي؛ تحتاج اعتمادك", Toast.LENGTH_LONG).show(); finish(); return@onSuccess }
                 Toast.makeText(this@SearchActivity, R.string.dl_done, Toast.LENGTH_LONG).show()
                 showBanner(getString(R.string.dl_done) + "  •  " + getString(R.string.dl_view) + " ›") {
                     try {

@@ -1,0 +1,224 @@
+package com.makeuphouse.visualfinderlite
+
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Bundle
+import android.provider.OpenableColumns
+import android.view.View
+import android.widget.*
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
+import com.makeuphouse.visualfinderlite.excel.SessionStore
+import com.makeuphouse.visualfinderlite.excel.XlsxPackage
+import com.makeuphouse.visualfinderlite.lens.GoogleLens
+import com.makeuphouse.visualfinderlite.util.Network
+import com.google.zxing.*
+import com.google.zxing.common.HybridBinarizer
+import kotlinx.coroutines.*
+import java.io.File
+import java.io.FileOutputStream
+
+/** Excel is an extension of the original activities. SearchActivity and provider adapters are reused. */
+class ExcelActivity : ComponentActivity() {
+    private lateinit var store:SessionStore
+    private lateinit var body:LinearLayout
+    private lateinit var scroll:ScrollView
+    private val prefs by lazy { getSharedPreferences("excel_ui",MODE_PRIVATE) }
+    private var sid:String?=null
+    private var row=0
+    private var query=""
+    private var filter="ALL"
+    private var group=""
+    private var generation=0
+    private var busy=false
+    private var operation:Job?=null
+    private val importFile=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->if(uri!=null)import(uri) }
+    private val pick=registerForActivityResult(ActivityResultContracts.PickVisualMedia()){ uri->
+        val token=prefs.getString("pickerToken",null);prefs.edit().remove("pickerToken").apply()
+        if(uri!=null && token!=null)work("حفظ الصورة المرشحة"){withContext(Dispatchers.IO){store.receive(token,uri,"Photo Picker")};showProduct()}
+    }
+    private val camera=registerForActivityResult(ActivityResultContracts.TakePicture()){ ok->
+        val path=prefs.getString("cameraPath",null);val token=prefs.getString("cameraToken",null);val scan=prefs.getBoolean("scan",false)
+        prefs.edit().remove("cameraPath").remove("cameraToken").remove("scan").apply()
+        if(ok && path!=null)work(if(scan)"قراءة الباركود" else "حفظ الصورة المرشحة"){
+            if(scan){query=withContext(Dispatchers.IO){scanBarcode(File(path))};showProduct()}
+            else if(token!=null){withContext(Dispatchers.IO){store.receive(token,uri(File(path)),"Camera")};showProduct()}
+            File(path).delete()
+        }else path?.let{File(it).delete()}
+    }
+    private val saveFile=registerForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")){ dest->
+        val path=prefs.getString("exportPath",null)
+        if(dest!=null && path!=null)work("كتابة الملف المتحقق منه"){
+            withContext(Dispatchers.IO){
+                contentResolver.openOutputStream(dest,"wt")!!.use { out->File(path).inputStream().use{it.copyTo(out)} }
+                // Verify SAF delivered bytes, not just the staging file.
+                val check=File(cacheDir,"verify_${System.nanoTime()}.xlsx")
+                try{contentResolver.openInputStream(dest)!!.use { input->check.outputStream().use{input.copyTo(it)} };check(XlsxPackage.sha256(check)==XlsxPackage.sha256(File(path))){"فشل التحقق من نسخة التصدير"}}finally{check.delete()}
+            }
+            prefs.edit().remove("exportPath").apply();message("اكتمل التصدير والتحقق من نسخة الملف");showProduct()
+        }
+    }
+    override fun onCreate(state:Bundle?){
+        super.onCreate(state);store=SessionStore(applicationContext)
+        scroll=ScrollView(this);body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(24,16,24,24)};scroll.addView(body);setContentView(scroll)
+        ViewCompat.setOnApplyWindowInsetsListener(scroll){v,i->val b=i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime());v.updatePadding(top=b.top,bottom=b.bottom,left=b.left,right=b.right);i}
+        sid=state?.getString("sid")?:intent.getStringExtra("session")
+        row=state?.getInt("row")?:0;query=state?.getString("query").orEmpty();filter=state?.getString("filter")?:"ALL";group=state?.getString("group").orEmpty()
+        onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){override fun handleOnBackPressed(){if(busy){message("انتظر اكتمال العملية أو استخدم إلغاء") }else if(sid!=null){sid=null;showSessions()}else finish()}})
+        if(intent.getBooleanExtra("import",false) && state==null){showSessions();importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
+        else if(sid!=null)showProduct() else showSessions()
+    }
+    override fun onResume(){super.onResume();if(::body.isInitialized && sid!=null && !busy)showProduct()}
+    override fun onSaveInstanceState(out:Bundle){super.onSaveInstanceState(out);out.putString("sid",sid);out.putInt("row",row);out.putString("query",query);out.putString("filter",filter);out.putString("group",group)}
+    private fun text(s:String)=TextView(this).also{it.text=s;it.textSize=16f;it.setPadding(4,8,4,8);body.addView(it)}
+    private fun button(label:String,action:()->Unit){body.addView(Button(this).apply{text=label;setOnClickListener{if(!busy)action()}})}
+    private fun message(s:String){Toast.makeText(this,s,Toast.LENGTH_LONG).show()}
+    private fun error(e:Throwable){if(e is CancellationException)return;AlertDialog.Builder(this).setTitle("تعذر إكمال العملية").setMessage(e.message?:e.javaClass.simpleName).setPositiveButton("حسنًا",null).show()}
+    private fun work(label:String,action:suspend ()->Unit){
+        if(busy)return
+        busy=true;text(label)
+        operation=lifecycleScope.launch{
+            try{action()}catch(e:Exception){error(e)}finally{busy=false;operation=null}
+        }
+    }
+    private fun showSessions(){
+        val ticket=++generation
+        lifecycleScope.launch{try{
+            val sessions=withContext(Dispatchers.IO){store.sessions()};if(ticket!=generation)return@launch
+            body.removeAllViews();text("MAKEUP HOUSE\nVISUAL FINDER LITE V2.0\nجلسات Excel")
+            button("العودة إلى الرئيسية"){finish()}
+            button("استيراد Excel"){importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
+            if(sessions.isEmpty())text("لا توجد جلسات محفوظة")
+            sessions.forEach{s->button("${s.name} — ${s.sheetName} • صف ${s.current}"){sid=s.id;row=s.current;query="";filter="ALL";group="";prefs.edit().putString("lastSession",s.id).apply();showProduct()}}
+        }catch(e:Exception){error(e)}}
+    }
+    private fun import(uri:Uri){work("نسخ ملف المصدر وفحصه؛ قد تستغرق الملفات الكبيرة وقتًا"){
+        val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{if(it.moveToFirst())it.getString(0)else null}?:"products.xlsx"
+        val source=withContext(Dispatchers.IO){store.copySource(uri)}
+        val sheets=withContext(Dispatchers.IO){XlsxPackage(source).use{it.sheets.map{s->s.name}.toTypedArray()}}
+        fun select(index:Int){work("قراءة أعمدة ورقة المنتجات"){
+            val table=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(index,0)}}
+            mapColumns(source,name,table)
+        }}
+        // Dialog callbacks execute after this job has finished.
+        AlertDialog.Builder(this@ExcelActivity).setTitle("اختر ورقة المنتجات").setItems(sheets){_,i->select(i)}.setNegativeButton("إلغاء"){_,_->source.parentFile?.deleteRecursively()}.show()
+    }}
+    private fun mapColumns(source:File,name:String,table:XlsxPackage.Table){
+        val layout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(20,8,20,8)}
+        val keys=table.headers.keys.sorted();val labels=arrayOf("غير موجود")+keys.map{ "${XlsxPackage.columnName(it)} — ${table.headers[it]}" }
+        fun field(label:String,predicate:(String)->Boolean):Spinner{
+            layout.addView(TextView(this).apply{text=label});return Spinner(this).also{s->s.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,labels);s.setSelection((keys.indexOfFirst{predicate(table.headers[it].orEmpty())}+1).coerceAtLeast(0));layout.addView(s)}
+        }
+        val n=field("اسم الصنف",XlsxPackage::isName);val c=field("الكود / الباركود",XlsxPackage::isCode)
+        val g=field("المجموعة"){XlsxPackage.normalize(it).let{v->v.contains("مجموعه")||v=="groupname"||v=="category"}}
+        val p=field("تصوير المنتج",XlsxPackage::isPhoto)
+        val header=EditText(this).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
+        fun col(s:Spinner)=keys.getOrNull(s.selectedItemPosition-1)?:-1
+        val dialog=AlertDialog.Builder(this).setTitle("تعيين الأعمدة — لا تتغير بيانات المصدر").setView(layout).setPositiveButton("استيراد",null).setNegativeButton("إلغاء",null).create()
+        dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+            val h=header.text.toString().toIntOrNull()?:return@setOnClickListener
+            if(h!=table.headerRow){dialog.dismiss();work("قراءة صف العناوين"){val next=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(table.sheet.index,h)}};mapColumns(source,name,next)};return@setOnClickListener}
+            if(col(n)<0 && col(c)<0){message("عيّن اسم الصنف أو الباركود على الأقل");return@setOnClickListener}
+            fun complete(added:Boolean){dialog.dismiss();work("إنشاء جلسة وفهرسة المنتجات"){
+                val s=withContext(Dispatchers.IO){
+                    // Append beyond ALL populated cells and drawing columns, not just headers.
+                    val maxCell=table.products.flatMap{it.cells.keys}.maxOrNull()?:0
+                    val maxPicture=table.products.flatMap{it.pictures}.maxOfOrNull{it.column}?:0
+                    val photo=if(added)maxOf(keys.maxOrNull()?:0,maxCell,maxPicture)+1 else col(p)
+                    store.create(source,name,table,col(n),col(c),col(g),photo,added)
+                };sid=s.id;row=s.current;prefs.edit().putString("lastSession",s.id).apply();showProduct()
+            }}
+            if(col(p)<0)AlertDialog.Builder(this).setMessage("لا يوجد عمود صور معيّن. هل توافق على إضافة عمود تصوير المنتج عند التصدير؟").setPositiveButton("أوافق"){_,_->complete(true)}.setNegativeButton("إلغاء",null).show() else complete(false)
+        }};dialog.show()
+    }
+    private fun showProduct(){
+        val id=sid?:return;val ticket=++generation
+        lifecycleScope.launch{try{
+            val snapshot=withContext(Dispatchers.IO){
+                val s=store.session(id);val all=store.list(id);val visible=store.list(id,query,filter,group)
+                val current=visible.firstOrNull{it.row==(if(row>0)row else s.current)}?:visible.firstOrNull()
+                if(current!=null)store.position(id,current.row)
+                val original=current?.let{runCatching{store.original(it)?.also(SessionStore::inspect)}.getOrNull()}
+                Triple(Triple(s,all,visible),current,original)
+            }
+            if(ticket!=generation || sid!=id)return@launch
+            val (s,all,visible)=snapshot.first;val p=snapshot.second;val original=snapshot.third
+            body.removeAllViews();text("${s.name}\n${s.sheetName} • إجمالي ${all.size}")
+            val done=all.count{it.approved!=null};text("معتمد $done • ${if(all.isEmpty())0 else done*100/all.size}% • مؤجل ${all.count{it.status=="DEFERRED"}}\nصور أصلية ${all.count{it.original!=null}} • بدون صور ${all.count{it.original==null}} • أضيفت ${all.count{it.approved!=null&&it.original==null}} • استبدلت ${all.count{it.approved!=null&&it.original!=null}} • غير معالج ${all.count{it.status=="UNPROCESSED"}}\nالحفظ التلقائي: محفوظ محليًا")
+            button("الرئيسية"){finish()};button("جلسات العمل"){sid=null;showSessions()}
+            val search=EditText(this@ExcelActivity).apply{hint="بحث محلي بالاسم أو الكود / الباركود";setText(query)};body.addView(search)
+            button("بحث محلي"){query=search.text.toString();showProduct()};button("مسح الباركود بالكاميرا"){capture(true)}
+            button("التصفية والمجموعة"){filters(all.map{it.group}.distinct())}
+            button("انتقال إلى رقم صف"){val input=EditText(this).apply{inputType=2};AlertDialog.Builder(this).setTitle("رقم الصف الأصلي").setView(input).setPositiveButton("انتقال"){_,_->val r=input.text.toString().toIntOrNull();if(visible.any{it.row==r}){row=r!!;showProduct()}else message("الصف غير موجود ضمن التصفية الحالية")}.setNegativeButton("إلغاء",null).show()}
+            if(p==null){text("لا توجد منتجات مطابقة للتصفية");button("تصدير Excel"){export()};return@launch}
+            row=p.row
+            val duplicates=withContext(Dispatchers.IO){store.duplicateCount(p)}
+            text("${p.name.ifBlank{"اسم غير متاح"}}\nالكود / الباركود: ${p.code}\nالمجموعة: ${p.group}\nصف ${p.row} • ${visible.indexOfFirst{it.row==p.row}+1}/${visible.size}\n${status(p)}${if(duplicates>1)"\nتنبيه: كود مكرر في $duplicates صفوف؛ الربط برقم الصف" else ""}")
+            val pair=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.HORIZONTAL};body.addView(pair)
+            imagePanel(pair,"الصورة الأصلية",original)
+            val selected=p.candidate?:p.approved
+            imagePanel(pair,if(p.candidate!=null)"مرشحة — بانتظار الاعتماد" else "الصورة المعتمدة",selected?.let(::File))
+            if(original==null)text(if(p.original!=null)"الصورة الأصلية تالفة أو غير مدعومة؛ البحث النصي جاهز" else "لا توجد صورة لهذا الصنف؛ البحث النصي جاهز")
+            if(selected!=null){val info=withContext(Dispatchers.IO){runCatching{SessionStore.inspect(File(selected))}.getOrNull()};if(info!=null)text("${info.width}×${info.height} • ${"%.2f".format(info.width.toLong()*info.height/1_000_000.0)} MP • ${info.file.length()/1024} KB\nالمصدر: ${p.candidateSource?:p.approvedSource.orEmpty()}")}
+            val q=EditText(this@ExcelActivity).apply{hint="استعلام البحث — لا يغيّر بيانات Excel";setText(listOf(p.name,p.code).filter{it.isNotBlank()}.joinToString(" "))};body.addView(q)
+            button("استراتيجية الاستعلام"){val suggestions=SearchQueries.variants(p.name,p.code);AlertDialog.Builder(this@ExcelActivity).setTitle("اختر استعلامًا أو أضف الحجم / العلامة يدويًا").setItems(suggestions.toTypedArray()){_,i->q.setText(suggestions[i])}.show()}
+            button("Google Images — بحث نصي"){search(p,"https://www.google.com/search?tbm=isch&q="+Uri.encode(q.text.toString()),null)}
+            button("Yandex Images — بحث نصي"){search(p,"https://yandex.com/images/search?text="+Uri.encode(q.text.toString()),null)}
+            if(original!=null){button("Google Lens — الصورة الأصلية"){search(p,GoogleLens.WEB_URL,original)};button("Yandex — بحث عكسي بالصورة الأصلية"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,original)}}
+            button("اختيار صورة بديلة من المعرض / الصور المنزلة"){work("تجهيز اختيار صورة"){val token=withContext(Dispatchers.IO){store.newRequest(id,p.row)};prefs.edit().putString("pickerToken",token).commit();pick.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}}
+            button("تصوير المنتج"){capture(false)}
+            if(p.candidate!=null){button("اعتماد الصورة وحفظها"){approve(false)};button("حفظ والانتقال إلى التالي"){approve(true)}}
+            button("التراجع عن آخر اعتماد / إضافة"){work("استعادة الصورة السابقة"){withContext(Dispatchers.IO){store.undo(id,p.row)};showProduct()}}
+            button("السابق"){move(visible,-1)};button("التالي"){move(visible,1)}
+            button("تخطي الصنف — مؤجل"){work("حفظ التأجيل"){withContext(Dispatchers.IO){store.status(id,p.row,"DEFERRED")};move(visible,1)}}
+            button("لم أعثر على صورة"){work("حفظ الحالة"){withContext(Dispatchers.IO){store.status(id,p.row,"NOT_FOUND")};move(visible,1)}}
+            button("تصدير Excel — جزئي أو مكتمل"){export()}
+            text("اعتماد الموظف إلزامي: تحقق من العلامة والاسم والحجم واللون والإصدار والعبوة والملصق. ظهور الصورة لا يمنح حق استخدامها تجاريًا. لا تُرسل التكاليف أو الكميات إلى البحث.")
+        }catch(e:Exception){error(e)}}
+    }
+    private fun imagePanel(parent:LinearLayout,label:String,file:File?){
+        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;layoutParams=LinearLayout.LayoutParams(0,-2,1f)};parent.addView(box)
+        box.addView(TextView(this).apply{text=label})
+        val view=ImageView(this).apply{layoutParams=LinearLayout.LayoutParams(-1,420);scaleType=ImageView.ScaleType.FIT_CENTER;contentDescription=label};box.addView(view)
+        if(file==null){box.addView(TextView(this).apply{text="لا توجد صورة"});return}
+        lifecycleScope.launch{val bitmap=withContext(Dispatchers.IO){decode(file,800)};if(view.parent!=null)view.setImageBitmap(bitmap)}
+        view.setOnClickListener{val zoom=ImageView(this).apply{adjustViewBounds=true};lifecycleScope.launch{zoom.setImageBitmap(withContext(Dispatchers.IO){decode(file,2048)})};AlertDialog.Builder(this).setTitle(label).setView(zoom).setPositiveButton("إغلاق",null).show()}
+    }
+    private fun decode(f:File,size:Int):android.graphics.Bitmap?{val b=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(f.path,b);val o=BitmapFactory.Options();while(maxOf(b.outWidth,b.outHeight)/o.inSampleSize>size)o.inSampleSize*=2;return BitmapFactory.decodeFile(f.path,o)}
+    private fun move(list:List<SessionStore.Product>,delta:Int){val index=list.indexOfFirst{it.row==row};val next=list.getOrNull(index+delta);if(next!=null){row=next.row;showProduct()}else{message("نهاية القائمة الحالية");showProduct()}}
+    private fun approve(next:Boolean){val id=sid?:return;val target=row;work("التحقق والحفظ الدائم"){
+        val duplicates=withContext(Dispatchers.IO){store.imageDuplicates(store.get(id,target))}
+        fun save(){work("اعتماد الصورة"){withContext(Dispatchers.IO){store.approve(id,target)};if(next){val list=withContext(Dispatchers.IO){store.list(id,query,filter,group)};val following=list.firstOrNull{it.row>target};if(following!=null)row=following.row};showProduct()}}
+        AlertDialog.Builder(this@ExcelActivity).setMessage("هل تحققت من تطابق المنتج والحجم والإصدار؟${if(duplicates>0)"\nهذه الصورة مستخدمة في $duplicates منتجات أخرى" else ""}").setPositiveButton("اعتماد وحفظ"){_,_->save()}.setNegativeButton("إلغاء",null).show()
+    }}
+    private fun filters(groups:List<String>){val names=arrayOf("الكل","بدون صور","غير معالج","منجز","مؤجل","لم يعثر على صورة");val codes=arrayOf("ALL","MISSING","UNPROCESSED","DONE","DEFERRED","NOT_FOUND");AlertDialog.Builder(this).setTitle("حالة المنتجات").setItems(names){_,i->filter=codes[i];AlertDialog.Builder(this).setTitle("المجموعة").setItems((listOf("كل المجموعات")+groups).toTypedArray()){_,j->group=if(j==0)"" else groups[j-1];showProduct()}.show()}.show()}
+    private fun search(p:SessionStore.Product,url:String,image:File?){
+        if(!Network.isOnline(this)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
+        work("تجهيز طلب مرتبط بالصف ${p.row}"){
+            val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
+            val i=if(image==null)SearchActivity.results(this@ExcelActivity,url)else SearchActivity.manual(this@ExcelActivity,uri(image),url,"اختر صورة ثم استخدمها للصنف. يمكنك الرجوع إلى المنتج أو الرئيسية من الشريط.")
+            startActivity(i.putExtra("excelToken",token).putExtra("excelSession",p.session))
+        }
+    }
+    private fun capture(scan:Boolean){val id=sid?:return;val target=row;work("تجهيز الكاميرا"){
+        val token=if(scan)null else withContext(Dispatchers.IO){store.newRequest(id,target)}
+        val path=File(store.root,"$id/capture_${System.nanoTime()}.jpg")
+        prefs.edit().putString("cameraPath",path.path).putString("cameraToken",token).putBoolean("scan",scan).commit()
+        camera.launch(uri(path))
+    }}
+    private fun scanBarcode(f:File):String{val bitmap=decode(f,2400)?:error("تعذر قراءة الصورة");try{val pixels=IntArray(bitmap.width*bitmap.height);bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height);val source=RGBLuminanceSource(bitmap.width,bitmap.height,pixels);return MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source)),mapOf(DecodeHintType.TRY_HARDER to true)).text}finally{bitmap.recycle()}}
+    private fun export(){val id=sid?:return;work("تجهيز التصدير وفحص الخلايا والصور والمصدر"){
+        val out=withContext(Dispatchers.IO){runInterruptible{store.export(id)}}
+        prefs.edit().putString("exportPath",out.path).commit();saveFile.launch("منتجات_صور_محسنة.xlsx")
+    }}
+    private fun uri(file:File)=FileProvider.getUriForFile(this,"$packageName.files",file)
+    private fun status(p:SessionStore.Product)=when{p.candidate!=null->"بانتظار الاعتماد";p.approved!=null->if(p.original==null)"صورة مضافة — مكتمل"else "صورة مستبدلة — مكتمل";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم يعثر على صورة";p.original!=null->"غير معالج — يحتوي على صورة أصلية";else->"غير معالج — بدون صورة"}
+}
