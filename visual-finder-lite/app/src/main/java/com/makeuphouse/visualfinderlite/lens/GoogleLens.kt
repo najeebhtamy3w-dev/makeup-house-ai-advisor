@@ -5,20 +5,25 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
-/**
- * Google Lens hand-off — official, free, user-initiated:
- *  1) Android share of the photo to the Google app (Lens) when it is installed (best results; no web CAPTCHA),
- *  2) otherwise Google Images inside the app, where the photo is auto-attached when the user taps the camera icon.
- * Why Lens: measured on 12 products, Yandex returned 0 instagram.com results; Lens indexes Instagram posts.
- */
+/** Public Google Images UI and an optional Android share target. */
 object GoogleLens {
     const val GOOGLE_APP = "com.google.android.googlequicksearchbox"
     const val WEB_URL = "https://images.google.com/"
-    /** Word the user adds in Lens "Add to your search" to keep Instagram posts. */
     const val INSTAGRAM_QUERY = "instagram"
 
-    fun isGoogleAppInstalled(c: Context): Boolean =
-        runCatching { c.packageManager.getPackageInfo(GOOGLE_APP, 0) }.isSuccess
+    fun textImages(query: String): String = Uri.parse("https://www.google.com/search").buildUpon()
+        .appendQueryParameter("udm", "2").appendQueryParameter("q", query).build().toString()
+
+    // Android WebView's mobile variant often hides the documented image-upload control.
+    // Preserve the actual Chromium major version while asking for the desktop interface.
+    fun desktopUserAgent(webViewUserAgent: String): String {
+        val chromium = Regex("Chrome/([0-9]+)").find(webViewUserAgent)?.groupValues?.get(1) ?: "131"
+        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromium.0.0.0 Safari/537.36"
+    }
+
+    fun canShare(c: Context): Boolean =
+        Intent(Intent.ACTION_SEND).setType("image/jpeg").setPackage(GOOGLE_APP)
+            .resolveActivity(c.packageManager) != null
 
     fun shareIntent(image: Uri): Intent = Intent(Intent.ACTION_SEND)
         .setType("image/jpeg")

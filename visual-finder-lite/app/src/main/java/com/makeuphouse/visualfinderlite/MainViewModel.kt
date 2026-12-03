@@ -2,15 +2,12 @@ package com.makeuphouse.visualfinderlite
 
 import android.app.Application
 import android.net.Uri
-import android.webkit.WebSettings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.makeuphouse.visualfinderlite.image.ImagePreparer
 import com.makeuphouse.visualfinderlite.image.ImageStore
 import com.makeuphouse.visualfinderlite.util.Network
-import com.makeuphouse.visualfinderlite.yandex.YandexContract
-import com.makeuphouse.visualfinderlite.yandex.YandexUploader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -35,7 +32,7 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
     )
 
     sealed class Event {
-        data class OpenResults(val url: String) : Event()
+        data class OpenYandex(val imageUri: Uri) : Event()
         data class OpenManual(val imageUri: Uri) : Event()
         data class OpenLens(val imageUri: Uri) : Event()
         data class Toast(val resId: Int) : Event()
@@ -47,10 +44,6 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
     private val events = Channel<Event>(Channel.BUFFERED)
     val eventFlow = events.receiveAsFlow()
     private var job: Job? = null
-
-    /** Upload cache: one prepared file -> one Yandex upload. A new photo always gets a new file. */
-    private var uploadedFor: String? = saved.get(KEY_UPLOADED_FOR)
-    private var uploadedUrl: String? = saved.get(KEY_UPLOADED_URL)
 
     var pendingCapture: String?
         get() = saved.get(KEY_CAPTURE)
@@ -111,29 +104,7 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
         if (_state.value.busy != null) return
         val app = getApplication<Application>()
         if (!Network.isOnline(app)) { _state.tryEmitError(Error.NO_INTERNET, fallback = false); return }
-        if (uploadedFor == path && uploadedUrl != null) { events.trySend(Event.OpenResults(uploadedUrl!!)); return }
-        _state.value = _state.value.copy(busy = Busy.UPLOADING, error = null, canFallback = false)
-        job = viewModelScope.launch {
-            val r = withContext(Dispatchers.IO) {
-                runCatching {
-                    val ua = WebSettings.getDefaultUserAgent(app)
-                    YandexContract.similarUrl(YandexUploader(ua).upload(File(path)))
-                }
-            }
-            r.onSuccess { url ->
-                uploadedFor = path; uploadedUrl = url
-                saved[KEY_UPLOADED_FOR] = path; saved[KEY_UPLOADED_URL] = url
-                _state.value = _state.value.copy(busy = null)
-                events.send(Event.OpenResults(url))
-            }.onFailure { e ->
-                val err = when (e) {
-                    is YandexUploader.Failure.Offline -> Error.NO_INTERNET
-                    is YandexUploader.Failure.Timeout -> Error.TIMEOUT
-                    else -> Error.UPLOAD
-                }
-                _state.value = _state.value.copy(busy = null, error = err, canFallback = true)
-            }
-        }
+        events.trySend(Event.OpenYandex(store.uriFor(File(path))))
     }
 
     fun manualFallback() {
@@ -157,7 +128,5 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
     companion object {
         private const val KEY_IMAGE = "image"
         private const val KEY_CAPTURE = "capture"
-        private const val KEY_UPLOADED_FOR = "uploadedFor"
-        private const val KEY_UPLOADED_URL = "uploadedUrl"
     }
 }

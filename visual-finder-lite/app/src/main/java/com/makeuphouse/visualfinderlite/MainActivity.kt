@@ -67,10 +67,7 @@ class MainActivity : ComponentActivity() {
         }
 
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                android.app.AlertDialog.Builder(this@MainActivity).setMessage("هل تريد إغلاق التطبيق؟ جلسات Excel محفوظة محليًا.")
-                    .setPositiveButton("إغلاق") { _, _ -> finish() }.setNegativeButton("متابعة العمل", null).show()
-            }
+            override fun handleOnBackPressed() = confirmExit()
         })
         preview = findViewById(R.id.preview)
         previewEmpty = findViewById(R.id.previewEmpty)
@@ -97,6 +94,7 @@ class MainActivity : ComponentActivity() {
         }
         excelButton("إدارة جلسات العمل المحفوظة") { startActivity(Intent(this, ExcelActivity::class.java)) }
 
+        findViewById<Button>(R.id.btnExit).setOnClickListener { confirmExit() }
         btnCapture.setOnClickListener { capture() }
         btnGallery.setOnClickListener { pick() }
         btnSearch.setOnClickListener { vm.search() }
@@ -110,6 +108,12 @@ class MainActivity : ComponentActivity() {
                 launch { vm.eventFlow.collect(::handle) }
             }
         }
+    }
+
+    private fun confirmExit() {
+        android.app.AlertDialog.Builder(this).setMessage(R.string.exit_confirm)
+            .setPositiveButton(R.string.exit_app) { _, _ -> finish() }
+            .setNegativeButton(R.string.exit_cancel, null).show()
     }
 
     private fun capture() {
@@ -176,19 +180,19 @@ class MainActivity : ComponentActivity() {
             getSystemService(android.content.ClipboardManager::class.java)
                 .setPrimaryClip(android.content.ClipData.newPlainText("lens", GoogleLens.INSTAGRAM_QUERY))
         }
-        if (GoogleLens.isGoogleAppInstalled(this)) {
+        if (GoogleLens.canShare(this)) {
             try {
                 startActivity(GoogleLens.shareIntent(image))
                 Toast.makeText(this, R.string.lens_app_hint, Toast.LENGTH_LONG).show()
                 return
             } catch (_: ActivityNotFoundException) { /* fall through to the web */ }
         }
-        startActivity(SearchActivity.manual(this, image, GoogleLens.WEB_URL, getString(R.string.lens_web_hint)))
+        startActivity(SearchActivity.googleImage(this, image, prepared = true))
     }
 
     private fun handle(e: MainViewModel.Event) {
         when (e) {
-            is MainViewModel.Event.OpenResults -> startActivity(SearchActivity.results(this, e.url))
+            is MainViewModel.Event.OpenYandex -> startActivity(SearchActivity.yandexImage(this, e.imageUri, prepared = true))
             is MainViewModel.Event.OpenManual -> startActivity(SearchActivity.manual(this, e.imageUri))
             is MainViewModel.Event.OpenLens -> openLens(e.imageUri)
             is MainViewModel.Event.Toast -> Toast.makeText(this, e.resId, Toast.LENGTH_SHORT).show()

@@ -316,7 +316,11 @@ class ExcelActivity : ComponentActivity() {
                 override fun afterTextChanged(s:android.text.Editable?)=Unit
             })
             button("استراتيجية الاستعلام"){val suggestions=(SearchQueries.variants(p.name,p.code)+SearchQueries.variants(p.name,p.altCode)).distinct();AlertDialog.Builder(this@ExcelActivity).setTitle("اختر استعلامًا أو أضف الحجم / العلامة يدويًا").setItems(suggestions.toTypedArray()){_,i->q.setText(suggestions[i])}.show()}
-            button("Google Images — بحث نصي"){search(p,"https://www.google.com/search?tbm=isch&q="+Uri.encode(q.text.toString()),null)}
+            button("Google Images — بحث نصي"){
+                val query=q.text.toString().trim()
+                if(query.isEmpty())message(getString(R.string.search_query_required))
+                else search(p,GoogleLens.textImages(query),null)
+            }
             button("Yandex Images — بحث نصي"){search(p,"https://yandex.com/images/search?text="+Uri.encode(q.text.toString()),null)}
             if(original!=null){button("Google Lens — الصورة الأصلية"){search(p,GoogleLens.WEB_URL,original)};button("Yandex — بحث عكسي بالصورة الأصلية"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,original)}}
             val workingImage=selected?.let(::File)?:original
@@ -325,10 +329,15 @@ class ExcelActivity : ComponentActivity() {
                     button("Google Lens — بالصورة الجديدة"){search(p,GoogleLens.WEB_URL,workingImage)}
                     button("Yandex — بالصورة الجديدة"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,workingImage)}
                 }
-                if(GoogleLens.isGoogleAppInstalled(this@ExcelActivity))button("Google Lens — تطبيق Google"){work("تجهيز نسخة البحث لتطبيق Google"){
+                if(GoogleLens.canShare(this@ExcelActivity))button("Google Lens — تطبيق Google"){work("تجهيز نسخة البحث لتطبيق Google"){
                     if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال بالإنترنت");return@work}
                     val prepared=withContext(Dispatchers.IO){File(File(store.root,id),"lens_${java.util.UUID.randomUUID()}.jpg").also{out->com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(workingImage),out).recycle()}}
-                    startActivity(GoogleLens.shareIntent(uri(prepared)));message("بعد البحث عد واختر الصورة المنزلة من المعرض لهذا الصنف")
+                    try {
+                        startActivity(GoogleLens.shareIntent(uri(prepared)))
+                        message("بعد البحث عد واختر الصورة المنزلة من المعرض لهذا الصنف")
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        startActivity(SearchActivity.googleImage(this@ExcelActivity, uri(prepared), prepared = true))
+                    }
                 }}
             }
             section("أدوات الجلسة")
@@ -390,19 +399,10 @@ class ExcelActivity : ComponentActivity() {
         if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
         work("تجهيز طلب مرتبط بالصف ${p.row}"){
             val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
-            val prepared=if(image==null)null else withContext(Dispatchers.IO){
-                File(File(store.root,p.session),"search_${java.util.UUID.randomUUID()}.jpg").also{out->
-                    com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(image),out).recycle()
-                }
-            }
             val i=when {
-                prepared==null -> SearchActivity.results(this@ExcelActivity,url)
-                url==com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL -> {
-                    val ua=android.webkit.WebSettings.getDefaultUserAgent(this@ExcelActivity)
-                    val result=withContext(Dispatchers.IO){runCatching{com.makeuphouse.visualfinderlite.yandex.YandexContract.similarUrl(com.makeuphouse.visualfinderlite.yandex.YandexUploader(ua).upload(prepared))}}
-                    result.fold({SearchActivity.results(this@ExcelActivity,it)}, {SearchActivity.manual(this@ExcelActivity,uri(prepared),url,"تعذر الرفع التلقائي؛ أرفق الصورة عبر صفحة Yandex")})
-                }
-                else -> SearchActivity.manual(this@ExcelActivity,uri(prepared),url,"ابحث بالصورة واختر صورة مرشحة أو عد لاختيار الصورة المنزلة من المعرض")
+                image==null -> SearchActivity.results(this@ExcelActivity,url)
+                url==GoogleLens.WEB_URL -> SearchActivity.googleImage(this@ExcelActivity,uri(image))
+                else -> SearchActivity.yandexImage(this@ExcelActivity,uri(image))
             }
             searchResult.launch(i.putExtra("excelToken",token).putExtra("excelSession",p.session))
         }

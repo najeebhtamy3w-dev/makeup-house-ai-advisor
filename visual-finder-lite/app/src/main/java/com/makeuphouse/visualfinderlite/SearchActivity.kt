@@ -3,6 +3,7 @@ package com.makeuphouse.visualfinderlite
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -11,6 +12,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.os.SystemClock
+import android.provider.MediaStore
+import android.util.Log
 import android.view.View
 import android.webkit.DownloadListener
 import android.webkit.ValueCallback
@@ -28,17 +32,24 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import com.makeuphouse.visualfinderlite.image.ImagePreparer
+import com.makeuphouse.visualfinderlite.lens.GoogleLens
 import com.makeuphouse.visualfinderlite.web.ImageDownloader
 import com.makeuphouse.visualfinderlite.web.ImageSniffer
 import com.makeuphouse.visualfinderlite.yandex.YandexContract
+import com.makeuphouse.visualfinderlite.yandex.YandexUploader
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -57,6 +68,9 @@ class SearchActivity : ComponentActivity() {
     private var downloadingImage = false
     private var pendingImage: Uri? = null       // manual mode: image to auto-attach once
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private lateinit var lensPhone: Button
+    private var imageSearchRunning = false
+    private var preparedSearch: Uri? = null
     private lateinit var ua: String   // read on the main thread only
 
     private val chooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -78,6 +92,12 @@ class SearchActivity : ComponentActivity() {
         banner = findViewById(R.id.banner)
         errorBox = findViewById(R.id.errorBox)
         pageProgress = findViewById(R.id.pageProgress)
+        lensPhone = findViewById(R.id.btnLensPhone)
+        val mode = intent.getStringExtra(EXTRA_MODE)
+        if (mode == MODE_GOOGLE) {
+            lensPhone.visibility = View.VISIBLE
+            lensPhone.setOnClickListener { googlePhoneFallback() }
+        }
 
         web.settings.apply {
             javaScriptEnabled = true          // required by Yandex Images
@@ -90,6 +110,7 @@ class SearchActivity : ComponentActivity() {
             safeBrowsingEnabled = true
             builtInZoomControls = true; displayZoomControls = false
         }
+        if (mode == MODE_GOOGLE) web.settings.userAgentString = GoogleLens.desktopUserAgent(web.settings.userAgentString)
         ua = web.settings.userAgentString
         // No addJavascriptInterface: no JS bridge at all.
         web.webViewClient = Client()
@@ -113,8 +134,18 @@ class SearchActivity : ComponentActivity() {
             override fun handleOnBackPressed() = goBack()
         })
 
-        val manual = intent.getStringExtra(EXTRA_MODE) == MODE_MANUAL
-        if (manual) {
+        if (mode == MODE_YANDEX || mode == MODE_GOOGLE) {
+            preparedSearch = savedInstanceState?.getString(KEY_PREPARED)?.let { Uri.parse(it) }
+            pendingImage = if (savedInstanceState?.getBoolean(KEY_CONSUMED) == true) null else preparedSearch
+            if (preparedSearch != null && web.restoreState(savedInstanceState!!) != null) {
+                if (mode == MODE_GOOGLE) showBanner(getString(R.string.google_lens_upload_hint))
+                else showBanner(getString(R.string.hint_results))
+            } else {
+                beginImageSearch(mode)
+            }
+            return
+        }
+        if (mode == MODE_MANUAL) {
             pendingImage = if (savedInstanceState?.getBoolean(KEY_CONSUMED) == true) null
                 else IntentCompat.getParcelableExtra(intent, EXTRA_IMAGE, Uri::class.java)
             showBanner(intent.getStringExtra(EXTRA_HINT) ?: getString(R.string.hint_manual))
@@ -123,12 +154,127 @@ class SearchActivity : ComponentActivity() {
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(startUrl())
     }
 
+    private fun beginImageSearch(mode: String) {
+        val image = IntentCompat.getParcelableExtra(intent, EXTRA_IMAGE, Uri::class.java) ?: return
+        val isYandex = mode == MODE_YANDEX
+        val alreadyPrepared = intent.getBooleanExtra(EXTRA_PREPARED, false)
+        val started = SystemClock.elapsedRealtime()
+        imageSearchRunning = true
+        lensPhone.isEnabled = false
+        findViewById<Button>(R.id.navBrowser).isEnabled = false
+        pageProgress.visibility = View.VISIBLE
+        pageProgress.isIndeterminate = true
+        showBanner(getString(if (isYandex) R.string.yandex_searching else R.string.status_preparing))
+        // Post after the browser is attached. No upload or bitmap work runs on the UI thread.
+        web.post {
+            if (isDestroyed || isFinishing) return@post
+            Log.i("VFL_SEARCH", "${mode}_BROWSER_VISIBLE_MS=${SystemClock.elapsedRealtime() - started}")
+            lifecycleScope.launch {
+                try {
+                    val file = withContext(Dispatchers.IO) { prepareSearchCopy(image, alreadyPrepared) }
+                    preparedSearch = FileProvider.getUriForFile(this@SearchActivity, "$packageName.files", file)
+                    if (isYandex) {
+                        val result = withContext(Dispatchers.IO) {
+                            runCatching { YandexContract.similarUrl(YandexUploader(ua).upload(file)) }
+                        }
+                        Log.i("VFL_SEARCH", "YANDEX_UPLOAD_MS=${SystemClock.elapsedRealtime() - started}")
+                        result.onSuccess {
+                            showBanner(getString(R.string.hint_results))
+                            web.loadUrl(it)
+                        }.onFailure {
+                            pendingImage = preparedSearch
+                            showBanner(getString(R.string.yandex_manual_after_error))
+                            web.loadUrl(startUrl())
+                        }
+                    } else {
+                        pendingImage = preparedSearch
+                        showBanner(getString(R.string.google_lens_upload_hint))
+                        web.loadUrl(startUrl())
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    showBanner(getString(R.string.search_image_prepare_error))
+                } finally {
+                    imageSearchRunning = false
+                    pageProgress.isIndeterminate = false
+                    lensPhone.isEnabled = preparedSearch != null
+                    findViewById<Button>(R.id.navBrowser).isEnabled = true
+                }
+            }
+        }
+    }
+
+    private fun prepareSearchCopy(image: Uri, alreadyPrepared: Boolean): File {
+        val dir = File(cacheDir, "vf_web_search").apply { mkdirs() }
+        val now = System.currentTimeMillis()
+        dir.listFiles()?.filter { now - it.lastModified() > 24 * 60 * 60 * 1000L }?.forEach { it.delete() }
+        val out = File.createTempFile("search_", ".jpg", dir)
+        try {
+            if (!alreadyPrepared) ImagePreparer.prepare(contentResolver, image, out).recycle()
+            else contentResolver.openInputStream(image)?.use { input ->
+                out.outputStream().use { input.copyTo(it) }
+            } ?: throw IOException("missing image")
+            if (out.length() == 0L) throw IOException("empty image")
+            return out
+        } catch (e: Exception) {
+            out.delete()
+            File(out.parentFile, out.name + ".part").delete()
+            throw e
+        }
+    }
+
+    private fun googlePhoneFallback() {
+        val image = preparedSearch ?: return
+        AlertDialog.Builder(this).setTitle(R.string.google_lens_phone).setMessage(R.string.google_lens_phone_hint)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.google_lens_phone_open) { _, _ ->
+                lifecycleScope.launch {
+                    lensPhone.isEnabled = false
+                    try {
+                        withContext(Dispatchers.IO) { saveLensCopy(image) }
+                        Toast.makeText(this@SearchActivity, R.string.google_lens_phone_saved, Toast.LENGTH_LONG).show()
+                        val chrome = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/"))
+                            .addCategory(Intent.CATEGORY_BROWSABLE).setPackage("com.android.chrome")
+                        try { startActivity(chrome) }
+                        catch (_: ActivityNotFoundException) { openExternal("https://www.google.com/") }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        Toast.makeText(this@SearchActivity, R.string.err_storage, Toast.LENGTH_LONG).show()
+                    } finally { lensPhone.isEnabled = true }
+                }
+            }.show()
+    }
+
+    private fun saveLensCopy(image: Uri) {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "VFL-Lens-${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Visual Finder Lite")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val dest = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IOException("cannot create gallery image")
+        try {
+            contentResolver.openInputStream(image)?.use { input ->
+                contentResolver.openOutputStream(dest)?.use { input.copyTo(it) } ?: throw IOException("cannot write image")
+            } ?: throw IOException("missing image")
+            val ready = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+            if (contentResolver.update(dest, ready, null, null) <= 0) throw IOException("cannot publish image")
+        } catch (e: Exception) {
+            contentResolver.delete(dest, null, null)
+            throw e
+        }
+    }
+
     private fun startUrl(): String = intent.getStringExtra(EXTRA_URL) ?: YandexContract.HOME_URL
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
         outState.putBoolean(KEY_CONSUMED, pendingImage == null)
+        if (!imageSearchRunning) outState.putString(KEY_PREPARED, preparedSearch?.toString())
     }
 
     override fun onDestroy() {
@@ -139,7 +285,15 @@ class SearchActivity : ComponentActivity() {
     }
 
     private fun goBack() { if (web.canGoBack()) web.goBack() else finish() }
-    private fun reload() { errorBox.visibility = View.GONE; if (web.url == null) web.loadUrl(startUrl()) else web.reload() }
+    private fun reload() {
+        if (imageSearchRunning) return
+        errorBox.visibility = View.GONE
+        if (intent.getStringExtra(EXTRA_MODE) == MODE_GOOGLE) pendingImage = preparedSearch
+        if (web.url == null) {
+            val mode = intent.getStringExtra(EXTRA_MODE)
+            if (mode == MODE_YANDEX || mode == MODE_GOOGLE) beginImageSearch(mode) else web.loadUrl(startUrl())
+        } else web.reload()
+    }
 
     private fun showBanner(text: String, onClick: (() -> Unit)? = null) {
         banner.text = text; banner.visibility = View.VISIBLE
@@ -310,6 +464,7 @@ class SearchActivity : ComponentActivity() {
 
     private inner class Chrome : WebChromeClient() {
         override fun onProgressChanged(view: WebView, p: Int) {
+            if (imageSearchRunning && view.url == null) return
             pageProgress.progress = p
             pageProgress.visibility = if (p >= 100) View.INVISIBLE else View.VISIBLE
         }
@@ -335,7 +490,15 @@ class SearchActivity : ComponentActivity() {
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileCallback?.onReceiveValue(null)
             val auto = pendingImage
-            if (auto != null) { // manual-assisted mode: attach the product photo automatically, once
+            val mode = intent.getStringExtra(EXTRA_MODE)
+            val pageHost = view.url?.let { Uri.parse(it).host }
+            val expectedPage = when (mode) {
+                MODE_GOOGLE -> pageHost in setOf("images.google.com", "www.google.com", "lens.google.com") &&
+                    params.acceptTypes.any { it.startsWith("image/", ignoreCase = true) }
+                MODE_YANDEX, MODE_MANUAL -> YandexContract.isYandexHost(pageHost)
+                else -> false
+            }
+            if (auto != null && expectedPage) { // attach only to the intended provider's file chooser
                 pendingImage = null
                 callback.onReceiveValue(arrayOf(auto))
                 return true
@@ -352,13 +515,28 @@ class SearchActivity : ComponentActivity() {
         private const val EXTRA_IMAGE = "image"
         private const val MODE_RESULTS = "results"
         private const val MODE_MANUAL = "manual"
+        private const val MODE_GOOGLE = "google"
+        private const val MODE_YANDEX = "yandex"
+        private const val EXTRA_PREPARED = "prepared"
+        private const val KEY_PREPARED = "preparedUri"
         private const val KEY_CONSUMED = "consumed"
         private const val EXTRA_HINT = "hint"
 
         fun results(c: Context, url: String) = Intent(c, SearchActivity::class.java)
             .putExtra(EXTRA_MODE, MODE_RESULTS).putExtra(EXTRA_URL, url)
 
-        /** Opens [url] (Yandex or Google Images) and auto-attaches [image] the first time the page asks for a file. */
+        fun yandexImage(c: Context, image: Uri, prepared: Boolean = false) =
+            imageSearch(c, MODE_YANDEX, YandexContract.HOME_URL, image, prepared)
+
+        fun googleImage(c: Context, image: Uri, prepared: Boolean = false) =
+            imageSearch(c, MODE_GOOGLE, GoogleLens.WEB_URL, image, prepared)
+
+        private fun imageSearch(c: Context, mode: String, url: String, image: Uri, prepared: Boolean) =
+            Intent(c, SearchActivity::class.java).putExtra(EXTRA_MODE, mode).putExtra(EXTRA_URL, url)
+                .putExtra(EXTRA_IMAGE, image).putExtra(EXTRA_PREPARED, prepared)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+        /** Opens [url] and auto-attaches [image] the first time the page asks for a file. */
         fun manual(c: Context, image: Uri, url: String = YandexContract.HOME_URL, hint: String? = null) =
             Intent(c, SearchActivity::class.java)
             .putExtra(EXTRA_MODE, MODE_MANUAL).putExtra(EXTRA_IMAGE, image).putExtra(EXTRA_URL, url)

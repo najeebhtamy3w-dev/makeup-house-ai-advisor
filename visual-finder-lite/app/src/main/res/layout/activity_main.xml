@@ -25,6 +25,12 @@
             android:layout_marginTop="6dp" android:text="@string/tagline" android:gravity="center"
             android:textColor="@color/charcoal_soft" android:textSize="14sp" />
 
+        <Button
+            android:id="@+id/btnExit" style="@style/Btn.Outline"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="start" android:layout_marginTop="8dp"
+            android:text="@string/exit_app" />
+
         <!-- Preview + search action -->
         <FrameLayout
             android:id="@+id/previewFrame"
