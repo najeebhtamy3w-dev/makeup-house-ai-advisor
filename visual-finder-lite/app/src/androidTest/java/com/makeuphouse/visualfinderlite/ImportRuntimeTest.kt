@@ -57,5 +57,13 @@ class ImportRuntimeTest {
  match!!.click()
  assertTrue("Name search did not open the selected row",device.wait(Until.hasObject(By.text("منتج تجريبي 3")),20000))
  step("EXCEL_NAME_SEARCH_OPENED_ROW")
+ click("ماسح الباركود")
+ val scannerOrResult=By.text(java.util.regex.Pattern.compile("قراءة الباركود|منتج تجريبي 4"))
+ assertTrue("The scan button did not launch the in-app live scanner or resolve the barcode",
+     device.wait(Until.hasObject(scannerOrResult),12000))
+ step("LIVE_SCANNER_OPENED_OR_RESOLVED")
+ assertTrue("Live camera stream never routed EAN-13 to the matching Excel row",
+     device.wait(Until.hasObject(By.text("منتج تجريبي 4")),55000))
+ step("LIVE_CAMERA_EAN13_OPENED_MATCHING_ROW")
  }
 }

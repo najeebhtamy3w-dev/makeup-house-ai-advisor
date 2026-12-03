@@ -2,7 +2,7 @@ name: Visual Finder import runtime gate
 on:
   push:
     branches: [development/visual-finder-lite-v2-excel-workflow]
-    paths: ['visual-finder-lite/app/build.gradle.kts', 'visual-finder-lite/app/src/main/**', 'visual-finder-lite/app/src/androidTest/**', '.github/workflows/visual-finder-import-runtime.yml']
+    paths: ['visual-finder-lite/app/build.gradle.kts', 'visual-finder-lite/app/src/main/**', 'visual-finder-lite/app/src/androidTest/**', 'visual-finder-lite/evidence/generate_live_barcode_fixture.py', '.github/workflows/visual-finder-import-runtime.yml']
 permissions:
   contents: read
 jobs:
@@ -23,15 +23,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - run: python3 visual-finder-lite/evidence/generate_live_barcode_fixture.py runtime-barcode.png
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: default
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/runtime-barcode.png
           script: |
             adb install $(find visual-finder-lite/app/build/outputs/apk/fieldDebug -name '*.apk' -print -quit)
             adb install $(find visual-finder-lite/app/build/outputs/apk/androidTest/fieldDebug -name '*.apk' -print -quit)
+            adb shell pm grant com.makeuphouse.visualfinderlite.v2debug android.permission.CAMERA
             adb shell am instrument -w -r com.makeuphouse.visualfinderlite.v2debug.test/androidx.test.runner.AndroidJUnitRunner | tee runtime-result.txt
             adb logcat -d > runtime-logcat.txt
             adb pull /sdcard/Android/data/com.makeuphouse.visualfinderlite.v2debug/files/ runtime-files || true
