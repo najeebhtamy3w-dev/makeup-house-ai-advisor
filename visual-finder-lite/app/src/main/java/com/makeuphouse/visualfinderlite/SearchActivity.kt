@@ -410,7 +410,7 @@ class SearchActivity : ComponentActivity() {
                     else -> R.string.dl_failed
                 }
                 val dialog = AlertDialog.Builder(this@SearchActivity)
-                if (forProduct) dialog.setMessage("تعذّر تنزيل هذه الصورة. اضغط مطوّلًا على الصورة المعروضة ثم اختر «استخدام للصنف». وإذا سبق حفظها في المعرض، ارجع للصنف واختر «من الملفات».")
+                if (forProduct) dialog.setMessage("تعذّر تنزيل هذه الصورة. اضغط مطوّلًا على الصورة المعروضة ثم اختر «استخدام للصنف». وإذا سبق تنزيلها، ارجع للصنف واختر «إضافة نتيجة منزّلة للصورة الجديدة».")
                     .setNeutralButton("العودة للصنف"){_,_->finish()}
                 else dialog.setMessage(msg)
                 dialog.setPositiveButton(android.R.string.ok, null).show()

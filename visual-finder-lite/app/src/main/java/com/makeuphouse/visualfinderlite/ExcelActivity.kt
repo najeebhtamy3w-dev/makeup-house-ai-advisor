@@ -26,6 +26,7 @@ import com.makeuphouse.visualfinderlite.excel.CatalogSearch
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import com.makeuphouse.visualfinderlite.excel.ProductImageInput
 import com.makeuphouse.visualfinderlite.excel.SessionStore
 import com.makeuphouse.visualfinderlite.excel.XlsxPackage
 import com.makeuphouse.visualfinderlite.lens.GoogleLens
@@ -51,24 +52,34 @@ class ExcelActivity : ComponentActivity() {
     private var busy=false
     private var operation:Job?=null
     private val importFile=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->if(uri!=null)import(uri) }
-    private val pick=registerForActivityResult(ActivityResultContracts.PickVisualMedia()){ uri->receivePickedImage(uri,"المعرض") }
-    private val pickDownloaded=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->receivePickedImage(uri,"الملفات والتنزيلات") }
+    private val pickGalleryReference=registerForActivityResult(ActivityResultContracts.PickVisualMedia()){ uri->
+        receivePickedImage(uri, ProductImageInput.GALLERY_REFERENCE)
+    }
+    private val pickFileReference=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->
+        receivePickedImage(uri, ProductImageInput.FILE_REFERENCE)
+    }
+    private val pickDownloaded=registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri->
+        receivePickedImage(uri, ProductImageInput.DOWNLOADED_RESULT)
+    }
     private val searchResult=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){ result->
         if(result.resultCode==RESULT_OK)showProduct()
     }
-    private fun receivePickedImage(uri:Uri?,source:String){
-        val token=prefs.getString("pickerToken",null)
-        prefs.edit().remove("pickerToken").apply()
+    private fun receivePickedImage(uri:Uri?, input:ProductImageInput){
+        val token=prefs.getString(input.tokenKey,null)
+        prefs.edit().remove(input.tokenKey).apply()
         if(uri!=null && token!=null)work("إحضار الصورة للمقارنة"){
-            withContext(Dispatchers.IO){store.receive(token,uri,source)}
+            withContext(Dispatchers.IO){input.receive(store,token,uri)}
             showProduct()
         }
     }
-    private fun chooseImage(p:SessionStore.Product,fromFiles:Boolean)=work("تجهيز اختيار الصورة"){
+    private fun chooseImage(p:SessionStore.Product,input:ProductImageInput)=work("تجهيز اختيار الصورة"){
         val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
-        prefs.edit().putString("pickerToken",token).commit()
-        if(fromFiles)pickDownloaded.launch(arrayOf("image/*"))
-        else pick.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        prefs.edit().putString(input.tokenKey,token).commit()
+        when(input){
+            ProductImageInput.GALLERY_REFERENCE -> pickGalleryReference.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            ProductImageInput.FILE_REFERENCE -> pickFileReference.launch(arrayOf("image/*"))
+            ProductImageInput.DOWNLOADED_RESULT -> pickDownloaded.launch(arrayOf("image/*"))
+        }
     }
     private val scanner=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){ result->
         if(result.resultCode==RESULT_OK){
@@ -299,7 +310,8 @@ class ExcelActivity : ComponentActivity() {
             if(p.candidate!=null)text("قارن الصورتين، ثم اضغط «حفظ Excel» لاعتماد الجديدة.")
             else if(p.approved!=null)text("الصورة معتمدة في الجلسة. «حفظ Excel» يكتب نسخة جديدة من الملف.")
             if(original==null&&p.original!=null)text("تعذرت معاينة الأصلية؛ تبقى محفوظة في المصدر.")
-            buttons("من المعرض" to {chooseImage(p,false)}, "من الملفات" to {chooseImage(p,true)}, "تصوير" to {requestProductPhoto()})
+            text("التصوير والمعرض والملفات للصورة الأصلية.")
+            buttons("من المعرض" to {chooseImage(p,ProductImageInput.GALLERY_REFERENCE)}, "من الملفات" to {chooseImage(p,ProductImageInput.FILE_REFERENCE)}, "تصوير" to {requestProductPhoto()})
             if(pendingExport!=null)button("استكمال حفظ نسخة Excel"){launchExportPicker()}
             fun quickButton(title:String,primary:Boolean=false,run:()->Unit){
                 quick.addView(actionView(title,primary,run),LinearLayout.LayoutParams(0,-2,if(primary)1.6f else 1f).apply{setMargins(dp(2),0,dp(2),0)})
@@ -334,12 +346,13 @@ class ExcelActivity : ComponentActivity() {
                     val prepared=withContext(Dispatchers.IO){File(File(store.root,id),"lens_${java.util.UUID.randomUUID()}.jpg").also{out->com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(workingImage),out).recycle()}}
                     try {
                         startActivity(GoogleLens.shareIntent(uri(prepared)))
-                        message("بعد البحث عد واختر الصورة المنزلة من المعرض لهذا الصنف")
+                        message("بعد تنزيل النتيجة، عد واختر «إضافة نتيجة منزّلة للصورة الجديدة»")
                     } catch (_: android.content.ActivityNotFoundException) {
                         startActivity(SearchActivity.googleImage(this@ExcelActivity, uri(prepared), prepared = true))
                     }
                 }}
             }
+            button(getString(R.string.pick_downloaded_result)){chooseImage(p,ProductImageInput.DOWNLOADED_RESULT)}
             section("أدوات الجلسة")
             if(p.approved!=null||p.candidate!=null)button("التراجع عن آخر صورة"){work("استعادة الصورة السابقة"){withContext(Dispatchers.IO){store.undo(id,p.row)};showProduct()}}
             buttons("تأجيل الصنف" to {work("حفظ التأجيل"){withContext(Dispatchers.IO){store.status(id,p.row,"DEFERRED")};move(visible,1)}},

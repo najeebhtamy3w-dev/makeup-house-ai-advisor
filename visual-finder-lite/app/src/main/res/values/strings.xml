@@ -62,10 +62,11 @@
     <string name="yandex_manual_after_error">لم يكتمل الرفع التلقائي. اضغط أيقونة الكاميرا في صفحة Yandex لإرفاق الصورة.</string>
     <string name="google_lens_upload_hint">اضغط أيقونة الكاميرا في Google ثم «تحميل ملف» لإرفاق صورة الصنف. إذا لم تظهر الأيقونة، استخدم «Lens على الهاتف».</string>
     <string name="google_lens_phone">Lens على الهاتف</string>
-    <string name="google_lens_phone_hint">سنحفظ نسخة بحث في المعرض. في Chrome افتح تبويبًا جديدًا، واضغط أيقونة Lens في شريط البحث واختر النسخة. بعد تنزيل النتيجة، عد للصنف واخترها من المعرض.</string>
+    <string name="google_lens_phone_hint">سنحفظ نسخة بحث في المعرض. في Chrome افتح تبويبًا جديدًا، واضغط أيقونة Lens في شريط البحث واختر النسخة. بعد تنزيل النتيجة، عد للصنف واختر «إضافة نتيجة منزّلة للصورة الجديدة».</string>
     <string name="google_lens_phone_open">حفظ نسخة وفتح Chrome</string>
     <string name="google_lens_phone_saved">حُفظت نسخة Lens في المعرض. افتح Google أو Chrome واضغط أيقونة Lens واخترها.</string>
     <string name="search_image_prepare_error">تعذّر تجهيز الصورة للبحث. ارجع للصنف واختر الصورة مرة أخرى.</string>
     <string name="search_query_required">اكتب اسم المنتج أو الباركود للبحث عن صوره.</string>
     <string name="provider_page_error">تعذّر تحميل صفحة البحث. تحقّق من الاتصال ثم اضغط «إعادة تحميل».</string>
+    <string name="pick_downloaded_result">إضافة نتيجة منزّلة للصورة الجديدة</string>
 </resources>

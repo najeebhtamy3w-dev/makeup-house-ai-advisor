@@ -9,6 +9,7 @@ import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeuphouse.visualfinderlite.excel.CandidateImage
+import com.makeuphouse.visualfinderlite.excel.ProductImageInput
 import com.makeuphouse.visualfinderlite.excel.SessionStore
 import com.makeuphouse.visualfinderlite.excel.XlsxPackage
 import com.makeuphouse.visualfinderlite.web.ImageDownloader
@@ -51,7 +52,7 @@ class CandidateImageRuntimeTest {
                 val input=store.copySource(Uri.fromFile(workbook))
                 val session=XlsxPackage(input).use{store.create(input,"candidate-fixture.xlsx",it.table(0,0),1,4,0,9,true)}
                 try{
-                    val selected=store.receive(store.newRequest(session.id,2),gallery,"المعرض")
+                    val selected=ProductImageInput.DOWNLOADED_RESULT.receive(store,store.newRequest(session.id,2),gallery)
                     assertEquals(selected.file.path,store.get(session.id,2).candidate)
                     assertNull(store.get(session.id,3).candidate)
                     assertTrue(selected.mime in setOf("image/jpeg","image/png"))
@@ -71,6 +72,16 @@ class CandidateImageRuntimeTest {
                     val photoOnly=store.receiveReference(store.newRequest(session.id,4),Uri.fromFile(camera))
                     assertEquals(photoOnly.file.path,store.get(session.id,4).referencePhoto)
                     assertNull(store.get(session.id,4).candidate)
+                    val galleryRef=ProductImageInput.GALLERY_REFERENCE.receive(store,store.newRequest(session.id,5),gallery)
+                    val fileRef=ProductImageInput.FILE_REFERENCE.receive(store,store.newRequest(session.id,6),Uri.fromFile(camera))
+                    assertEquals(galleryRef.file.path,store.get(session.id,5).referencePhoto)
+                    assertEquals(fileRef.file.path,store.get(session.id,6).referencePhoto)
+                    assertTrue(galleryRef.mime in setOf("image/jpeg","image/png"))
+                    assertNull(store.get(session.id,5).candidate)
+                    assertNull(store.get(session.id,6).candidate)
+                    val newRefWithExistingCandidate=ProductImageInput.GALLERY_REFERENCE.receive(store,store.newRequest(session.id,2),gallery)
+                    assertEquals(newRefWithExistingCandidate.file.path,store.get(session.id,2).referencePhoto)
+                    assertEquals(selected.file.path,store.get(session.id,2).candidate)
                     store.approve(session.id,2);store.approve(session.id,3)
                     XlsxPackage(store.export(session.id)).use{out->
                         val table=out.table(0,0)
@@ -95,7 +106,7 @@ class CandidateImageRuntimeTest {
                     assertEquals(originalSha,XlsxPackage.sha256(input))
                 }finally{store.deleteSession(session.id)}
             }
-            android.util.Log.i("VFL_IMAGE_TEST","GALLERY_WEBP_WEBSITE_WEBP_CAMERA_REFERENCE_EXCEL_EXPORT_PASS")
+            android.util.Log.i("VFL_IMAGE_TEST","GALLERY_FILES_CAMERA_ORIGINAL_WEB_RESULT_CANDIDATE_EXCEL_EXPORT_PASS")
         }finally{
             resolver.delete(gallery,null,null)
             workbook.delete();web.delete();camera.delete()
