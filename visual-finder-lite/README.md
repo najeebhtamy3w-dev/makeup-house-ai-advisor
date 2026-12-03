@@ -2,7 +2,7 @@
 
 Excel-first home, unified Google/Yandex search, original-right/candidate-left image tools, local approval with explicit export, and reviewable status reports. Provider adapters and the surgical XLSX engine remain the FIX5 implementations.
 
-See [Arabic usage guide](docs/V2.1-USER-GUIDE-AR.md) and [continuation record](docs/V2.1-RESUME.md). V2.1 field Debug installs separately as `com.makeuphouse.visualfinderlite.v21debug`; do not uninstall FIX5 or assume its private sessions migrate.
+See [V2.1 Arabic delivery report](docs/V2.1-REPORT-AR.md), [Arabic usage guide](docs/V2.1-USER-GUIDE-AR.md) and [continuation record](docs/V2.1-RESUME.md). V2.1 field Debug installs separately as `com.makeuphouse.visualfinderlite.v21debug`; do not uninstall FIX5 or assume its private sessions migrate.
 
 # MAKEUP HOUSE — Visual Finder Lite 1.2.0
 
