@@ -82,17 +82,15 @@ class MainActivity : ComponentActivity() {
         btnManual = findViewById(R.id.btnManual)
 
         val controls = btnGallery.parent as android.view.ViewGroup
-        fun excelButton(label: String, action: () -> Unit) {
-            controls.addView(Button(this).apply { text = label; setOnClickListener { action() } })
+        fun extra(label:String,action:()->Unit){controls.addView(Button(this,null,0,R.style.Btn_Outline).apply{text=label;setOnClickListener{action()}})}
+        extra("من الملفات"){pickFile.launch(arrayOf("image/*"))}
+        extra("البحث بالاسم أو الباركود"){
+            val query=android.widget.EditText(this).apply{hint="اسم المنتج أو الباركود";setSingleLine(true)}
+            android.app.AlertDialog.Builder(this).setTitle("بحث مستقل").setView(query)
+                .setPositiveButton("Google"){_,_->textSearch(query.text.toString(),true)}
+                .setNeutralButton("Yandex"){_,_->textSearch(query.text.toString(),false)}.setNegativeButton("إلغاء",null).show()
         }
-        excelButton("استيراد ملف Excel للمنتجات") {
-            startActivity(Intent(this, ExcelActivity::class.java).putExtra("import", true))
-        }
-        excelButton("استئناف جلسة العمل السابقة") {
-            val last = getSharedPreferences("excel_ui", MODE_PRIVATE).getString("lastSession", null)
-            startActivity(Intent(this, ExcelActivity::class.java).putExtra("session", last))
-        }
-        excelButton("إدارة جلسات العمل المحفوظة") { startActivity(Intent(this, ExcelActivity::class.java)) }
+        extra("العودة إلى الرئيسية"){finish()}
 
         findViewById<Button>(R.id.btnExit).setOnClickListener { confirmExit() }
         btnCapture.setOnClickListener { capture() }
@@ -110,6 +108,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val pickFile=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri->vm.onPicked(uri)}
+    private fun textSearch(value:String,google:Boolean){
+        val query=value.trim()
+        if(query.isEmpty()){Toast.makeText(this,R.string.search_query_required,Toast.LENGTH_LONG).show();return}
+        if(!com.makeuphouse.visualfinderlite.util.Network.isOnline(this)){Toast.makeText(this,R.string.err_no_internet,Toast.LENGTH_LONG).show();return}
+        startActivity(SearchActivity.results(this,if(google)GoogleLens.textImages(query)else "https://yandex.com/images/search?text="+android.net.Uri.encode(query)))
+    }
     private fun confirmExit() {
         android.app.AlertDialog.Builder(this).setMessage(R.string.exit_confirm)
             .setPositiveButton(R.string.exit_app) { _, _ -> finish() }

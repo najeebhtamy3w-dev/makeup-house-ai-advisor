@@ -32,7 +32,7 @@
         android:enableOnBackInvokedCallback="true">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".HomeActivity"
             android:exported="true"
             android:theme="@style/Theme.VisualFinder.Starting">
             <intent-filter>
@@ -41,6 +41,7 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".ExcelActivity" android:exported="false" />
         <activity android:name=".BarcodeScanActivity" android:exported="false" />
 

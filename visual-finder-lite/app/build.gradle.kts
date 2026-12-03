@@ -25,8 +25,8 @@ android {
         applicationId = "com.makeuphouse.visualfinderlite"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "2.0.0-dev"
+        versionCode = 10
+        versionName = "2.1.0-dev"
         if (s22FieldApk) ndk.abiFilters.add("arm64-v8a")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,7 +50,7 @@ android {
             initWith(getByName("debug"))
             val isolatedFix = s22FieldApk
             applicationIdSuffix = if (isolatedFix) ".v2debug.fix5" else ".v2debug"
-            manifestPlaceholders["vflFieldLabel"] = if (isolatedFix) "الباحث البصري • Fix 5" else "الباحث البصري V2 — تجربة"
+            manifestPlaceholders["vflFieldLabel"] = if (isolatedFix) "الباحث البصري • V2.1" else "الباحث البصري V2 — تجربة"
             versionNameSuffix = "-FIELD-DEBUG"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")

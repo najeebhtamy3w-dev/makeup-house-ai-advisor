@@ -80,6 +80,8 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
         when(filter){
             "MISSING"->where.append(" AND (original IS NULL OR image_state='INVALID') AND approved IS NULL")
             "UNPROCESSED"->where.append(" AND status='UNPROCESSED'")
+            "ADDED"->where.append(" AND approved IS NOT NULL AND original IS NULL")
+            "REPLACED"->where.append(" AND approved IS NOT NULL AND original IS NOT NULL")
             "DONE"->where.append(" AND approved IS NOT NULL")
             "DEFERRED"->where.append(" AND status='DEFERRED'")
             "NOT_FOUND"->where.append(" AND status='NOT_FOUND'")
