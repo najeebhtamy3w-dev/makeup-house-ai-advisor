@@ -23,7 +23,7 @@ def fixture(name,rows=12,photos=True,column=True):
         s.append(['مجموعة أ' if i%2 else 'مجموعة ب',f'منتج {i}','حبة',1,'0000123456789' if i<2 else str(i).zfill(13),i,12.75,f'=F{i+2}*G{i+2}','2027-01-02']+([''] if column else [])+['لا يتغير'])
     s['B2'].font=s['B2'].font.copy(bold=True);s['E2'].number_format='@';s.row_dimensions[2].height=100;s.column_dimensions['J'].width=25
     if photos:
-        for cell in ['J2','J4']:s.add_image(Image(out/'old.png'),cell)
+        for cell in ['J2','J4']+[f'J{r}' for r in range(10,rows+1,20) if rows>=6000]:s.add_image(Image(out/'old.png'),cell)
     other=w.create_sheet('أخرى');other.append(['بيانات','00123','=1+2']);other.merge_cells('A2:B2');other['A2']='محفوظة'
     p=out/f'{name}.xlsx';w.save(p);return p
 
@@ -51,9 +51,15 @@ def run(p,name,photo=9,added=False,replacements=((2,'new'),(3,'second'))):
     pictures=b.worksheets[0]._images
     locations=[(im.anchor._from.row+1,im.anchor._from.col) for im in pictures]
     for row,image in replacements:assert locations.count((row,photo))==1,'Missing or overlapping replacement'
-    if a.worksheets[0]._images:
-        old=[im for im in pictures if im.anchor._from.row==3][0]
-        assert hashlib.sha256(old._data()).hexdigest()==sha(out/'old.png'),'Untouched image changed'
+    changed={r for r,_ in replacements}
+    for original in a.worksheets[0]._images:
+        row=original.anchor._from.row+1;col=original.anchor._from.col
+        current=next(im for im in pictures if im.anchor._from.row+1==row and im.anchor._from.col==col)
+        assert type(original.anchor)==type(current.anchor),'Existing anchor type changed'
+        assert original.anchor._from==current.anchor._from,'Image origin/offset changed'
+        if hasattr(original.anchor,'ext'):assert original.anchor.ext==current.anchor.ext,'Image extent changed'
+        if hasattr(original.anchor,'to'):assert original.anchor.to==current.anchor.to,'Image end anchor changed'
+        if row not in changed:assert original._data()==current._data(),'Untouched image changed'
     reports.append({'case':name,'PASS':True,'seconds':elapsed,'host_peak_rss_kb':int(rss.read_text().strip()),'source_bytes':p.stat().st_size,'output_bytes':dest.stat().st_size,'source_sha256':before,'output_sha256':sha(dest),'production':r.stdout.strip(),'image_count':len(pictures)})
 
 p=fixture('mixed');run(p,'mixed_result')

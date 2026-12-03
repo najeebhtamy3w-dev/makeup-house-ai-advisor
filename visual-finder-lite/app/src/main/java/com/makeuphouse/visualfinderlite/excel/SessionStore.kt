@@ -17,7 +17,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     val root = File(context.filesDir, "excel_sessions").apply { mkdirs() }
     override fun onConfigure(db:SQLiteDatabase){db.execSQL("PRAGMA synchronous=FULL")}
     private fun syncDirectory(dir:File){
-        val fd=android.system.Os.open(dir.absolutePath,android.system.OsConstants.O_RDONLY or android.system.OsConstants.O_DIRECTORY,0)
+        val fd=android.system.Os.open(dir.absolutePath,android.system.OsConstants.O_RDONLY,0)
         try{android.system.Os.fsync(fd)}finally{android.system.Os.close(fd)}
     }
     override fun onCreate(db: SQLiteDatabase) {

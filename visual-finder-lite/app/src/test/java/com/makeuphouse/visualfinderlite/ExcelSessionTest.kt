@@ -101,6 +101,29 @@ class ExcelSessionTest {
         };store.close()
     }
 
+
+    @Test fun sqliteIndexesAndExportsSixThousandRowsWithoutDecodingAllImages(){
+        val f=workbook();val parts=linkedMapOf<String,ByteArray>()
+        java.util.zip.ZipFile(f).use{z->z.entries().asSequence().forEach{e->parts[e.name]=z.getInputStream(e).use{it.readBytes()}}}
+        val ss=XlsxPackage.SS
+        val rows=buildString { append("<worksheet xmlns=\"$ss\"><sheetData><row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>اسم الصنف</t></is></c><c r=\"B1\" t=\"inlineStr\"><is><t>الباركود</t></is></c></row>")
+            for(r in 2..6001)append("<row r=\"$r\"><c r=\"A$r\" t=\"inlineStr\"><is><t>Product $r</t></is></c><c r=\"B$r\" t=\"inlineStr\"><is><t>${r.toString().padStart(13,'0')}</t></is></c></row>")
+            append("</sheetData></worksheet>") }
+        parts["xl/worksheets/sheet1.xml"]=rows.toByteArray()
+        ZipOutputStream(f.outputStream()).use{z->parts.forEach{(n,v)->z.putNextEntry(ZipEntry(n));z.write(v);z.closeEntry()}}
+        SessionStore(app).use{store->val source=store.copySource(Uri.fromFile(f));val t0=System.nanoTime()
+            val s=XlsxPackage(source).use{store.create(source,"6000.xlsx",it.table(0,0),0,1,-1,2,true)}
+            val t1=System.nanoTime();assertEquals(6000,store.list(s.id).size)
+            assertEquals(6001,store.list(s.id,"0000000006001").single().row)
+            val t2=System.nanoTime();store.position(s.id,6001);store.status(s.id,6001,"DEFERRED")
+            val output=store.export(s.id);val t3=System.nanoTime()
+            XlsxPackage(output).use{assertEquals(6000,it.table(0,0).products.size)}
+            assertEquals(s.hash,XlsxPackage.sha256(source))
+            val out=File(System.getProperty("vfl.out")?:app.cacheDir.path,"sqlite6000-host.txt").apply{parentFile!!.mkdirs()}
+            out.writeText("HOST ROBOLECTRIC, not physical device: import_ms=${(t1-t0)/1000000}; lookup_ms=${(t2-t1)/1000000}; export_ms=${(t3-t2)/1000000}")
+        }
+    }
+
     @Test fun queryDoesNotIncludeCommercialValuesAndRecognizesInternalCode(){
         assertTrue(SearchQueries.isRetailBarcode("4006381333931"));assertFalse(SearchQueries.isRetailBarcode("4006381333932"));assertFalse(SearchQueries.isRetailBarcode("A-33"))
         assertEquals(listOf("منتج", "A-33", "منتج A-33"),SearchQueries.variants("منتج","A-33"))

@@ -51,3 +51,14 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 `ENGINEERING_SELF_REVIEW.md` · `YANDEX_INTEGRATION_BENCHMARK.md` · `TEST_REPORT.md` · `DEVICE_ACCEPTANCE_CHECKLIST.md` · `FINAL_RELEASE_REPORT.md` · `evidence/` (لقطات، ونتائج JSON حية).
 
 > ظهور الصورة في نتائج Yandex لا يعني إذنًا باستخدامها تجاريًا. تحقّق من حقوق كل صورة قبل نشرها.
+
+## V2 development — Excel workflow
+
+The V1.2 standalone camera/Lens/Yandex workflow above remains. V2 adds optional, offline-first Excel
+sessions using SQLite and a surgical OOXML editor; no workbook is uploaded to a provider.
+See [architecture](V2_ARCHITECTURE.md), [Arabic guide](V2_USER_GUIDE_AR.md),
+[changelog](CHANGELOG_V2.md), [resume state](RESUME_V2.md), and `evidence/v2/`.
+
+`python tools/v2/verify_xlsx.py` runs production Java package code plus an independent openpyxl
+cell/image oracle (JDK required). The development workflow uses the original Gradle/AGP/Kotlin/SDK
+versions. APK delivery remains gated on complete tests and original-signature availability.

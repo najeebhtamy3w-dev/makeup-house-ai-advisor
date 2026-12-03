@@ -176,11 +176,12 @@ public final class XlsxPackage implements Closeable {
             edits.put(table.sheet.path,serialize(sheet));
         }
         if(!approved.isEmpty()){
+            Map<Integer,Element> geometry=new HashMap<>();
             // Remove only image anchors in the selected column/rows, leaving charts and other rows intact.
             for(String path:drawingPaths(table.sheet)){
                 Document d=xml(path);boolean dirty=false;
                 for(Element anchor:childElements(d.getDocumentElement())){Element from=first(anchor,"from");
-                    if(from!=null && first(anchor,"pic")!=null && changed.contains(Integer.parseInt(value(from,"row"))+1)&&Integer.parseInt(value(from,"col"))==photoColumn){anchor.getParentNode().removeChild(anchor);dirty=true;}
+                    if(from!=null && first(anchor,"pic")!=null && changed.contains(Integer.parseInt(value(from,"row"))+1)&&Integer.parseInt(value(from,"col"))==photoColumn){geometry.putIfAbsent(Integer.parseInt(value(from,"row"))+1,anchor);anchor.getParentNode().removeChild(anchor);dirty=true;}
                 }if(dirty)edits.put(path,serialize(d));
             }
             List<String> paths=drawingPaths(table.sheet);String drawing;
@@ -213,7 +214,15 @@ public final class XlsxPackage implements Closeable {
                     marker("from",photoColumn,r.row-1)+marker("to",photoColumn+1,r.row)+
                     "<xdr:pic><xdr:nvPicPr><xdr:cNvPr id=\""+(picId++)+"\" name=\"VFL approved image\"/><xdr:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></xdr:cNvPicPr></xdr:nvPicPr>"+
                     "<xdr:blipFill><a:blip r:embed=\""+id+"\"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>";
-                draw.getDocumentElement().appendChild(draw.importNode(parse(anchor.getBytes(StandardCharsets.UTF_8)).getDocumentElement(),true));
+                Element fresh=(Element)draw.importNode(parse(anchor.getBytes(StandardCharsets.UTF_8)).getDocumentElement(),true);
+                Element old=geometry.get(r.row);
+                if(old!=null){
+                    Element positioned=draw.createElementNS(XDR,"xdr:"+old.getLocalName());
+                    if(old.hasAttribute("editAs"))positioned.setAttribute("editAs",old.getAttribute("editAs"));
+                    for(Element e:childElements(old))if(Arrays.asList("from","to","ext").contains(e.getLocalName()))positioned.appendChild(draw.importNode(e,true));
+                    positioned.appendChild(first(fresh,"pic"));positioned.appendChild(first(fresh,"clientData"));fresh=positioned;
+                }
+                draw.getDocumentElement().appendChild(fresh);
             }
             edits.put(drawing,serialize(draw));edits.put(relPath(drawing),serialize(rels));
             Document ct=xml("[Content_Types].xml");String ns=ct.getDocumentElement().getNamespaceURI();
