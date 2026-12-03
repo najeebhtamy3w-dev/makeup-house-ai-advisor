@@ -257,7 +257,7 @@ class ExcelActivity : ComponentActivity() {
         val header=EditText(this@ExcelActivity).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
         fun col(s:Spinner)=keys.getOrNull(s.selectedItemPosition-1)?:-1
         val dialog=AlertDialog.Builder(this@ExcelActivity).setTitle("تعيين الأعمدة — لا تتغير بيانات المصدر").setView(ScrollView(this@ExcelActivity).apply{addView(layout)}).setPositiveButton("استيراد",null).setNegativeButton("إلغاء",null).create()
-        dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+        dialog.setOnShowListener{dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener{
             val h=header.text.toString().toIntOrNull()?:return@setOnClickListener
             if(h!=table.headerRow){dialog.dismiss();work("قراءة صف العناوين"){val next=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(table.sheet.index,h)}};mapColumns(source,name,next)};return@setOnClickListener}
             if(col(n)<0 && col(c)<0 && col(alt)<0){message("عيّن اسم الصنف أو الباركود أو الكود الداخلي");return@setOnClickListener}
@@ -334,24 +334,18 @@ class ExcelActivity : ComponentActivity() {
                 else search(p,GoogleLens.textImages(query),null)
             }
             button("Yandex Images — بحث نصي"){search(p,"https://yandex.com/images/search?text="+Uri.encode(q.text.toString()),null)}
-            if(original!=null){button("Google Lens — الصورة الأصلية"){search(p,GoogleLens.WEB_URL,original)};button("Yandex — بحث عكسي بالصورة الأصلية"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,original)}}
+            if(original!=null){button("Google Lens — الصورة الأصلية"){searchGoogleImage(p,original)};button("Yandex — بحث عكسي بالصورة الأصلية"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,original)}}
             val workingImage=selected?.let(::File)?:original
             if(workingImage!=null){
                 if(selected!=null){
-                    button("Google Lens — بالصورة الجديدة"){search(p,GoogleLens.WEB_URL,workingImage)}
+                    button("Google Lens — بالصورة الجديدة"){searchGoogleImage(p,workingImage)}
                     button("Yandex — بالصورة الجديدة"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,workingImage)}
                 }
-                if(GoogleLens.canShare(this@ExcelActivity))button("Google Lens — تطبيق Google"){work("تجهيز نسخة البحث لتطبيق Google"){
-                    if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال بالإنترنت");return@work}
-                    val prepared=withContext(Dispatchers.IO){File(File(store.root,id),"lens_${java.util.UUID.randomUUID()}.jpg").also{out->com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(workingImage),out).recycle()}}
-                    try {
-                        startActivity(GoogleLens.shareIntent(uri(prepared)))
-                        message("بعد تنزيل النتيجة، عد واختر «إضافة نتيجة منزّلة للصورة الجديدة»")
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        startActivity(SearchActivity.googleImage(this@ExcelActivity, uri(prepared), prepared = true))
-                    }
-                }}
+                if(GoogleLens.canShare(this@ExcelActivity)) {
+                    button("Google Lens في المتصفح (بديل)"){search(p,GoogleLens.WEB_URL,original?:workingImage)}
+                }
             }
+            button(getString(R.string.open_result_link)){promptResultLink(p)}
             button(getString(R.string.pick_downloaded_result)){chooseImage(p,ProductImageInput.DOWNLOADED_RESULT)}
             section("أدوات الجلسة")
             if(p.approved!=null||p.candidate!=null)button("التراجع عن آخر صورة"){work("استعادة الصورة السابقة"){withContext(Dispatchers.IO){store.undo(id,p.row)};showProduct()}}
@@ -408,6 +402,55 @@ class ExcelActivity : ComponentActivity() {
             }}.setNegativeButton("إلغاء",null).show()
     }
     private fun filters(groups:List<String>){val names=arrayOf("الكل","بدون صور","غير معالج","منجز","مؤجل","لم يعثر على صورة");val codes=arrayOf("ALL","MISSING","UNPROCESSED","DONE","DEFERRED","NOT_FOUND");AlertDialog.Builder(this@ExcelActivity).setTitle("حالة المنتجات").setItems(names){_,i->filter=codes[i];AlertDialog.Builder(this@ExcelActivity).setTitle("المجموعة").setItems((listOf("كل المجموعات")+groups).toTypedArray()){_,j->group=if(j==0)"" else groups[j-1];showProduct()}.show()}.show()}
+    private fun searchGoogleImage(p:SessionStore.Product,image:File){
+        if(!GoogleLens.canShare(this)){search(p,GoogleLens.WEB_URL,image);return}
+        if(!Network.isOnline(this)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
+        work("تجهيز صورة البحث لـ Google Lens"){
+            val prepared=withContext(Dispatchers.IO){
+                val dir=File(cacheDir,"vf_web_search").apply{mkdirs()}
+                val cutoff=System.currentTimeMillis()-24*60*60*1000L
+                dir.listFiles()?.filter{it.lastModified()<cutoff}?.forEach{it.delete()}
+                val out=File.createTempFile("lens_",".jpg",dir)
+                try {
+                    com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(image),out).recycle()
+                    out
+                } catch (e:Exception) {
+                    out.delete()
+                    File(dir,out.name+".part").delete()
+                    throw e
+                }
+            }
+            try {
+                startActivity(GoogleLens.shareIntent(uri(prepared)))
+                message(getString(R.string.google_result_instructions))
+            } catch (_: android.content.ActivityNotFoundException) {
+                val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
+                searchResult.launch(SearchActivity.googleImage(this@ExcelActivity,uri(prepared),prepared=true)
+                    .putExtra("excelToken",token).putExtra("excelSession",p.session))
+            }
+        }
+    }
+
+    private fun promptResultLink(p:SessionStore.Product){
+        val field=EditText(this).apply {
+            hint="https://…"
+            inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setSingleLine(true)
+        }
+        val dialog=AlertDialog.Builder(this).setTitle(R.string.open_result_link)
+            .setMessage(R.string.result_link_instructions).setView(field)
+            .setPositiveButton(R.string.open_result_link_action,null).setNegativeButton(android.R.string.cancel,null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val url=GoogleLens.resultPage(field.text.toString())
+                if(url==null){field.error=getString(R.string.result_link_invalid);return@setOnClickListener}
+                dialog.dismiss()
+                search(p,url,null)
+            }
+        }
+        dialog.show()
+    }
+
     private fun search(p:SessionStore.Product,url:String,image:File?){
         if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
         work("تجهيز طلب مرتبط بالصف ${p.row}"){
@@ -474,7 +517,7 @@ class ExcelActivity : ComponentActivity() {
             }
         }
         dialog.setOnShowListener{
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{submit()}
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener{submit()}
         }
         input.setOnEditorActionListener{_,action,_->
             if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){submit();true}else false

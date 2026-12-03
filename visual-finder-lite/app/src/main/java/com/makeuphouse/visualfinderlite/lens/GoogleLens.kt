@@ -14,6 +14,13 @@ object GoogleLens {
     fun textImages(query: String): String = Uri.parse("https://www.google.com/search").buildUpon()
         .appendQueryParameter("udm", "2").appendQueryParameter("q", query).build().toString()
 
+    /** Open only a user-selected HTTPS result in the in-app browser. Never consume a result automatically. */
+    fun resultPage(value: String): String? = runCatching {
+        val url = java.net.URI(value.trim())
+        if (!url.scheme.equals("https", ignoreCase = true) || url.host.isNullOrBlank() ||
+            url.rawUserInfo != null || url.port !in setOf(-1, 443)) null else url.toASCIIString()
+    }.getOrNull()
+
     // Android WebView's mobile variant often hides the documented image-upload control.
     // Preserve the actual Chromium major version while asking for the desktop interface.
     fun desktopUserAgent(webViewUserAgent: String): String {

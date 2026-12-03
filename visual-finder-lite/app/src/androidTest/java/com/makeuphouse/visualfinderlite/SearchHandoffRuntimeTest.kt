@@ -83,6 +83,16 @@ class SearchHandoffRuntimeTest {
         assertEquals(query, textUrl.getQueryParameter("q"))
         assertTrue(GoogleLens.desktopUserAgent("some Android Chrome/125.0.22 Mobile").contains("Chrome/125.0.0.0"))
         assertTrue(GoogleLens.WEB_URL.startsWith("https://images.google.com/"))
-        Log.i("VFL_SEARCH_TEST", "GOOGLE_TEXT_URL_AND_DESKTOP_LENS_ROUTE_PASS")
+        val photo = Uri.parse("content://com.example.files/search.jpg")
+        val share = GoogleLens.shareIntent(photo)
+        assertEquals(Intent.ACTION_SEND, share.action)
+        assertEquals(GoogleLens.GOOGLE_APP, share.`package`)
+        assertEquals(photo, share.clipData!!.getItemAt(0).uri)
+        assertTrue((share.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0)
+        assertEquals("https://example.com/item?a=1", GoogleLens.resultPage(" https://example.com/item?a=1 "))
+        for (bad in listOf("file:///etc/hosts", "javascript:alert(1)", "https://user@host.test", "http://host.test")) {
+            assertNull(bad, GoogleLens.resultPage(bad))
+        }
+        Log.i("VFL_SEARCH_TEST", "GOOGLE_NATIVE_PHOTO_SHARE_AND_HTTPS_RESULT_LINK_PASS")
     }
 }

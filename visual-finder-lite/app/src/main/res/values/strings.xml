@@ -69,4 +69,9 @@
     <string name="search_query_required">اكتب اسم المنتج أو الباركود للبحث عن صوره.</string>
     <string name="provider_page_error">تعذّر تحميل صفحة البحث. تحقّق من الاتصال ثم اضغط «إعادة تحميل».</string>
     <string name="pick_downloaded_result">إضافة نتيجة منزّلة للصورة الجديدة</string>
+    <string name="open_result_link">فتح رابط نتيجة Google</string>
+    <string name="open_result_link_action">فتح الرابط</string>
+    <string name="result_link_instructions">افتح نتيجة Google، وانسخ رابط صفحة المنتج وألصقه هنا. بعد فتحها اضغط مطوّلًا على الصورة، ثم اختر «استخدام للصنف».</string>
+    <string name="result_link_invalid">ألصق رابط صفحة يبدأ بـ https://</string>
+    <string name="google_result_instructions">إذا لم يظهر تنزيل في Google، انسخ رابط صفحة المنتج وافتحه من «فتح رابط نتيجة Google» هنا.</string>
 </resources>
