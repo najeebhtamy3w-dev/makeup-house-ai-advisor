@@ -2,7 +2,7 @@ name: Visual Finder V2 verification
 on:
   push:
     branches: [development/visual-finder-lite-v2-excel-workflow]
-    paths: ['visual-finder-lite/**', '.github/workflows/visual-finder-v2.yml']
+    paths: ['visual-finder-lite/app/**', 'visual-finder-lite/tools/**', 'visual-finder-lite/gradle/**', 'visual-finder-lite/*.gradle.kts', 'visual-finder-lite/gradle.properties', '.github/workflows/visual-finder-v2.yml']
   workflow_dispatch:
 concurrency:
   group: vfl-v2-${{ github.ref }}

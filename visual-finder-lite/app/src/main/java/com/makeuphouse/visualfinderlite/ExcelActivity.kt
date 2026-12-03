@@ -79,6 +79,10 @@ class ExcelActivity : ComponentActivity() {
         if(intent.getBooleanExtra("import",false) && state==null){showSessions();importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
         else if(sid!=null)showProduct() else showSessions()
     }
+    override fun onDestroy(){
+        lifecycleScope.coroutineContext[Job]?.invokeOnCompletion{store.close()}
+        super.onDestroy()
+    }
     override fun onResume(){super.onResume();if(::body.isInitialized && sid!=null && !busy)showProduct()}
     override fun onSaveInstanceState(out:Bundle){super.onSaveInstanceState(out);out.putString("sid",sid);out.putInt("row",row);out.putString("query",query);out.putString("filter",filter);out.putString("group",group)}
     private fun text(s:String)=TextView(this@ExcelActivity).also{it.text=s;it.textSize=16f;it.setPadding(4,8,4,8);body.addView(it)}

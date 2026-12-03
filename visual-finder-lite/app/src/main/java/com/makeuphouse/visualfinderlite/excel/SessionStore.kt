@@ -171,7 +171,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             require(n>0 && ImageSniffer.detect(head.copyOf(n))!=null){"الملف ليس صورة"}
             val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true };BitmapFactory.decodeFile(file.path,bounds)
             require(bounds.outWidth>0 && bounds.outHeight>0 && bounds.outWidth<=32768 && bounds.outHeight<=32768 && bounds.outWidth.toLong()*bounds.outHeight<=150_000_000L){"أبعاد الصورة تالفة أو تتجاوز الحد الآمن 150 ميجابكسل"}
-            require(bounds.outMimeType in setOf("image/jpeg","image/png","image/webp")){"صيغة الصورة غير مدعومة للتضمين؛ اختر JPEG أو PNG أو WebP"}
+            require(bounds.outMimeType in setOf("image/jpeg","image/png")){"صيغة الصورة غير مدعومة للتضمين؛ اختر JPEG أو PNG للحفاظ على توافق Excel"}
             val opts=BitmapFactory.Options().apply{inSampleSize=1};while(maxOf(bounds.outWidth,bounds.outHeight)/opts.inSampleSize>512)opts.inSampleSize*=2
             val bitmap=BitmapFactory.decodeFile(file.path,opts)?:error("تعذر فك ترميز الصورة");bitmap.recycle()
             return ImageInfo(file,bounds.outWidth,bounds.outHeight,bounds.outMimeType,XlsxPackage.sha256(file))

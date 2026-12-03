@@ -94,6 +94,13 @@ class ExcelSessionTest {
             while(store.session(session.id).current!=3 && System.currentTimeMillis()<deadline){org.robolectric.shadows.ShadowLooper.idleMainLooper();Thread.sleep(40)}
             assertEquals(3,store.session(session.id).current)
             scenario.recreate();waitButton("Google Images — بحث نصي")
+            scenario.onActivity{a->
+                val view=a.window.decorView
+                val bitmap=Bitmap.createBitmap(view.width.coerceAtLeast(1),view.height.coerceAtLeast(1),Bitmap.Config.ARGB_8888)
+                view.draw(android.graphics.Canvas(bitmap))
+                val out=File(System.getProperty("vfl.out")?:app.cacheDir.path,"screens/11_excel_workspace.png").apply{parentFile!!.mkdirs()}
+                out.outputStream().use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)};bitmap.recycle()
+            }
             assertEquals(3,store.session(session.id).current)
             // Explicit home button exits only the workspace; durable session remains.
             waitButton("الرئيسية").performClick()

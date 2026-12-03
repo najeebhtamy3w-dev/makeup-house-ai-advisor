@@ -85,5 +85,12 @@ for name,entry,data in [('traversal','../escape',b'bad'),('entity','xl/workbook.
     r=subprocess.run(['java','-cp',str(classes),'PackageHarness',str(bad),'reject'],capture_output=True,text=True)
     assert r.returncode==0 and 'Rejected:' in r.stdout,(name,r.stderr)
     reports.append({'case':name,'PASS':True,'result':r.stdout.strip()})
+bomb=out/'zip_bomb.xlsx'
+with zipfile.ZipFile(p) as original,zipfile.ZipFile(bomb,'w',zipfile.ZIP_DEFLATED) as dest:
+    for n in original.namelist():dest.writestr(n,original.read(n))
+    dest.writestr('xl/padding.xml',b'0'*(2*1024*1024))
+r=subprocess.run(['java','-cp',str(classes),'PackageHarness',str(bomb),'reject'],capture_output=True,text=True)
+assert r.returncode==0 and 'Rejected: ZIP expansion ratio' in r.stdout
+reports.append({'case':'zip_bomb','PASS':True,'result':r.stdout.strip()})
 (out/'integrity_report.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2))
 print(json.dumps(reports,ensure_ascii=False,indent=2))

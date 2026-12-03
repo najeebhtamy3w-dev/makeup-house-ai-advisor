@@ -50,9 +50,8 @@ Source URL and acquisition timestamp are stored when known. Approval is always m
   61 oneCellAnchor pictures and a second file with reversed column order; both were tested privately.
 - XLS (BIFF8), signed OOXML and newer rich-data/image-in-cell extensions are not yet supported.
   Unsupported image-in-cell/signed workbooks are rejected instead of silently rewritten.
-- GIF/HEIF/AVIF input to the Excel candidate path is rejected with a readable message. The independent
-  V1 camera/search path keeps its original decoder formats. Excel compatibility for WebP requires
-  a desktop/mobile Excel field check; prefer JPEG/PNG until that check is complete.
+- WebP/GIF/HEIF/AVIF input to the Excel candidate path is rejected with a readable message. The independent
+  V1 camera/search path keeps its original decoder formats. Only JPEG/PNG candidates are accepted until other embedded formats have been verified in Excel.
 - Search/provider availability, CAPTCHA and native Google-app behavior depend on the provider/device.
   No official provider API is claimed; no protection, TLS error or CAPTCHA is bypassed.
 - Import uses bounded XML DOM metadata parsing rather than loading image bitmaps. 6000-row host
