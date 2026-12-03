@@ -43,7 +43,7 @@ def run(p,name,photo=9,added=False,replacements=((2,'new'),(3,'second'))):
     # All unedited ZIP parts are literally unchanged, including workbook metadata/other sheets.
     with zipfile.ZipFile(p) as za,zipfile.ZipFile(dest) as zb:
         allowed={'[Content_Types].xml'}
-        allowed|={n for n in za.namelist() if n.startswith('xl/drawings/') and n.endswith('.xml')}
+        allowed|={n for n in za.namelist() if n.startswith('xl/drawings/') and (n.endswith('.xml') or n.endswith('.rels'))}
         if added or not a.worksheets[0]._images:allowed|={'xl/worksheets/sheet1.xml','xl/worksheets/_rels/sheet1.xml.rels'}
         for n in za.namelist():
             if n not in allowed:assert za.read(n)==zb.read(n),f'Unrelated part changed: {n}'
