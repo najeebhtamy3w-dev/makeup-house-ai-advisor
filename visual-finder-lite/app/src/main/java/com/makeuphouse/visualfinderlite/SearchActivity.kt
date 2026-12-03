@@ -8,6 +8,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.view.View
 import android.webkit.DownloadListener
@@ -152,13 +154,31 @@ class SearchActivity : ComponentActivity() {
     // ---------- Saving images ----------
 
     private fun onLongPress(): Boolean {
-        val hit = web.hitTestResult
-        val url = hit.extra ?: return false
-        if (hit.type == WebView.HitTestResult.IMAGE_TYPE || hit.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
-            download(url)
-            return true
+        val hit=web.hitTestResult
+        when(hit.type){
+            WebView.HitTestResult.IMAGE_TYPE -> download(hit.extra?:return false)
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                // An image tile can link to a page. Prefer the rendered image's src, not that page.
+                var handled=false
+                fun use(url:String?){
+                    if(!handled&&!isFinishing&&!isDestroyed){
+                        handled=true
+                        url?.let(::download)
+                    }
+                }
+                val callback=Handler(Looper.getMainLooper()){message->
+                    val src=message.data.getString("src")?.takeIf{
+                        it.startsWith("https://",true)||it.startsWith("http://",true)||it.startsWith("data:image/",true)
+                    }
+                    use(src?:hit.extra)
+                    true
+                }
+                web.requestFocusNodeHref(callback.obtainMessage())
+                callback.postDelayed({use(hit.extra)},900L)
+            }
+            else -> return false
         }
-        return false
+        return true
     }
 
     /** A link Yandex opens in a new tab: original image ("download" ↓ / "open image") or a source site. */

@@ -83,8 +83,11 @@ class ImageDownloader(private val context: Context, private val userAgent: Strin
                     }
                     out.fd.sync()
                 }
-                val info = com.makeuphouse.visualfinderlite.excel.SessionStore.inspect(file)
-                return Saved(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", file), file.name, info.mime, file.length())
+                // Real format is checked, but this private copy is not yet being embedded.
+                // SessionStore.receive converts formats such as WebP to Excel-safe JPEG/PNG.
+                val kind = try { com.makeuphouse.visualfinderlite.excel.CandidateImage.kind(file) }
+                    catch (_: IllegalArgumentException) { throw Failure.NotImage() }
+                return Saved(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", file), file.name, kind.mime, file.length())
             } catch (e: Exception) { file.delete(); throw e }
         }
         input.mark(64)

@@ -99,11 +99,13 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     fun receive(token:String,uri:Uri,source:String):ImageInfo {
         val target=target(token);val dir=File(root,target.first)
         val temp=File(dir,"${UUID.randomUUID()}.part")
+        var compatible=temp
         try {
             context.contentResolver.openInputStream(uri)!!.use { input->FileOutputStream(temp).use { out->val b=ByteArray(65536);var total=0L;while(true){val n=input.read(b);if(n<0)break;total+=n;require(total<=32L*1024*1024){"الصورة تتجاوز 32MB"};out.write(b,0,n)};out.fd.sync()} }
-            val info=inspect(temp)
+            compatible=CandidateImage.compatibleCopy(temp)
+            val info=inspect(compatible)
             val dest=File(dir,"${info.hash}.${info.extension}")
-            if(dest.exists())temp.delete()else check(temp.renameTo(dest))
+            if(!dest.exists())check(compatible.renameTo(dest))
             syncDirectory(dir)
             writableDatabase.beginTransaction()
             try {
@@ -111,7 +113,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
                 writableDatabase.delete("requests","token=?",arrayOf(token));writableDatabase.setTransactionSuccessful()
             }finally{writableDatabase.endTransaction()}
             return info.copy(file=dest)
-        }catch(e:Exception){temp.delete();throw e}
+        }finally{if(compatible!=temp)compatible.delete();temp.delete()}
     }
     fun approve(id:String,row:Int){
         writableDatabase.beginTransaction()
