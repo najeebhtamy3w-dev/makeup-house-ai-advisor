@@ -17,11 +17,22 @@ class ImportRuntimeTest {
  val app=inst.targetContext;device.dumpWindowHierarchy(java.io.File(app.getExternalFilesDir(null),"runtime-state.xml"));device.takeScreenshot(java.io.File(app.getExternalFilesDir(null),"runtime-state.png"))
  }
  @Test fun importThroughRealSafAndSheetDialogCreatesWorkspace(){
- val app=inst.targetContext;step("OPEN_APP");app.startActivity(Intent(app,ExcelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+ val app=inst.targetContext
+ val fixture=java.io.File(app.cacheDir,"runtime-input.xlsx");FixtureDocumentsProvider().make(fixture)
+ val values=android.content.ContentValues().apply{put(android.provider.MediaStore.Downloads.DISPLAY_NAME,"منتجات_اختبار.xlsx");put(android.provider.MediaStore.Downloads.MIME_TYPE,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");put(android.provider.MediaStore.Downloads.RELATIVE_PATH,"Download");put(android.provider.MediaStore.Downloads.IS_PENDING,1)}
+ val download=app.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,values)!!
+ app.contentResolver.openOutputStream(download)!!.use{out->fixture.inputStream().use{it.copyTo(out)}}
+ app.contentResolver.update(download,android.content.ContentValues().apply{put(android.provider.MediaStore.Downloads.IS_PENDING,0)},null,null)
+ step("OPEN_APP");app.startActivity(Intent(app,ExcelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
  click("استيراد Excel");step("SAF_PICKER")
+ if(!device.wait(Until.hasObject(By.text("منتجات_اختبار.xlsx")),4000)){
  val drawer=device.wait(Until.findObject(By.desc("Show roots")),10000)?:device.findObject(By.desc("Open navigation drawer"))
- if(drawer!=null)drawer.click()else device.findObject(By.res("com.android.documentsui:id/roots_toolbar")).click()
- click("VFL fixtures");click("منتجات_اختبار.xlsx");step("FILE_SELECTED")
+ drawer!!.click();device.waitForIdle()
+ val root=device.wait(Until.findObject(By.res("com.android.documentsui:id/roots_list")),5000)
+ val label=root?.findObject(By.text("Downloads"))?:device.findObjects(By.text("Downloads")).last()
+ (label.parent?:label).click();device.waitForIdle()
+ }
+ click("منتجات_اختبار.xlsx");step("FILE_SELECTED")
  if(device.wait(Until.hasObject(By.text("اختر ورقة المنتجات")),5000)){click("تصدير بلاس");step("SHEET_SELECTED")}
  if(device.wait(Until.hasObject(By.text("تعيين الأعمدة — لا تتغير بيانات المصدر")),10000)){click("استيراد");step("COLUMNS_MAPPED")}
  if(device.wait(Until.hasObject(By.text("أوافق")),5000))click("أوافق")

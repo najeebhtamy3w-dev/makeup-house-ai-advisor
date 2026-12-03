@@ -19,7 +19,7 @@ class FixtureDocumentsProvider:DocumentsProvider(){
  override fun openDocument(id:String,mode:String,signal:CancellationSignal?)=ParcelFileDescriptor.open(file(id),ParcelFileDescriptor.parseMode(mode))
  override fun createDocument(parent:String,mime:String,name:String)=name.also{File(context!!.filesDir,it).createNewFile()}
  private fun file(id:String)=File(context!!.filesDir,id).also{f->if(!f.exists()&&id=="منتجات_اختبار.xlsx")make(f)}
- private fun make(f:File){
+ fun make(f:File){
  val ss="http://schemas.openxmlformats.org/spreadsheetml/2006/main";val r="http://schemas.openxmlformats.org/officeDocument/2006/relationships";val rel="http://schemas.openxmlformats.org/package/2006/relationships"
  fun cell(ref:String,v:String)="<c r=\"$ref\" t=\"inlineStr\"><is><t>$v</t></is></c>"
  val sheet=buildString{append("<worksheet xmlns=\"$ss\"><sheetData><row r=\"1\">");listOf("اسم المجموعة","اسم الصنف","الوحدة","العبوة","الباركود","الكمية","التكلفة","إجمالي التكلفة","تاريخ الانتهاء").forEachIndexed{i,v->append(cell("${('A'.code+i).toChar()}1",v))};append("</row>");for(n in 2..6){append("<row r=\"$n\">");append(cell("A$n","مجموعة اختبار"));append(cell("B$n","منتج تجريبي $n"));append(cell("E$n","0000123456789"));append("</row>")};append("</sheetData></worksheet>")}
