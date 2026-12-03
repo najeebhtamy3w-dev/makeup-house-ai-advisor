@@ -123,8 +123,8 @@ class SearchActivity : ComponentActivity() {
         findViewById<Button>(R.id.btnErrorRetry).setOnClickListener { reload() }
         findViewById<Button>(R.id.navBrowser).setOnClickListener { openExternal(web.url ?: startUrl()) }
         findViewById<Button>(R.id.navHome).setOnClickListener {
-            if (intent.hasExtra("excelToken")) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-            else finish()
+            startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            finish()
         }
         if (intent.hasExtra("excelToken")) {
             val toolbar = findViewById<Button>(R.id.navHome).parent as android.view.ViewGroup

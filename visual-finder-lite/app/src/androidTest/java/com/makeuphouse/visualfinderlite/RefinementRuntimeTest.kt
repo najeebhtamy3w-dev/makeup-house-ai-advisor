@@ -51,6 +51,7 @@ class RefinementRuntimeTest {
             val original=device.findObject(By.text("الصورة الأصلية")).visibleBounds
             val candidate=device.findObject(By.text("الصورة الجديدة")).visibleBounds
             assertTrue("Original must be physically right",original.centerX()>candidate.centerX())
+            device.takeScreenshot(File(app.getExternalFilesDir(null),"refinement-image-panels.png"))
             assertTrue(device.hasObject(By.text("المعرض")));assertTrue(device.hasObject(By.text("الملفات")))
             val prev=device.findObject(By.text("السابق")).visibleBounds
             val next=device.findObject(By.text("التالي")).visibleBounds
@@ -61,7 +62,8 @@ class RefinementRuntimeTest {
             assertFalse(device.hasObject(By.text("حفظ في")))
             SessionStore(app).use{store->
                 val saved=store.get(session.id,2);assertNotNull(saved.approved);assertNull(saved.candidate)
-                assertFalse(File(store.root,"${session.id}/output.xlsx").exists())
+                assertFalse(File(store.root,session.id).listFiles().orEmpty().any{it.name.startsWith("export_")&&it.extension=="xlsx"})
+                assertEquals(session.hash,XlsxPackage.sha256(session.source))
                 val reports=WorkReport.counts(store.list(session.id));assertEquals(1,reports.single{it.key=="ADDED"}.count)
                 val report=File(app.cacheDir,"runtime-report.xlsx");WorkReport.write(report,listOf(saved))
                 XlsxPackage(report).use{assertEquals(1,it.table(0,0).products.size)}
@@ -70,7 +72,10 @@ class RefinementRuntimeTest {
             assertTrue(device.wait(Until.hasObject(By.text("منتج تجريبي 3")),15000))
             click("السابق")
             assertTrue(device.wait(Until.hasObject(By.text("الصورة المعتمدة")),15000))
-            device.pressBack()
+            device.pressBack() // Workspace -> sessions.
+            assertTrue(device.wait(Until.hasObject(By.text("جلسات Excel")),10000))
+            device.pressBack() // Close the Activity before opening a fresh task.
+            assertTrue(device.wait(Until.gone(By.text("جلسات Excel")),10000))
             app.startActivity(Intent(app,ExcelActivity::class.java).putExtra("session",session.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             assertTrue(device.wait(Until.hasObject(By.text("الصورة المعتمدة")),15000))
             click("التقارير")

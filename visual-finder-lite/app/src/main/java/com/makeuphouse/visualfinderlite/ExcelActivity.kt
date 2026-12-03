@@ -274,7 +274,7 @@ class ExcelActivity : ComponentActivity() {
         val id=sid?:return;val ticket=++generation
         lifecycleScope.launch{try{
             val snapshot=withContext(Dispatchers.IO){
-                val s=store.session(id);val all=store.list(id);val visible=store.list(id,query,filter,group)
+                val s=store.session(id);val all=store.list(id);val visible=if(query.isBlank()&&filter=="ALL"&&group.isEmpty())all else store.list(id,query,filter,group)
                 val current=visible.firstOrNull{it.row==(if(row>0)row else s.current)}?:visible.firstOrNull()
                 if(current!=null)store.position(id,current.row)
                 val original=current?.let{runCatching{store.original(it)?.also{f->SessionStore.inspect(f)}}.getOrNull()}
@@ -403,7 +403,7 @@ class ExcelActivity : ComponentActivity() {
         val view=ImageView(this@ExcelActivity).apply{layoutParams=LinearLayout.LayoutParams(-1,dp(148));scaleType=ImageView.ScaleType.FIT_CENTER;contentDescription=title}
         if(file!=null)box.addView(view)
         if(file==null){box.addView(label("لا توجد صورة").apply{gravity=Gravity.CENTER;layoutParams=LinearLayout.LayoutParams(-1,dp(148))});return box}
-        lifecycleScope.launch{val bitmap=withContext(Dispatchers.IO){decode(file,800)};if(view.parent!=null)view.setImageBitmap(bitmap)}
+        lifecycleScope.launch{val bitmap=withContext(Dispatchers.IO){decode(file,800)};if(view.isAttachedToWindow)view.setImageBitmap(bitmap)else bitmap?.recycle()}
         val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(file.path,bounds)
         box.addView(label("${bounds.outWidth} × ${bounds.outHeight} • ${file.length()/1024} KB",11f))
         view.setOnClickListener{val zoom=ImageView(this@ExcelActivity).apply{adjustViewBounds=true};lifecycleScope.launch{zoom.setImageBitmap(withContext(Dispatchers.IO){decode(file,2048)})};AlertDialog.Builder(this@ExcelActivity).setTitle(title).setView(zoom).setPositiveButton("إغلاق",null).show()}

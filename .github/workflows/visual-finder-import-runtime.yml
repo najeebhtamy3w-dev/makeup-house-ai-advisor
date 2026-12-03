@@ -3,6 +3,9 @@ on:
   push:
     branches: [development/visual-finder-lite-v2-excel-workflow]
     paths: ['visual-finder-lite/app/build.gradle.kts', 'visual-finder-lite/settings.gradle.kts', 'visual-finder-lite/app/src/main/**', 'visual-finder-lite/app/src/androidTest/**', 'visual-finder-lite/evidence/generate_live_barcode_fixture.py', '.github/workflows/visual-finder-import-runtime.yml']
+concurrency:
+  group: vfl-runtime-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -50,7 +53,7 @@ jobs:
             visual-finder-lite/app/build/reports/
       - name: Assemble and verify side-by-side V2.1 APK
         id: package_s22
-        if: ${{ !cancelled() && steps.compile_runtime.outcome == 'success' }}
+        if: ${{ success() && steps.compile_runtime.outcome == 'success' }}
         working-directory: visual-finder-lite
         shell: bash
         run: |
