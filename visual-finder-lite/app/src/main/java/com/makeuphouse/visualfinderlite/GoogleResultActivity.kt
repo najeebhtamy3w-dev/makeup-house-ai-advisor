@@ -36,7 +36,7 @@ class GoogleResultActivity:ComponentActivity(){
         }
     }
     private fun receive(token:String,p:SessionStore.Product){
-        val stream=IntentCompat.getParcelableExtra(intent,Intent.EXTRA_STREAM,Uri::class.java)
+        val stream=IntentCompat.getParcelableExtra(intent,Intent.EXTRA_STREAM,Uri::class.java)?:intent.clipData?.takeIf{it.itemCount==1}?.getItemAt(0)?.uri
         val text=intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty().trim()
         val link=Regex("https://[^\\s]+").find(text)?.value
         if(stream==null){

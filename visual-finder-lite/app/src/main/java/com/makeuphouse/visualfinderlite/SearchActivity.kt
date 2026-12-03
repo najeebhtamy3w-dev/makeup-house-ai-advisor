@@ -325,11 +325,9 @@ class SearchActivity : ComponentActivity() {
                     val original=com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.original(links)
                     if(original!=null)download(original)
                     else {
-                        val preview=data.optString("src").takeIf{it.startsWith("https://")||it.startsWith("data:image/")}
                         AlertDialog.Builder(this).setTitle("الصورة الأصلية غير متاحة من هذه النتيجة")
                             .setMessage("افتح معاينة النتيجة ثم اضغط مطوّلًا على الصورة الكبيرة، أو شارك الصورة من تطبيق Google إلى الباحث البصري. المعاينة الحالية قد تكون مصغّرة.")
-                            .setPositiveButton("إغلاق",null)
-                            .apply{if(preview!=null)setNeutralButton("استخدام المعاينة الحالية"){_,_->download(preview)}}.show()
+                            .setPositiveButton("إغلاق",null).show()
                     }
                 }.onFailure{Toast.makeText(this,"تعذر تحديد الصورة؛ افتح معاينتها ثم أعد المحاولة",Toast.LENGTH_LONG).show()}
             }

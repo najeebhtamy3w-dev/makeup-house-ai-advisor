@@ -29,6 +29,11 @@ class AcquisitionRuntimeTest {
   XlsxPackage(source).use{store.create(source,"acquisition.xlsx",it.table(0,0),1,4,0,9,true)}
  }
  private fun await(condition:()->Boolean){val until=System.currentTimeMillis()+20000;while(!condition()&&System.currentTimeMillis()<until)Thread.sleep(100);assertTrue(condition())}
+ private fun cleanup(id:String){
+  app.startActivity(Intent(app,HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+  device.waitForIdle()
+  SessionStore(app).use{it.deleteSession(id)}
+ }
  private fun image():Uri{
   val uri=app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,ContentValues().apply{put(MediaStore.Images.Media.DISPLAY_NAME,"VFL-acquisition.png");put(MediaStore.Images.Media.MIME_TYPE,"image/png");put(MediaStore.Images.Media.IS_PENDING,1)})!!
   val bitmap=Bitmap.createBitmap(144,96,Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.CYAN)
@@ -47,7 +52,7 @@ class AcquisitionRuntimeTest {
    assertNotNull("Real picker image tile",tile);tile!!.click()
    await{SessionStore(app).use{it.get(s.id,2).candidate!=null}}
    SessionStore(app).use{store->val p=store.get(s.id,2);assertNull(p.referencePhoto);assertNull(p.original);assertNull(p.approved);assertNull(store.get(s.id,3).candidate)}
-  }finally{app.contentResolver.delete(photo,null,null);SessionStore(app).use{it.deleteSession(s.id)}}
+  }finally{app.contentResolver.delete(photo,null,null);cleanup(s.id)}
  }
  @Test fun sharedImageUsesExplicitSearchRowEvenAfterCurrentRowChanges(){
   val s=session();val photo=image()
@@ -58,7 +63,7 @@ class AcquisitionRuntimeTest {
    val target=device.wait(Until.findObject(By.text("منتج تجريبي 2 • صف 2")),15000);assertNotNull(target);target!!.click()
    await{SessionStore(app).use{it.get(s.id,2).candidate!=null}}
    SessionStore(app).use{val p=it.get(s.id,2);assertNull(p.approved);assertNull(p.referencePhoto);assertNull(it.get(s.id,3).candidate);assertEquals(2,it.session(s.id).current)}
-  }finally{app.contentResolver.delete(photo,null,null);SessionStore(app).use{it.deleteSession(s.id)}}
+  }finally{app.contentResolver.delete(photo,null,null);cleanup(s.id)}
  }
  @Test fun selectedGooglePreviewDownloadsOriginalViaSharedDownloader(){
   val s=session()
@@ -76,6 +81,6 @@ class AcquisitionRuntimeTest {
    val use=device.wait(Until.findObject(By.text("استخدام للصنف")),10000);assertNotNull("Contextual original image action",use);use!!.click()
    await{SessionStore(app).use{it.get(s.id,2).candidate!=null}}
    SessionStore(app).use{store->val p=store.get(s.id,2);val info=SessionStore.inspect(File(p.candidate!!));assertTrue("Must retrieve full image rather than 1px preview",info.width>100&&info.height>100);assertNull(p.approved);assertNull(store.get(s.id,3).candidate)}
-  }finally{inst.runOnMainSync{if(!activity.isFinishing)activity.finish()};SessionStore(app).use{it.deleteSession(s.id)}}
+  }finally{inst.runOnMainSync{if(!activity.isFinishing)activity.finish()};cleanup(s.id)}
  }
 }

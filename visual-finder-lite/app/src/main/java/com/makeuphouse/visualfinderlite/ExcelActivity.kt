@@ -525,6 +525,7 @@ class ExcelActivity : ComponentActivity() {
         if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال؛ العمل المحلي والتصدير متاحان");return}
         work("تجهيز طلب مرتبط بالصف ${p.row}"){
             val token=withContext(Dispatchers.IO){store.newRequest(p.session,p.row)}
+            if(com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.isGooglePage(url))com.makeuphouse.visualfinderlite.lens.GoogleReturn.remember(this@ExcelActivity,token)
             val i=when {
                 image==null -> SearchActivity.results(this@ExcelActivity,url)
                 url==GoogleLens.WEB_URL -> SearchActivity.googleImage(this@ExcelActivity,uri(image))
