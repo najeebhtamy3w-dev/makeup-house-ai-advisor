@@ -121,7 +121,7 @@ public final class XlsxPackage implements Closeable {
         if(header<=0){
             for(Element r:rows){
                 Map<Integer,String> cs=cells(r);
-                if(cs.values().stream().anyMatch(v->isName(v)||isCode(v))){header=Integer.parseInt(r.getAttribute("r"));break;}
+                if(cs.values().stream().anyMatch(v->isName(v)||isCode(v)||isInternalCode(v))){header=Integer.parseInt(r.getAttribute("r"));break;}
             }
             if(header<=0 && !rows.isEmpty())header=Integer.parseInt(rows.get(0).getAttribute("r"));
         }
@@ -137,6 +137,12 @@ public final class XlsxPackage implements Closeable {
     public static String normalize(String s){return s.toLowerCase(Locale.ROOT).replace("أ","ا").replace("إ","ا").replace("آ","ا").replace("ة","ه").replace("ى","ي").replaceAll("[\\s_ /\\-ـ]+","");}
     public static boolean isName(String s){String n=normalize(s);return n.equals("اسمالصنف")||n.equals("اسمالمنتج")||n.equals("itemname")||n.equals("productname");}
     public static boolean isCode(String s){String n=normalize(s);return n.contains("باركود")||n.equals("الكود")||n.equals("barcode")||n.equals("code");}
+    public static boolean isInternalCode(String s){
+        String n=normalize(s);
+        return n.equals("الكود")||n.equals("كود")||n.equals("الكودالداخلي")||n.equals("كودداخلي")
+            ||n.equals("كودالصنف")||n.equals("كودالمنتج")||n.equals("رقمالصنف")
+            ||n.equals("sku")||n.equals("internalcode")||n.equals("itemcode")||n.equals("productcode")||n.equals("code");
+    }
     public static boolean isPhoto(String s){String n=normalize(s);return n.contains("تصويرالمنتج")||n.equals("صورهالمنتج")||n.equals("photo")||n.equals("productimage");}
     public List<Picture> pictures(Sheet sheet)throws Exception{
         List<Picture> out=new ArrayList<>();

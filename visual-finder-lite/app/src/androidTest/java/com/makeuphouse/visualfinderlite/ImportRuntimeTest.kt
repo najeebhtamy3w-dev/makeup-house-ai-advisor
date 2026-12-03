@@ -47,5 +47,15 @@ class ImportRuntimeTest {
  device.findObject(By.textContains("تصدير بلاس • صف")).click()
  assertTrue("Saved session did not reopen",device.wait(Until.hasObject(By.textContains("إجمالي 4328")),20000))
  step("SAVED_SESSION_REOPENED")
+ click("بحث عن منتج في Excel")
+ val searchInput=device.wait(Until.findObject(By.clazz("android.widget.EditText")),12000)
+ assertNotNull("Excel search must have its own text field",searchInput)
+ searchInput!!.text="منتج تجريبي 3"
+ click("بحث")
+ val match=device.wait(Until.findObject(By.textStartsWith("منتج تجريبي 3 • صف 3")),18000)
+ assertNotNull("Name-only Excel search must offer the matching row",match)
+ match!!.click()
+ assertTrue("Name search did not open the selected row",device.wait(Until.hasObject(By.text("منتج تجريبي 3")),20000))
+ step("EXCEL_NAME_SEARCH_OPENED_ROW")
  }
 }

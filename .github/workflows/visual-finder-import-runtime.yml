@@ -44,22 +44,22 @@ jobs:
             runtime-*.txt
             runtime-files/
             visual-finder-lite/app/build/reports/
-      - name: Assemble and verify side-by-side Fix 2 APK
+      - name: Assemble and verify side-by-side Fix 3 APK
         working-directory: visual-finder-lite
         shell: bash
         run: |
           set -euo pipefail
           ./gradlew -Pvfl.standaloneFix=true assembleFieldDebug --stacktrace
-          mkdir -p "../fix2-delivery"
+          mkdir -p "../fix3-delivery"
           src=$(find app/build/outputs/apk/fieldDebug -name '*.apk' -print -quit)
-          apk="../fix2-delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.0-DEBUG-FIX2.apk"
+          apk="../fix3-delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.0-DEBUG-FIX3.apk"
           cp "$src" "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee ../fix2-delivery/signature.txt
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > ../fix2-delivery/badging.txt
-          grep -q "package: name='com.makeuphouse.visualfinderlite.v2debug.fix2' versionCode='6'" ../fix2-delivery/badging.txt
-          (cd ../fix2-delivery && sha256sum *.apk > SHA256SUMS)
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee ../fix3-delivery/signature.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > ../fix3-delivery/badging.txt
+          grep -q "package: name='com.makeuphouse.visualfinderlite.v2debug.fix3' versionCode='7'" ../fix3-delivery/badging.txt
+          (cd ../fix3-delivery && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: Visual-Finder-Lite-V2-Debug-Fix2
-          path: fix2-delivery/
+          name: Visual-Finder-Lite-V2-Debug-Fix3
+          path: fix3-delivery/
           if-no-files-found: error

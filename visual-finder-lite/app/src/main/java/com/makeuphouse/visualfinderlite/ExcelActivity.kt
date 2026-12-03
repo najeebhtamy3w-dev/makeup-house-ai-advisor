@@ -17,6 +17,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.Result
+import com.makeuphouse.visualfinderlite.excel.CatalogSearch
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +40,7 @@ class ExcelActivity : ComponentActivity() {
     private lateinit var body:LinearLayout
     private lateinit var scroll:ScrollView
     private lateinit var quick:LinearLayout
+    private lateinit var catalogBar:LinearLayout
     private val prefs by lazy { getSharedPreferences("excel_ui",MODE_PRIVATE) }
     private var sid:String?=null
     private var row=0
@@ -63,15 +70,26 @@ class ExcelActivity : ComponentActivity() {
         if(fromFiles)pickDownloaded.launch(arrayOf("image/*"))
         else pick.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
+    private val scanner=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){ result->
+        if(result.resultCode==RESULT_OK){
+            val data=result.data
+            val raw=data?.getStringExtra(BarcodeScanActivity.EXTRA_BARCODE)?.trim().orEmpty()
+            if(raw.isNotEmpty()){
+                val format=data?.getIntExtra(BarcodeScanActivity.EXTRA_FORMAT,Barcode.FORMAT_UNKNOWN)?:Barcode.FORMAT_UNKNOWN
+                work("مطابقة الباركود في ملف Excel"){resolveBarcode(raw,format)}
+            }
+        }
+    }
+    private val productCameraPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){ allowed->
+        if(allowed)captureProduct() else message("لم يُسمح بتصوير المنتج. يمكنك اختيار صورته من المعرض أو الملفات.")
+    }
     private val camera=registerForActivityResult(ActivityResultContracts.TakePicture()){ ok->
-        val path=prefs.getString("cameraPath",null);val token=prefs.getString("cameraToken",null);val scan=prefs.getBoolean("scan",false)
+        val path=prefs.getString("cameraPath",null);val token=prefs.getString("cameraToken",null)
         prefs.edit().remove("cameraPath").remove("cameraToken").remove("scan").apply()
-        if(ok && path!=null)work(if(scan)"قراءة الباركود" else "حفظ الصورة المرشحة"){
+        if(ok&&path!=null&&token!=null)work("حفظ الصورة المرشحة"){
             val file=File(path)
-            try {
-                if(scan)resolveBarcode(file)
-                else if(token!=null){withContext(Dispatchers.IO){store.receive(token,uri(file),"الكاميرا")};showProduct()}
-            }finally{file.delete()}
+            try{withContext(Dispatchers.IO){store.receive(token,uri(file),"الكاميرا")};showProduct()}
+            finally{file.delete()}
         }else path?.let{File(it).delete()}
     }
     private val saveFile=registerForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")){ dest->
@@ -92,7 +110,14 @@ class ExcelActivity : ComponentActivity() {
         super.onCreate(state);store=SessionStore(applicationContext)
         scroll=ScrollView(this@ExcelActivity);body=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(dp(16),dp(12),dp(16),dp(18))};scroll.addView(body)
         quick=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.HORIZONTAL;layoutDirection=View.LAYOUT_DIRECTION_RTL}
-        val root=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(tint(R.color.ivory));addView(scroll,LinearLayout.LayoutParams(-1,0,1f));addView(quick,LinearLayout.LayoutParams(-1,-2))};setContentView(root)
+        catalogBar=LinearLayout(this@ExcelActivity).apply{
+            orientation=LinearLayout.HORIZONTAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;visibility=View.GONE
+            setBackgroundColor(tint(R.color.white));setPadding(dp(10),dp(5),dp(10),dp(5))
+        }
+        listOf("بحث عن منتج في Excel" to { showCatalogSearch() },"ماسح الباركود" to { scanner.launch(Intent(this,BarcodeScanActivity::class.java)) }).forEach{(title,run)->
+            catalogBar.addView(actionView(title,false,run),LinearLayout.LayoutParams(0,-2,if(title.startsWith("بحث"))1.4f else 1f).apply{setMargins(dp(2),0,dp(2),0)})
+        }
+        val root=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(tint(R.color.ivory));addView(catalogBar,LinearLayout.LayoutParams(-1,-2));addView(scroll,LinearLayout.LayoutParams(-1,0,1f));addView(quick,LinearLayout.LayoutParams(-1,-2))};setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root){v,i->val b=i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime());v.updatePadding(top=b.top,bottom=b.bottom,left=b.left,right=b.right);i}
         sid=state?.getString("sid")?:intent.getStringExtra("session")
         row=state?.getInt("row")?:0;query=state?.getString("query").orEmpty();filter=state?.getString("filter")?:"ALL";group=state?.getString("group").orEmpty()
@@ -148,7 +173,7 @@ class ExcelActivity : ComponentActivity() {
         val ticket=++generation
         lifecycleScope.launch{try{
             val sessions=withContext(Dispatchers.IO){store.sessions()};if(ticket!=generation)return@launch
-            quick.removeAllViews();body.removeAllViews();section("جلسات Excel");text("باحث الصور • ميك أب هاوس")
+            catalogBar.visibility=View.GONE;quick.removeAllViews();body.removeAllViews();section("جلسات Excel");text("باحث الصور • ميك أب هاوس")
             button("العودة إلى الرئيسية"){finish()}
             button("استيراد Excel",primary=true){importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
             if(sessions.isEmpty())text("لا توجد جلسات محفوظة")
@@ -177,11 +202,12 @@ class ExcelActivity : ComponentActivity() {
         if(sheets.size==1){
             val table=readTable(source,sheets.single().index)
             val nameCol=table.headers.entries.singleOrNull{XlsxPackage.isName(it.value)}?.key
-            val codeCol=table.headers.entries.singleOrNull{XlsxPackage.isCode(it.value)}?.key
+            val codeCol=table.headers.entries.singleOrNull{XlsxPackage.isCode(it.value)&&!XlsxPackage.isInternalCode(it.value)}?.key
+            val altCol=table.headers.entries.singleOrNull{XlsxPackage.isInternalCode(it.value)}?.key
             val photoCol=table.headers.entries.singleOrNull{XlsxPackage.isPhoto(it.value)}?.key
             val groupCol=table.headers.entries.singleOrNull{isGroupHeader(it.value)}?.key
-            if(table.products.isNotEmpty() && nameCol!=null && codeCol!=null && photoCol!=null){
-                saveImportedSession(source,name,table,nameCol,codeCol,groupCol?:-1,photoCol,false,-1)
+            if(table.products.isNotEmpty() && nameCol!=null && (codeCol!=null || altCol!=null) && photoCol!=null){
+                saveImportedSession(source,name,table,nameCol,codeCol?:-1,groupCol?:-1,photoCol,false,altCol?:-1)
             }else mapColumns(source,name,table)
         }else{
             AlertDialog.Builder(this@ExcelActivity).setTitle("اختر ورقة المنتجات")
@@ -213,8 +239,8 @@ class ExcelActivity : ComponentActivity() {
         fun field(label:String,predicate:(String)->Boolean):Spinner{
             layout.addView(TextView(this@ExcelActivity).apply{text=label});return Spinner(this@ExcelActivity).also{s->s.adapter=ArrayAdapter(this@ExcelActivity,android.R.layout.simple_spinner_dropdown_item,labels);s.setSelection((keys.indexOfFirst{predicate(table.headers[it].orEmpty())}+1).coerceAtLeast(0));layout.addView(s)}
         }
-        val n=field("اسم الصنف",XlsxPackage::isName);val c=field("الكود / الباركود",XlsxPackage::isCode)
-        val alt=field("كود إضافي إن وجد عمود مستقل (اختياري)"){false}
+        val n=field("اسم الصنف",XlsxPackage::isName);val c=field("الباركود"){XlsxPackage.isCode(it)&&!XlsxPackage.isInternalCode(it)}
+        val alt=field("الكود الداخلي (إن وجد)",XlsxPackage::isInternalCode)
         val g=field("المجموعة",::isGroupHeader)
         val p=field("تصوير المنتج",XlsxPackage::isPhoto)
         val header=EditText(this@ExcelActivity).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
@@ -223,7 +249,7 @@ class ExcelActivity : ComponentActivity() {
         dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
             val h=header.text.toString().toIntOrNull()?:return@setOnClickListener
             if(h!=table.headerRow){dialog.dismiss();work("قراءة صف العناوين"){val next=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(table.sheet.index,h)}};mapColumns(source,name,next)};return@setOnClickListener}
-            if(col(n)<0 && col(c)<0){message("عيّن اسم الصنف أو الباركود على الأقل");return@setOnClickListener}
+            if(col(n)<0 && col(c)<0 && col(alt)<0){message("عيّن اسم الصنف أو الباركود أو الكود الداخلي");return@setOnClickListener}
             fun complete(added:Boolean){
                 val nameCol=col(n);val codeCol=col(c);val groupCol=col(g);val photoCol=col(p);val altCol=col(alt)
                 dialog.dismiss();work("جارٍ فهرسة المنتجات والصور وإنشاء الجلسة"){
@@ -246,7 +272,7 @@ class ExcelActivity : ComponentActivity() {
             }
             if(ticket!=generation || sid!=id)return@launch
             val (s,all,visible)=snapshot.first;val p=snapshot.second;val original=snapshot.third
-            quick.removeAllViews();body.removeAllViews()
+            catalogBar.visibility=View.VISIBLE;quick.removeAllViews();body.removeAllViews()
             quick.setPadding(dp(8),dp(7),dp(8),dp(7));quick.setBackgroundColor(tint(R.color.white))
             section("صور المنتجات")
             val summary=text("${s.sheetName} • إجمالي ${all.size}")
@@ -262,6 +288,7 @@ class ExcelActivity : ComponentActivity() {
             body.addView(label(p.name.ifBlank{"اسم غير متاح"},21f,true))
             text("صف ${p.row} • ${visible.indexOfFirst{it.row==p.row}+1}/${visible.size} • ${status(p)}")
             if(p.code.isNotBlank())text("الباركود: ${p.code}")
+            if(p.altCode.isNotBlank())text("الكود الداخلي: ${p.altCode}")
             val pair=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.HORIZONTAL;layoutDirection=View.LAYOUT_DIRECTION_RTL}
             body.addView(pair)
             imagePanel(pair,"الصورة الأصلية",original)
@@ -270,8 +297,7 @@ class ExcelActivity : ComponentActivity() {
             if(p.candidate!=null)text("قارن الصورتين، ثم اضغط «حفظ Excel» لاعتماد الجديدة.")
             else if(p.approved!=null)text("الصورة معتمدة في الجلسة. «حفظ Excel» يكتب نسخة جديدة من الملف.")
             if(original==null&&p.original!=null)text("تعذرت معاينة الأصلية؛ تبقى محفوظة في المصدر.")
-            buttons("من المعرض" to {chooseImage(p,false)}, "من الملفات" to {chooseImage(p,true)}, "تصوير" to {capture(false)})
-            button("مسح الباركود بالكاميرا"){capture(true)}
+            buttons("من المعرض" to {chooseImage(p,false)}, "من الملفات" to {chooseImage(p,true)}, "تصوير" to {requestProductPhoto()})
             if(pendingExport!=null)button("استكمال حفظ نسخة Excel"){launchExportPicker()}
             fun quickButton(title:String,primary:Boolean=false,run:()->Unit){
                 quick.addView(actionView(title,primary,run),LinearLayout.LayoutParams(0,-2,if(primary)1.6f else 1f).apply{setMargins(dp(2),0,dp(2),0)})
@@ -311,9 +337,6 @@ class ExcelActivity : ComponentActivity() {
         }catch(e:Exception){error(e)}}
     }
     private fun sessionTools(s:SessionStore.Session,all:List<SessionStore.Product>){
-        val search=EditText(this@ExcelActivity).apply{hint="اسم الصنف أو الباركود";setText(query);maxLines=1}
-        body.addView(search)
-        buttons("بحث محلي" to {query=search.text.toString();showProduct()},"مسح الباركود بالكاميرا" to {capture(true)})
         buttons("تصفية المنتجات" to {filters(all.map{it.group}.distinct())},"انتقال إلى صف" to {
             val input=EditText(this@ExcelActivity).apply{inputType=2}
             AlertDialog.Builder(this@ExcelActivity).setTitle("رقم الصف الأصلي").setView(input).setPositiveButton("انتقال"){_,_->
@@ -382,34 +405,92 @@ class ExcelActivity : ComponentActivity() {
             searchResult.launch(i.putExtra("excelToken",token).putExtra("excelSession",p.session))
         }
     }
-    private fun capture(scan:Boolean){val id=sid?:return;val target=row;work("تجهيز الكاميرا"){
-        val token=if(scan)null else withContext(Dispatchers.IO){store.newRequest(id,target)}
+    private fun requestProductPhoto(){
+        if(ContextCompat.checkSelfPermission(this,android.Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)captureProduct()
+        else productCameraPermission.launch(android.Manifest.permission.CAMERA)
+    }
+    private fun captureProduct(){val id=sid?:return;val target=row;work("تجهيز الكاميرا"){
+        val token=withContext(Dispatchers.IO){store.newRequest(id,target)}
         val path=File(store.root,"$id/capture_${System.nanoTime()}.jpg")
-        prefs.edit().putString("cameraPath",path.path).putString("cameraToken",token).putBoolean("scan",scan).commit()
+        prefs.edit().putString("cameraPath",path.path).putString("cameraToken",token).commit()
         camera.launch(uri(path))
     }}
-    private suspend fun resolveBarcode(file:File){
+    private fun openCatalogProduct(id:String,product:SessionStore.Product){
+        if(sid!=id)return
+        row=product.row;query="";filter="ALL";group="";showProduct()
+    }
+    private fun catalogRow(p:SessionStore.Product)=buildString {
+        append(p.name.ifBlank{"صنف بلا اسم"}).append(" • صف ").append(p.row)
+        if(p.code.isNotBlank())append("\nباركود: ").append(p.code)
+        if(p.altCode.isNotBlank())append("   كود: ").append(p.altCode)
+    }
+    private fun showCatalogSearch(lastText:String="",lastMode:CatalogSearch.Mode=CatalogSearch.Mode.ALL){
         val id=sid?:return
-        val (code,matches)=withContext(Dispatchers.IO){
-            val bitmap=decode(file,3000)?:error("تعذرت قراءة لقطة الكاميرا.")
-            val result=try{BarcodeReader.decode(bitmap)}finally{bitmap.recycle()}
-                ?:error("لم يُقرأ الباركود. قرّب الكاميرا وثبّتها حتى يظهر الباركود بوضوح، ثم أعد التصوير.")
+        val modes=CatalogSearch.Mode.entries
+        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(dp(20),dp(8),dp(20),dp(8))}
+        box.addView(label("البحث في جميع أصناف الجلسة، دون إنترنت."))
+        val mode=Spinner(this).apply{
+            contentDescription="طريقة البحث في Excel"
+            adapter=ArrayAdapter(this@ExcelActivity,android.R.layout.simple_spinner_dropdown_item,modes.map{it.title})
+            setSelection(lastMode.ordinal)
+        };box.addView(mode)
+        val input=EditText(this).apply{hint="اسم الصنف أو جزء منه، كود أو باركود";setSingleLine(true);setText(lastText);imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH}
+        box.addView(input)
+        val dialog=AlertDialog.Builder(this).setTitle("بحث عن منتج في Excel").setView(box)
+            .setPositiveButton("بحث",null).setNegativeButton("إلغاء",null).create()
+        fun submit(){
+            val searchText=input.text.toString()
+            if(CatalogSearch.normalize(searchText).isBlank()){input.error="اكتب ما تريد البحث عنه";return}
+            val selected=modes[mode.selectedItemPosition.coerceAtLeast(0)]
+            dialog.dismiss()
+            work("البحث في ملف Excel"){
+                val hits=withContext(Dispatchers.IO){CatalogSearch.find(store.list(id),searchText,selected)}
+                if(sid!=id)return@work
+                when(hits.total){
+                    0->AlertDialog.Builder(this@ExcelActivity).setTitle("لا توجد نتائج في Excel")
+                        .setMessage("جرّب كلمة من الاسم أو غيّر طريقة البحث.")
+                        .setPositiveButton("تعديل البحث"){_,_->showCatalogSearch(searchText,selected)}.setNegativeButton("إغلاق",null).show()
+                    else->AlertDialog.Builder(this@ExcelActivity)
+                        .setTitle(if(hits.total>hits.visible.size)"أول ${hits.visible.size} من ${hits.total} نتيجة" else "نتائج Excel (${hits.total})")
+                        .setItems(hits.visible.map(::catalogRow).toTypedArray()){_,i->openCatalogProduct(id,hits.visible[i])}
+                        .setNeutralButton("تعديل البحث"){_,_->showCatalogSearch(searchText,selected)}
+                        .setNegativeButton("إغلاق",null).show()
+                }
+            }
+        }
+        dialog.setOnShowListener{
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{submit()}
+        }
+        input.setOnEditorActionListener{_,action,_->
+            if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){submit();true}else false
+        }
+        dialog.show()
+    }
+    private suspend fun resolveBarcode(value:String,mlFormat:Int){
+        val id=sid?:return
+        val format=when(mlFormat){
+            Barcode.FORMAT_EAN_13->BarcodeFormat.EAN_13
+            Barcode.FORMAT_EAN_8->BarcodeFormat.EAN_8
+            Barcode.FORMAT_UPC_A->BarcodeFormat.UPC_A
+            Barcode.FORMAT_UPC_E->BarcodeFormat.UPC_E
+            else->BarcodeFormat.CODE_128
+        }
+        val result=Result(value,null,null,format)
+        val matches=withContext(Dispatchers.IO){
             val rows=store.list(id)
-            val exact=rows.filter{it.code.trim()==result.text.trim()||it.altCode.trim()==result.text.trim()}
-            val matches=exact.ifEmpty{rows.filter{BarcodeReader.matchesCode(result,it.code)||BarcodeReader.matchesCode(result,it.altCode)}}
-            result.text to matches
+            val code=CatalogSearch.normalize(value)
+            val exact=rows.filter{CatalogSearch.normalize(it.code)==code||CatalogSearch.normalize(it.altCode)==code}
+            exact.ifEmpty{rows.filter{BarcodeReader.matchesCode(result,it.code)||BarcodeReader.matchesCode(result,it.altCode)}}
         }
-        fun open(product:SessionStore.Product){
-            if(sid!=id)return
-            row=product.row;query="";filter="ALL";group="";showProduct()
-        }
+        if(sid!=id)return
         when(matches.size){
             0->AlertDialog.Builder(this@ExcelActivity).setTitle("تمت قراءة الباركود")
-                .setMessage("$code\nهذا الباركود غير موجود في جلسة Excel الحالية.")
-                .setPositiveButton("حسنًا",null).show()
-            1->open(matches.single())
+                .setMessage("$value\nالباركود غير موجود في ملف Excel الحالي.")
+                .setPositiveButton("بحث في Excel"){_,_->showCatalogSearch(value,CatalogSearch.Mode.ALL)}
+                .setNegativeButton("إغلاق",null).show()
+            1->openCatalogProduct(id,matches.single())
             else->AlertDialog.Builder(this@ExcelActivity).setTitle("الباركود موجود في عدة صفوف")
-                .setItems(matches.map{"صف ${it.row} • ${it.name}"}.toTypedArray()){_,i->open(matches[i])}
+                .setItems(matches.map(::catalogRow).toTypedArray()){_,i->openCatalogProduct(id,matches[i])}
                 .setNegativeButton("إلغاء",null).show()
         }
     }

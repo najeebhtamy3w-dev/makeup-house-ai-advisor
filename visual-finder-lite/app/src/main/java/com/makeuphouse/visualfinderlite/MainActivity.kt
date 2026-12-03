@@ -41,7 +41,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var btnManual: Button
     private var shownPath: String? = null
 
-    // System camera app via intent: no CAMERA permission needed, best native quality.
+    private val productCameraPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){ allowed->
+        if(allowed)capture() else Toast.makeText(this,"لم يُسمح بتصوير المنتج. يمكنك اختيار صورة من المعرض.",Toast.LENGTH_LONG).show()
+    }
+
+    // Retain full-resolution product photography separately from the live scanner.
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         vm.onCaptureResult(ok)
     }
@@ -109,6 +113,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun capture() {
+        if(androidx.core.content.ContextCompat.checkSelfPermission(this,android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+            productCameraPermission.launch(android.Manifest.permission.CAMERA);return
+        }
         val probe = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
         if (probe.resolveActivity(packageManager) == null) { vm.noCamera(); return }
         try { takePicture.launch(vm.newCaptureUri()) } catch (e: ActivityNotFoundException) { vm.onCaptureResult(false); vm.noCamera() }

@@ -23,7 +23,7 @@ android {
         applicationId = "com.makeuphouse.visualfinderlite"
         minSdk = 29
         targetSdk = 36
-        versionCode = 6
+        versionCode = 7
         versionName = "2.0.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,8 +46,8 @@ android {
         create("fieldDebug") {
             initWith(getByName("debug"))
             val isolatedFix = providers.gradleProperty("vfl.standaloneFix").orNull == "true"
-            applicationIdSuffix = if (isolatedFix) ".v2debug.fix2" else ".v2debug"
-            manifestPlaceholders["vflFieldLabel"] = if (isolatedFix) "الباحث البصري • Fix 2" else "الباحث البصري V2 — تجربة"
+            applicationIdSuffix = if (isolatedFix) ".v2debug.fix3" else ".v2debug"
+            manifestPlaceholders["vflFieldLabel"] = if (isolatedFix) "الباحث البصري • Fix 3" else "الباحث البصري V2 — تجربة"
             versionNameSuffix = "-FIELD-DEBUG"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")
@@ -90,6 +90,11 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     implementation("com.google.zxing:core:3.5.3")
+    val cameraX = "1.5.3"
+    implementation("androidx.camera:camera-camera2:$cameraX")
+    implementation("androidx.camera:camera-lifecycle:$cameraX")
+    implementation("androidx.camera:camera-view:$cameraX")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
     implementation("androidx.activity:activity-ktx:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
