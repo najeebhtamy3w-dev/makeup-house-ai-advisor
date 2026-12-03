@@ -35,14 +35,14 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
         if(oldVersion<4)db.execSQL("ALTER TABLE products ADD COLUMN reference_photo TEXT")
     }
     data class Session(val id:String,val name:String,val source:File,val hash:String,val sheet:Int,val sheetName:String,val header:Int,val photo:Int,val added:Boolean,val current:Int)
-    data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?,val altCode:String="",val referencePhoto:String?=null)
+    data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?,val altCode:String="",val referencePhoto:String?=null,val imageState:String="UNKNOWN")
     data class ImageInfo(val file:File,val width:Int,val height:Int,val mime:String,val hash:String) {
         val extension get() = when(mime) { "image/png"->"png";"image/webp"->"webp";else->"jpg" }
     }
     private fun Cursor.s(name:String):String = getString(getColumnIndexOrThrow(name)).orEmpty()
     private fun Cursor.ns(name:String):String? = getString(getColumnIndexOrThrow(name))
     private fun Cursor.i(name:String) = getInt(getColumnIndexOrThrow(name))
-    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"),c.s("alt_code"),c.ns("reference_photo"))
+    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"),c.s("alt_code"),c.ns("reference_photo"),c.s("image_state"))
     private fun session(c:Cursor)=Session(c.s("id"),c.s("name"),File(c.s("source")),c.s("hash"),c.i("sheet"),c.s("sheet_name"),c.i("header"),c.i("photo"),c.i("added")==1,c.i("current_row"))
     fun sessions():List<Session> = readableDatabase.rawQuery("SELECT * FROM sessions ORDER BY created DESC",null).use { c->buildList { while(c.moveToNext())add(session(c)) } }
     fun session(id:String):Session = readableDatabase.rawQuery("SELECT * FROM sessions WHERE id=?",arrayOf(id)).use { check(it.moveToFirst());session(it) }

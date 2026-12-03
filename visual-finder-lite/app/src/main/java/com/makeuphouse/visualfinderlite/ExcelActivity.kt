@@ -437,8 +437,8 @@ class ExcelActivity : ComponentActivity() {
                 require(source==null||!com.makeuphouse.visualfinderlite.excel.DocumentIdentity.same(source,dest)){"اختر ملفًا جديدًا؛ لا يمكن استبدال المصدر"}
                 val file=File(path)
                 contentResolver.openOutputStream(dest,"wt")!!.use{out->file.inputStream().use{it.copyTo(out)}}
-                val check=File(cacheDir,"report_check.xlsx")
-                try{contentResolver.openInputStream(dest)!!.use{input->check.outputStream().use{input.copyTo(it)}};check(XlsxPackage.sha256(check)==XlsxPackage.sha256(file))}finally{check.delete()}
+                val checkFile=File(cacheDir,"report_check.xlsx")
+                try{contentResolver.openInputStream(dest)!!.use{input->checkFile.outputStream().use{input.copyTo(it)}};check(XlsxPackage.sha256(checkFile)==XlsxPackage.sha256(file))}finally{checkFile.delete()}
             }
             prefs.edit().remove("reportPath").apply();message("تم حفظ التقرير المستقل والتحقق منه")
         }
@@ -449,14 +449,14 @@ class ExcelActivity : ComponentActivity() {
             val all=withContext(Dispatchers.IO){store.list(id)}
             val stats=com.makeuphouse.visualfinderlite.excel.WorkReport.counts(all)
             val titles=stats.map{ "${it.title}: ${it.count}" }.toTypedArray()
-            AlertDialog.Builder(this@ExcelActivity).setTitle("التقارير • ${stats.first().count} منتج")
+            AlertDialog.Builder(this@ExcelActivity).setTitle("التقارير • ${all.size} منتج • ${if(all.isEmpty())0 else all.count{it.approved!=null}*100/all.size}% مكتمل")
                 .setItems(titles){_,i->
                     val entry=stats[i];val rows=with(com.makeuphouse.visualfinderlite.excel.WorkReport){select(all,entry.key)}
                     AlertDialog.Builder(this@ExcelActivity).setTitle(entry.title)
                         .setItems(arrayOf("مراجعة المنتجات","تصدير تقرير Excel مستقل")){_,action->
                             if(action==0){filter=entry.key;query="";group="";row=0;showProduct()}
                             else work("إنشاء تقرير مستقل"){
-                                val file=withContext(Dispatchers.IO){File(store.root,"$id/report.xlsx").also{com.makeuphouse.visualfinderlite.excel.WorkReport.write(it,rows)}}
+                                val file=withContext(Dispatchers.IO){runInterruptible{File(store.root,"$id/report.xlsx").also{com.makeuphouse.visualfinderlite.excel.WorkReport.write(it,rows)}}}
                                 prefs.edit().putString("reportPath",file.path).commit();saveReport.launch("تقرير_${entry.title}_${System.currentTimeMillis()}.xlsx")
                             }
                         }.setNegativeButton("إغلاق",null).show()

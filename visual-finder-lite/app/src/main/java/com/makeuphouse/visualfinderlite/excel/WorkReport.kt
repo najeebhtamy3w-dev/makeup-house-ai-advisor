@@ -15,7 +15,7 @@ object WorkReport {
         "DEFERRED"->p.status=="DEFERRED"
         "NOT_FOUND"->p.status=="NOT_FOUND"
         "UNPROCESSED"->p.status=="UNPROCESSED"
-        "MISSING"->p.original==null&&p.approved==null
+        "MISSING"->(p.original==null||p.imageState=="INVALID")&&p.approved==null
         else->true
     }}
     fun counts(rows:List<SessionStore.Product>)=listOf("ALL" to "إجمالي المنتجات","DONE" to "الصور المعتمدة","ADDED" to "الصور المضافة","REPLACED" to "الصور المستبدلة","DEFERRED" to "المنتجات المؤجلة","NOT_FOUND" to "لم أعثر على صورة","UNPROCESSED" to "غير المعالجة","MISSING" to "لا تزال بدون صور").map{Count(it.first,it.second,select(rows,it.first).size)}

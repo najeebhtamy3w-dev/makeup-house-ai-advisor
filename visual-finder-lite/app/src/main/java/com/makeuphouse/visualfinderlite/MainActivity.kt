@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
         }
 
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = confirmExit()
+            override fun handleOnBackPressed() { finish() }
         })
         preview = findViewById(R.id.preview)
         previewEmpty = findViewById(R.id.previewEmpty)

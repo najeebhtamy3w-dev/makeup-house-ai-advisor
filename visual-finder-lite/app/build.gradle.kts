@@ -49,7 +49,7 @@ android {
         create("fieldDebug") {
             initWith(getByName("debug"))
             val isolatedFix = s22FieldApk
-            applicationIdSuffix = if (isolatedFix) ".v2debug.fix5" else ".v2debug"
+            applicationIdSuffix = if (isolatedFix) ".v21debug" else ".v2debug"
             manifestPlaceholders["vflFieldLabel"] = if (isolatedFix) "الباحث البصري • V2.1" else "الباحث البصري V2 — تجربة"
             versionNameSuffix = "-FIELD-DEBUG"
             signingConfig = signingConfigs.getByName("debug")
