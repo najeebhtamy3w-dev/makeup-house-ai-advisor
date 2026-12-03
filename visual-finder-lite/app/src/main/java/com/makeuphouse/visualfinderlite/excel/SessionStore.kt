@@ -13,7 +13,7 @@ import java.io.FileOutputStream
 import java.util.UUID
 
 /** All methods are blocking and must be called on IO. Files become durable BEFORE DB references commit. */
-class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 3) {
+class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 4) {
     val root = File(context.filesDir, "excel_sessions").apply { mkdirs() }
     override fun onConfigure(db:SQLiteDatabase){db.execSQL("PRAGMA synchronous=FULL")}
     private fun syncDirectory(dir:File){
@@ -21,7 +21,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL,source TEXT NOT NULL,hash TEXT NOT NULL,sheet INTEGER NOT NULL,sheet_name TEXT NOT NULL,header INTEGER NOT NULL,photo INTEGER NOT NULL,added INTEGER NOT NULL,current_row INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL)")
-        db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,alt_code TEXT NOT NULL DEFAULT '',grp TEXT NOT NULL,original TEXT,image_state TEXT NOT NULL DEFAULT 'UNKNOWN',status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
+        db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,alt_code TEXT NOT NULL DEFAULT '',grp TEXT NOT NULL,original TEXT,reference_photo TEXT,image_state TEXT NOT NULL DEFAULT 'UNKNOWN',status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
         db.execSQL("CREATE INDEX product_name ON products(session,name)")
         db.execSQL("CREATE INDEX product_code ON products(session,code)")
         db.execSQL("CREATE INDEX product_alt_code ON products(session,alt_code)")
@@ -32,16 +32,17 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if(oldVersion<2)db.execSQL("ALTER TABLE products ADD COLUMN image_state TEXT NOT NULL DEFAULT 'UNKNOWN'")
         if(oldVersion<3){db.execSQL("ALTER TABLE products ADD COLUMN alt_code TEXT NOT NULL DEFAULT ''");db.execSQL("CREATE INDEX product_alt_code ON products(session,alt_code)")}
+        if(oldVersion<4)db.execSQL("ALTER TABLE products ADD COLUMN reference_photo TEXT")
     }
     data class Session(val id:String,val name:String,val source:File,val hash:String,val sheet:Int,val sheetName:String,val header:Int,val photo:Int,val added:Boolean,val current:Int)
-    data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?,val altCode:String="")
+    data class Product(val session:String,val row:Int,val name:String,val code:String,val group:String,val original:String?,val status:String,val candidate:String?,val candidateSource:String?,val approved:String?,val approvedSource:String?,val altCode:String="",val referencePhoto:String?=null)
     data class ImageInfo(val file:File,val width:Int,val height:Int,val mime:String,val hash:String) {
         val extension get() = when(mime) { "image/png"->"png";"image/webp"->"webp";else->"jpg" }
     }
     private fun Cursor.s(name:String):String = getString(getColumnIndexOrThrow(name)).orEmpty()
     private fun Cursor.ns(name:String):String? = getString(getColumnIndexOrThrow(name))
     private fun Cursor.i(name:String) = getInt(getColumnIndexOrThrow(name))
-    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"),c.s("alt_code"))
+    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"),c.s("alt_code"),c.ns("reference_photo"))
     private fun session(c:Cursor)=Session(c.s("id"),c.s("name"),File(c.s("source")),c.s("hash"),c.i("sheet"),c.s("sheet_name"),c.i("header"),c.i("photo"),c.i("added")==1,c.i("current_row"))
     fun sessions():List<Session> = readableDatabase.rawQuery("SELECT * FROM sessions ORDER BY created DESC",null).use { c->buildList { while(c.moveToNext())add(session(c)) } }
     fun session(id:String):Session = readableDatabase.rawQuery("SELECT * FROM sessions WHERE id=?",arrayOf(id)).use { check(it.moveToFirst());session(it) }
@@ -96,7 +97,10 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
         return token
     }
     fun target(token:String):Pair<String,Int> = readableDatabase.rawQuery("SELECT session,row FROM requests WHERE token=?",arrayOf(token)).use { check(it.moveToFirst()) { "طلب الصورة غير موجود" };it.s("session") to it.i("row") }
-    fun receive(token:String,uri:Uri,source:String):ImageInfo {
+    fun receive(token:String,uri:Uri,source:String):ImageInfo=receivePhoto(token,uri,source,false)
+    fun receiveReference(token:String,uri:Uri):ImageInfo=receivePhoto(token,uri,"الكاميرا",true)
+
+    private fun receivePhoto(token:String,uri:Uri,source:String,asReference:Boolean):ImageInfo {
         val target=target(token);val dir=File(root,target.first)
         val temp=File(dir,"${UUID.randomUUID()}.part")
         var compatible=temp
@@ -109,7 +113,11 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             syncDirectory(dir)
             writableDatabase.beginTransaction()
             try {
-                writableDatabase.execSQL("UPDATE products SET candidate=?,candidate_source=?,stamp=? WHERE session=? AND row=?",arrayOf(dest.absolutePath,source,System.currentTimeMillis(),target.first,target.second))
+                if(asReference){
+                    writableDatabase.execSQL("UPDATE products SET reference_photo=? WHERE session=? AND row=?",arrayOf(dest.absolutePath,target.first,target.second))
+                }else{
+                    writableDatabase.execSQL("UPDATE products SET candidate=?,candidate_source=?,stamp=? WHERE session=? AND row=?",arrayOf(dest.absolutePath,source,System.currentTimeMillis(),target.first,target.second))
+                }
                 writableDatabase.delete("requests","token=?",arrayOf(token));writableDatabase.setTransactionSuccessful()
             }finally{writableDatabase.endTransaction()}
             return info.copy(file=dest)

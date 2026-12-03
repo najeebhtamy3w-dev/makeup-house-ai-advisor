@@ -86,9 +86,9 @@ class ExcelActivity : ComponentActivity() {
     private val camera=registerForActivityResult(ActivityResultContracts.TakePicture()){ ok->
         val path=prefs.getString("cameraPath",null);val token=prefs.getString("cameraToken",null)
         prefs.edit().remove("cameraPath").remove("cameraToken").remove("scan").apply()
-        if(ok&&path!=null&&token!=null)work("حفظ الصورة المرشحة"){
+        if(ok&&path!=null&&token!=null)work("حفظ لقطة الكاميرا كمرجع للصورة الأصلية"){
             val file=File(path)
-            try{withContext(Dispatchers.IO){store.receive(token,uri(file),"الكاميرا")};showProduct()}
+            try{withContext(Dispatchers.IO){store.receiveReference(token,uri(file))};showProduct()}
             finally{file.delete()}
         }else path?.let{File(it).delete()}
     }
@@ -268,7 +268,8 @@ class ExcelActivity : ComponentActivity() {
                 if(current!=null)store.position(id,current.row)
                 val original=current?.let{runCatching{store.original(it)?.also{f->SessionStore.inspect(f)}}.getOrNull()}
                 if(current?.original!=null)store.originalValidity(id,current.row,original!=null)
-                Triple(Triple(s,all,visible),current,original)
+                val cameraReference=current?.referencePhoto?.let(::File)?.takeIf{it.isFile&&it.length()>0}
+                Triple(Triple(s,all,visible),current,cameraReference?:original)
             }
             if(ticket!=generation || sid!=id)return@launch
             val (s,all,visible)=snapshot.first;val p=snapshot.second;val original=snapshot.third
@@ -294,6 +295,7 @@ class ExcelActivity : ComponentActivity() {
             imagePanel(pair,"الصورة الأصلية",original)
             val selected=p.candidate?:p.approved
             imagePanel(pair,if(p.approved!=null&&p.candidate==null)"الصورة المعتمدة" else "الصورة الجديدة",selected?.let(::File))
+            if(p.referencePhoto!=null&&original?.absolutePath==p.referencePhoto)text("الصورة الأصلية المعروضة: مرجع من الكاميرا. ملف Excel الأصلي لا يتغير.")
             if(p.candidate!=null)text("قارن الصورتين، ثم اضغط «حفظ Excel» لاعتماد الجديدة.")
             else if(p.approved!=null)text("الصورة معتمدة في الجلسة. «حفظ Excel» يكتب نسخة جديدة من الملف.")
             if(original==null&&p.original!=null)text("تعذرت معاينة الأصلية؛ تبقى محفوظة في المصدر.")
@@ -502,5 +504,5 @@ class ExcelActivity : ComponentActivity() {
     }
     private fun launchExportPicker(){saveFile.launch("منتجات_صور_محسنة_${System.currentTimeMillis()}.xlsx")}
     private fun uri(file:File)=FileProvider.getUriForFile(this@ExcelActivity,"$packageName.files",file)
-    private fun status(p:SessionStore.Product)=when{p.candidate!=null->"بانتظار الاعتماد";p.approved!=null->if(p.original==null)"صورة مضافة — مكتمل"else "صورة مستبدلة — مكتمل";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم يعثر على صورة";p.original!=null->"غير معالج — يحتوي على صورة أصلية";else->"غير معالج — بدون صورة"}
+    private fun status(p:SessionStore.Product)=when{p.candidate!=null->"بانتظار الاعتماد";p.approved!=null->if(p.original==null)"صورة مضافة — مكتمل"else "صورة مستبدلة — مكتمل";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم يعثر على صورة";p.original!=null->"غير معالج — يحتوي على صورة أصلية";p.referencePhoto!=null->"مرجع الكاميرا محفوظ";else->"غير معالج — بدون صورة"}
 }

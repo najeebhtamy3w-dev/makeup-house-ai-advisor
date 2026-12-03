@@ -31,6 +31,7 @@ class CandidateImageRuntimeTest {
     }
     @Test fun galleryAndWebsiteWebpFillTheCorrectRowsAndExportAsJpegOrPng(){
         val workbook=File(app.cacheDir,"candidate-fixture.xlsx")
+        val camera=File(app.cacheDir,"camera-reference.jpg")
         val web=File(File(app.filesDir,"excel_downloads").apply{mkdirs()},"candidate-test.image")
         val resolver=app.contentResolver
         val galleryBytes=image(Color.GREEN,Bitmap.CompressFormat.WEBP_LOSSLESS)
@@ -60,6 +61,15 @@ class CandidateImageRuntimeTest {
                     val downloaded=store.receive(store.newRequest(session.id,3),received.uri,"website")
                     assertEquals(downloaded.file.path,store.get(session.id,3).candidate)
                     assertNotEquals(selected.hash,downloaded.hash)
+                    camera.writeBytes(image(Color.RED,Bitmap.CompressFormat.JPEG))
+                    val reference=store.receiveReference(store.newRequest(session.id,3),Uri.fromFile(camera))
+                    val sameRow=store.get(session.id,3)
+                    assertEquals(reference.file.path,sameRow.referencePhoto)
+                    assertEquals(downloaded.file.path,sameRow.candidate)
+                    assertNull(sameRow.original)
+                    assertNull(store.get(session.id,2).referencePhoto)
+                    val photoOnly=store.receiveReference(store.newRequest(session.id,4),Uri.fromFile(camera))
+                    assertEquals(photoOnly.file.path,store.get(session.id,4).referencePhoto)
                     assertNull(store.get(session.id,4).candidate)
                     store.approve(session.id,2);store.approve(session.id,3)
                     XlsxPackage(store.export(session.id)).use{out->
@@ -74,16 +84,21 @@ class CandidateImageRuntimeTest {
                         assertArrayEquals(downloaded.file.readBytes(),row3)
                         assertEquals(4328,table.products.size)
                     }
+                    SessionStore(app).use{reopened->
+                        val product=reopened.get(session.id,3)
+                        assertEquals(reference.file.path,product.referencePhoto)
+                        assertEquals(downloaded.file.path,product.approved)
+                    }
                     assertArrayEquals(galleryBytes,resolver.openInputStream(gallery)!!.use{it.readBytes()})
                     assertArrayEquals(websiteBytes,web.readBytes())
                     assertEquals(originalSha,XlsxPackage.sha256(workbook))
                     assertEquals(originalSha,XlsxPackage.sha256(input))
                 }finally{store.deleteSession(session.id)}
             }
-            android.util.Log.i("VFL_IMAGE_TEST","GALLERY_WEBP_WEBSITE_WEBP_EXCEL_EXPORT_PASS")
+            android.util.Log.i("VFL_IMAGE_TEST","GALLERY_WEBP_WEBSITE_WEBP_CAMERA_REFERENCE_EXCEL_EXPORT_PASS")
         }finally{
             resolver.delete(gallery,null,null)
-            workbook.delete();web.delete()
+            workbook.delete();web.delete();camera.delete()
         }
     }
     @Test fun compatiblePhotosAreNotRecompressedAndHtmlIsRejected(){
