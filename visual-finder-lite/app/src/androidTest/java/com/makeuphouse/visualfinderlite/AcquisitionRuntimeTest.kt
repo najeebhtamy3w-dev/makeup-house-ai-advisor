@@ -75,12 +75,25 @@ class AcquisitionRuntimeTest {
     val web=activity.findViewById<android.webkit.WebView>(R.id.web)
     web.loadDataWithBaseURL("https://www.google.com/","""<html><meta name="viewport" content="width=device-width"><body style="margin:0"><a href="https://www.google.com/imgres?imgurl=https%3A%2F%2Fwww.gstatic.com%2Fwebp%2Fgallery%2F1.png"><img alt="preview" width="200" height="180" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="></a></body></html>""","text/html","UTF-8",null)
    }
-   val web=device.wait(Until.findObject(By.res(app.packageName,"web")),15000);assertNotNull(web)
-   device.waitForIdle();val b=web!!.visibleBounds
-   device.swipe(b.left+70,b.top+80,b.left+70,b.top+80,150)
+   val ready=java.util.concurrent.atomic.AtomicBoolean(false)
+   await{
+    inst.runOnMainSync{activity.findViewById<android.webkit.WebView>(R.id.web).evaluateJavascript("document.images.length === 1 && document.readyState === 'complete'"){ready.set(it=="true")}}
+    ready.get()
+   }
+   val bounds=IntArray(4)
+   inst.runOnMainSync{
+    val web=activity.findViewById<android.webkit.WebView>(R.id.web);val location=IntArray(2);web.getLocationOnScreen(location)
+    bounds[0]=location[0];bounds[1]=location[1];bounds[2]=web.width;bounds[3]=web.height
+   }
+   assertTrue("Search WebView must be laid out",bounds[2]>0&&bounds[3]>0)
+   device.takeScreenshot(File(app.getExternalFilesDir(null),"google-context-fixture.png"))
+   device.swipe(bounds[0]+70,bounds[1]+80,bounds[0]+70,bounds[1]+80,150)
    val use=device.wait(Until.findObject(By.text("استخدام للصنف")),10000);assertNotNull("Contextual original image action",use);use!!.click()
    await{SessionStore(app).use{it.get(s.id,2).candidate!=null}}
    SessionStore(app).use{store->val p=store.get(s.id,2);val info=SessionStore.inspect(File(p.candidate!!));assertTrue("Must retrieve full image rather than 1px preview",info.width>100&&info.height>100);assertNull(p.approved);assertNull(store.get(s.id,3).candidate)}
+  }catch(e:Throwable){
+   device.dumpWindowHierarchy(File(app.getExternalFilesDir(null),"google-acquisition-failure.xml"))
+   device.takeScreenshot(File(app.getExternalFilesDir(null),"google-acquisition-failure.png"));throw e
   }finally{inst.runOnMainSync{if(!activity.isFinishing)activity.finish()};cleanup(s.id)}
  }
 }

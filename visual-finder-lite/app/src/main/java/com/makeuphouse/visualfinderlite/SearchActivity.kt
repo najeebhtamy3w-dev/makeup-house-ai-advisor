@@ -66,8 +66,6 @@ class SearchActivity : ComponentActivity() {
     private lateinit var errorBox: View
     private lateinit var pageProgress: ProgressBar
     private var downloadingImage = false
-    private var touchX=0f
-    private var touchY=0f
     private var pendingImage: Uri? = null       // manual mode: image to auto-attach once
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var lensPhone: Button
@@ -118,7 +116,6 @@ class SearchActivity : ComponentActivity() {
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
         web.setDownloadListener(Downloads())
-        web.setOnTouchListener{_,event->if(event.actionMasked==android.view.MotionEvent.ACTION_DOWN){touchX=event.x;touchY=event.y};false}
         web.setOnLongClickListener { onLongPress() }
 
         findViewById<Button>(R.id.navBack).setOnClickListener { goBack() }
@@ -313,24 +310,21 @@ class SearchActivity : ComponentActivity() {
     private fun onLongPress(): Boolean {
         val hit=web.hitTestResult
         if(com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.isGooglePage(web.url.orEmpty())){
-            val x=(touchX/web.width.coerceAtLeast(1)).coerceIn(0f,1f)
-            val y=(touchY/web.height.coerceAtLeast(1)).coerceIn(0f,1f)
-            web.evaluateJavascript(com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.contextScript(x,y)){raw->
-                runCatching{
-                    val encoded=org.json.JSONTokener(raw).nextValue() as? String?:return@runCatching
-                    val data=org.json.JSONObject(encoded)
-                    val links=mutableListOf(data.optString("src"),hit.extra.orEmpty())
-                    val list=data.optJSONArray("links")
-                    if(list!=null)for(i in 0 until list.length())links.add(list.optString(i))
-                    val original=com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.original(links)
-                    if(original!=null)download(original)
-                    else {
-                        AlertDialog.Builder(this).setTitle("الصورة الأصلية غير متاحة من هذه النتيجة")
-                            .setMessage("افتح معاينة النتيجة ثم اضغط مطوّلًا على الصورة الكبيرة، أو شارك الصورة من تطبيق Google إلى الباحث البصري. المعاينة الحالية قد تكون مصغّرة.")
-                            .setPositiveButton("إغلاق",null).show()
-                    }
-                }.onFailure{Toast.makeText(this,"تعذر تحديد الصورة؛ افتح معاينتها ثم أعد المحاولة",Toast.LENGTH_LONG).show()}
+            var handled=false
+            fun selected(src:String?,href:String?){
+                if(handled||isFinishing||isDestroyed)return
+                handled=true
+                val image=com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.original(listOf(src.orEmpty(),href.orEmpty(),hit.extra.orEmpty()))
+                if(image!=null)download(image)
+                else AlertDialog.Builder(this).setTitle("الصورة الأصلية غير متاحة من هذه النتيجة")
+                    .setMessage("افتح معاينة النتيجة ثم اضغط مطوّلًا على الصورة الكبيرة، أو شارك الصورة من تطبيق Google إلى الباحث البصري. لن تُستبدل الصورة الأصلية بصورة مصغّرة تلقائيًا.")
+                    .setPositiveButton("إغلاق",null).show()
             }
+            val callback=Handler(Looper.getMainLooper()){message->
+                selected(message.data.getString("src")?:hit.extra?.takeIf{hit.type==WebView.HitTestResult.IMAGE_TYPE},message.data.getString("url"));true
+            }
+            web.requestFocusNodeHref(callback.obtainMessage())
+            callback.postDelayed({selected(hit.extra?.takeIf{hit.type==WebView.HitTestResult.IMAGE_TYPE},hit.extra)},900L)
             return true
         }
         when(hit.type){

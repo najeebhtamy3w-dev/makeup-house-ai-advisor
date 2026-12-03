@@ -25,14 +25,4 @@ object GoogleImageChoice {
             !isGooglePage(it)&&!host.endsWith("gstatic.com")&&!host.endsWith("googleusercontent.com")
         }
     }
-    fun contextScript(x:Float,y:Float):String = """(function(){
-        var node=document.elementFromPoint(window.innerWidth*$x,window.innerHeight*$y);
-        var img=node && (node.tagName==='IMG'?node:node.querySelector('img'));
-        var links=[];
-        for(var n=node,i=0;n&&i<8;n=n.parentElement,i++){
-            if(n.tagName==='A'&&n.href)links.push(n.href);
-            ['data-iurl','data-ou'].forEach(function(k){var v=n.getAttribute(k);if(v)links.push(v);});
-        }
-        return JSON.stringify({src:img?(img.currentSrc||img.src):'',links:links});
-    })()""".trimIndent()
 }
