@@ -1,3 +1,7 @@
+## V2.1 Debug Fix1 — targeted image acquisition (V3.2)
+
+The new-image button opens Photo Picker. Google image selection prefers original URLs and can receive user-shared images/links through Android sharing; manual approval remains mandatory. Yandex and workbook/session/report/export engines are unchanged. Live Google validation is blocked by reCAPTCHA in this environment; see [Arabic Fix1 report](docs/V3.2-ACQUISITION-REPORT-AR.md) for actual test evidence and side-by-side installation details.
+
 ## V2.1 targeted refinement
 
 Excel-first home, unified Google/Yandex search, original-right/candidate-left image tools, local approval with explicit export, and reviewable status reports. Provider adapters and the surgical XLSX engine remain the FIX5 implementations.
