@@ -33,7 +33,8 @@ def run(p,name,photo=9,added=False,replacements=((2,'new'),(3,'second'))):
     dest=out/f'{name}.xlsx';before=sha(p)
     args=['java','-Xmx512m','-cp',str(classes),'PackageHarness',str(p),str(dest),str(photo),str(added).lower()]
     for row,image in replacements:args += [str(row),str(out/f'{image}.png')]
-    t=time.monotonic();r=subprocess.run(args,check=True,capture_output=True,text=True);elapsed=time.monotonic()-t
+    rss=out/f'{name}_rss_kb.txt'
+    t=time.monotonic();r=subprocess.run(['/usr/bin/time','-f','%M','-o',str(rss)]+args,check=True,capture_output=True,text=True);elapsed=time.monotonic()-t
     a,b=load_workbook(p),load_workbook(dest)
     assert a.sheetnames==b.sheetnames
     expected=cells(a);actual=cells(b)
@@ -53,7 +54,7 @@ def run(p,name,photo=9,added=False,replacements=((2,'new'),(3,'second'))):
     if a.worksheets[0]._images:
         old=[im for im in pictures if im.anchor._from.row==3][0]
         assert hashlib.sha256(old._data()).hexdigest()==sha(out/'old.png'),'Untouched image changed'
-    reports.append({'case':name,'PASS':True,'seconds':elapsed,'source_sha256':before,'output_sha256':sha(dest),'production':r.stdout.strip(),'image_count':len(pictures)})
+    reports.append({'case':name,'PASS':True,'seconds':elapsed,'host_peak_rss_kb':int(rss.read_text().strip()),'source_bytes':p.stat().st_size,'output_bytes':dest.stat().st_size,'source_sha256':before,'output_sha256':sha(dest),'production':r.stdout.strip(),'image_count':len(pictures)})
 
 p=fixture('mixed');run(p,'mixed_result')
 run(fixture('missing',photos=False),'missing_result')

@@ -101,7 +101,18 @@ class ExcelActivity : ComponentActivity() {
             button("العودة إلى الرئيسية"){finish()}
             button("استيراد Excel"){importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
             if(sessions.isEmpty())text("لا توجد جلسات محفوظة")
-            sessions.forEach{s->button("${s.name} — ${s.sheetName} • صف ${s.current}"){sid=s.id;row=s.current;query="";filter="ALL";group="";prefs.edit().putString("lastSession",s.id).apply();showProduct()}}
+            sessions.forEach{s->
+                button("${s.name} — ${s.sheetName} • صف ${s.current}"){sid=s.id;row=s.current;query="";filter="ALL";group="";prefs.edit().putString("lastSession",s.id).apply();showProduct()}
+                button("إدارة جلسة ${s.name}"){work("قراءة مساحة الجلسة"){
+                    val size=withContext(Dispatchers.IO){store.sessionBytes(s.id)}
+                    AlertDialog.Builder(this@ExcelActivity).setTitle(s.name).setMessage("مساحة التخزين: ${size/1024/1024} MB. الحذف يمس النسخة الداخلية والتقدم فقط؛ الملف المستورد خارج التطبيق لا يتغير.")
+                        .setPositiveButton("إغلاق",null).setNegativeButton("حذف الجلسة"){_,_->
+                            AlertDialog.Builder(this@ExcelActivity).setMessage("تأكيد حذف الجلسة وصورها وتقدمها نهائيًا؟ صدّر العمل أولًا إن احتجت الاحتفاظ به.")
+                                .setPositiveButton("حذف"){_,_->work("حذف الجلسة المحددة"){withContext(Dispatchers.IO){store.deleteSession(s.id)};showSessions()}}
+                                .setNegativeButton("إلغاء",null).show()
+                        }.show()
+                }}
+            }
         }catch(e:Exception){error(e)}}
     }
     private fun import(uri:Uri){work("نسخ ملف المصدر وفحصه؛ قد تستغرق الملفات الكبيرة وقتًا"){
@@ -158,6 +169,8 @@ class ExcelActivity : ComponentActivity() {
             val (s,all,visible)=snapshot.first;val p=snapshot.second;val original=snapshot.third
             body.removeAllViews();text("${s.name}\n${s.sheetName} • إجمالي ${all.size}")
             val done=all.count{it.approved!=null};text("معتمد $done • ${if(all.isEmpty())0 else done*100/all.size}% • مؤجل ${all.count{it.status=="DEFERRED"}}\nصور أصلية ${all.count{it.original!=null}} • بدون صور ${all.count{it.original==null}} • أضيفت ${all.count{it.approved!=null&&it.original==null}} • استبدلت ${all.count{it.approved!=null&&it.original!=null}} • غير معالج ${all.count{it.status=="UNPROCESSED"}}\nالحفظ التلقائي: محفوظ محليًا")
+            val pendingExport=prefs.getString("exportPath",null)?.let(::File)?.takeIf{it.exists()&&it.parentFile?.name==id}
+            if(pendingExport!=null)button("استكمال نسخ التصدير السابق"){saveFile.launch("منتجات_صور_محسنة_${System.currentTimeMillis()}.xlsx")}
             button("الرئيسية"){finish()};button("جلسات العمل"){sid=null;showSessions()}
             val search=EditText(this@ExcelActivity).apply{hint="بحث محلي بالاسم أو الكود / الباركود";setText(query)};body.addView(search)
             button("بحث محلي"){query=search.text.toString();showProduct()};button("مسح الباركود بالكاميرا"){capture(true)}
@@ -202,7 +215,7 @@ class ExcelActivity : ComponentActivity() {
         lifecycleScope.launch{val bitmap=withContext(Dispatchers.IO){decode(file,800)};if(view.parent!=null)view.setImageBitmap(bitmap)}
         view.setOnClickListener{val zoom=ImageView(this@ExcelActivity).apply{adjustViewBounds=true};lifecycleScope.launch{zoom.setImageBitmap(withContext(Dispatchers.IO){decode(file,2048)})};AlertDialog.Builder(this@ExcelActivity).setTitle(label).setView(zoom).setPositiveButton("إغلاق",null).show()}
     }
-    private fun decode(f:File,size:Int):android.graphics.Bitmap?{val b=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(f.path,b);val o=BitmapFactory.Options();while(maxOf(b.outWidth,b.outHeight)/o.inSampleSize>size)o.inSampleSize*=2;return BitmapFactory.decodeFile(f.path,o)}
+    private fun decode(f:File,size:Int):android.graphics.Bitmap?{val b=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(f.path,b);val o=BitmapFactory.Options().apply{inSampleSize=1};while(maxOf(b.outWidth,b.outHeight)/o.inSampleSize>size)o.inSampleSize*=2;return BitmapFactory.decodeFile(f.path,o)}
     private fun move(list:List<SessionStore.Product>,delta:Int){val index=list.indexOfFirst{it.row==row};val next=list.getOrNull(index+delta);if(next!=null){row=next.row;showProduct()}else{message("نهاية القائمة الحالية");showProduct()}}
     private fun approve(next:Boolean){val id=sid?:return;val target=row;work("التحقق والحفظ الدائم"){
         val duplicates=withContext(Dispatchers.IO){store.imageDuplicates(store.get(id,target))}
@@ -240,7 +253,7 @@ class ExcelActivity : ComponentActivity() {
     private fun scanBarcode(f:File):String{val bitmap=decode(f,2400)?:error("تعذر قراءة الصورة");try{val pixels=IntArray(bitmap.width*bitmap.height);bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height);val source=RGBLuminanceSource(bitmap.width,bitmap.height,pixels);return MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source)),mapOf(DecodeHintType.TRY_HARDER to true)).text}finally{bitmap.recycle()}}
     private fun export(){val id=sid?:return;work("تجهيز التصدير وفحص الخلايا والصور والمصدر"){
         val out=withContext(Dispatchers.IO){runInterruptible{store.export(id)}}
-        prefs.edit().putString("exportPath",out.path).commit();saveFile.launch("منتجات_صور_محسنة.xlsx")
+        prefs.edit().putString("exportPath",out.path).commit();saveFile.launch("منتجات_صور_محسنة_${System.currentTimeMillis()}.xlsx")
     }}
     private fun uri(file:File)=FileProvider.getUriForFile(this@ExcelActivity,"$packageName.files",file)
     private fun status(p:SessionStore.Product)=when{p.candidate!=null->"بانتظار الاعتماد";p.approved!=null->if(p.original==null)"صورة مضافة — مكتمل"else "صورة مستبدلة — مكتمل";p.status=="DEFERRED"->"مؤجل";p.status=="NOT_FOUND"->"لم يعثر على صورة";p.original!=null->"غير معالج — يحتوي على صورة أصلية";else->"غير معالج — بدون صورة"}

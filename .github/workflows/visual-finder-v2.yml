@@ -4,6 +4,9 @@ on:
     branches: [development/visual-finder-lite-v2-excel-workflow]
     paths: ['visual-finder-lite/**', '.github/workflows/visual-finder-v2.yml']
   workflow_dispatch:
+concurrency:
+  group: vfl-v2-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -22,10 +25,17 @@ jobs:
       - run: python -m pip install openpyxl pillow
       - name: Real OOXML integrity and 6000 row tests
         run: python visual-finder-lite/tools/v2/verify_xlsx.py
-      - name: Original Android tests, lint, internal compilation
+      - name: Compile Android sources
         if: ${{ !cancelled() }}
         working-directory: visual-finder-lite
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+        run: ./gradlew compileDebugKotlin --stacktrace
+      - name: Original and Excel Android tests
+        timeout-minutes: 12
+        working-directory: visual-finder-lite
+        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Lint and internal verification package
+        working-directory: visual-finder-lite
+        run: ./gradlew lintDebug assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:

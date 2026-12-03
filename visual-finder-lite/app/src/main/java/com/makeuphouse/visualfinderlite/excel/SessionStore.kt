@@ -32,9 +32,10 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
     data class ImageInfo(val file:File,val width:Int,val height:Int,val mime:String,val hash:String) {
         val extension get() = when(mime) { "image/png"->"png";"image/webp"->"webp";else->"jpg" }
     }
-    private fun Cursor.s(name:String) = getString(getColumnIndexOrThrow(name))
+    private fun Cursor.s(name:String):String = getString(getColumnIndexOrThrow(name)).orEmpty()
+    private fun Cursor.ns(name:String):String? = getString(getColumnIndexOrThrow(name))
     private fun Cursor.i(name:String) = getInt(getColumnIndexOrThrow(name))
-    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.s("original"),c.s("status"),c.s("candidate"),c.s("candidate_source"),c.s("approved"),c.s("approved_source"))
+    private fun product(c:Cursor)=Product(c.s("session"),c.i("row"),c.s("name"),c.s("code"),c.s("grp"),c.ns("original"),c.s("status"),c.ns("candidate"),c.ns("candidate_source"),c.ns("approved"),c.ns("approved_source"))
     private fun session(c:Cursor)=Session(c.s("id"),c.s("name"),File(c.s("source")),c.s("hash"),c.i("sheet"),c.s("sheet_name"),c.i("header"),c.i("photo"),c.i("added")==1,c.i("current_row"))
     fun sessions():List<Session> = readableDatabase.rawQuery("SELECT * FROM sessions ORDER BY created DESC",null).use { c->buildList { while(c.moveToNext())add(session(c)) } }
     fun session(id:String):Session = readableDatabase.rawQuery("SELECT * FROM sessions WHERE id=?",arrayOf(id)).use { check(it.moveToFirst());session(it) }
@@ -119,7 +120,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
         try {
             writableDatabase.rawQuery("SELECT * FROM history WHERE session=? AND row=? ORDER BY id DESC LIMIT 1",arrayOf(id,row.toString())).use { c->
                 if(c.moveToFirst()){
-                    writableDatabase.execSQL("UPDATE products SET approved=?,approved_source=?,status=? WHERE session=? AND row=?",arrayOf(c.s("approved"),c.s("source"),c.s("status"),id,row))
+                    writableDatabase.execSQL("UPDATE products SET approved=?,approved_source=?,status=? WHERE session=? AND row=?",arrayOf(c.ns("approved"),c.ns("source"),c.s("status"),id,row))
                     writableDatabase.delete("history","id=?",arrayOf(c.s("id")))
                 }else writableDatabase.execSQL("UPDATE products SET candidate=NULL,candidate_source=NULL WHERE session=? AND row=?",arrayOf(id,row))
             };writableDatabase.setTransactionSuccessful()
@@ -145,6 +146,16 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             val out=File(dir,"export_${System.currentTimeMillis()}.xlsx");check(stage.renameTo(out));return out
         }finally{stage.delete()}
     }
+    fun deleteSession(id:String){
+        session(id)
+        writableDatabase.beginTransaction()
+        try {
+            for(table in listOf("requests","history","products"))writableDatabase.delete(table,"session=?",arrayOf(id))
+            writableDatabase.delete("sessions","id=?",arrayOf(id));writableDatabase.setTransactionSuccessful()
+        }finally{writableDatabase.endTransaction()}
+        check(File(root,id).deleteRecursively()){"حُذفت الجلسة من الفهرس لكن تعذر تنظيف بعض الملفات المحلية"}
+    }
+    fun sessionBytes(id:String):Long=File(root,id).walkTopDown().filter{it.isFile}.sumOf{it.length()}
     fun duplicateCount(p:Product):Int = if(p.code.isBlank())0 else readableDatabase.rawQuery("SELECT COUNT(*) FROM products WHERE session=? AND code=?",arrayOf(p.session,p.code)).use { it.moveToFirst();it.getInt(0) }
     fun imageDuplicates(p:Product):Int = readableDatabase.rawQuery("SELECT COUNT(*) FROM products WHERE session=? AND row<>? AND (approved=? OR candidate=?)",arrayOf(p.session,p.row.toString(),p.candidate.orEmpty(),p.candidate.orEmpty())).use { it.moveToFirst();it.getInt(0) }
     companion object {
@@ -155,7 +166,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true };BitmapFactory.decodeFile(file.path,bounds)
             require(bounds.outWidth>0 && bounds.outHeight>0 && bounds.outWidth.toLong()*bounds.outHeight<=100_000_000L){"أبعاد الصورة تالفة أو تتجاوز 100 ميجابكسل"}
             require(bounds.outMimeType in setOf("image/jpeg","image/png","image/webp")){"صيغة الصورة غير مدعومة للتضمين؛ اختر JPEG أو PNG أو WebP"}
-            val opts=BitmapFactory.Options();while(maxOf(bounds.outWidth,bounds.outHeight)/opts.inSampleSize>512)opts.inSampleSize*=2
+            val opts=BitmapFactory.Options().apply{inSampleSize=1};while(maxOf(bounds.outWidth,bounds.outHeight)/opts.inSampleSize>512)opts.inSampleSize*=2
             val bitmap=BitmapFactory.decodeFile(file.path,opts)?:error("تعذر فك ترميز الصورة");bitmap.recycle()
             return ImageInfo(file,bounds.outWidth,bounds.outHeight,bounds.outMimeType,XlsxPackage.sha256(file))
         }
