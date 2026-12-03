@@ -2,7 +2,7 @@ name: Visual Finder import runtime gate
 on:
   push:
     branches: [development/visual-finder-lite-v2-excel-workflow]
-    paths: ['visual-finder-lite/app/build.gradle.kts', 'visual-finder-lite/app/src/main/**', 'visual-finder-lite/app/src/androidTest/**', 'visual-finder-lite/evidence/generate_live_barcode_fixture.py', '.github/workflows/visual-finder-import-runtime.yml']
+    paths: ['visual-finder-lite/app/build.gradle.kts', 'visual-finder-lite/settings.gradle.kts', 'visual-finder-lite/app/src/main/**', 'visual-finder-lite/app/src/androidTest/**', 'visual-finder-lite/evidence/generate_live_barcode_fixture.py', '.github/workflows/visual-finder-import-runtime.yml']
 permissions:
   contents: read
 jobs:
@@ -60,6 +60,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee ../fix3-delivery/signature.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > ../fix3-delivery/badging.txt
           grep -q "package: name='com.makeuphouse.visualfinderlite.v2debug.fix3' versionCode='7'" ../fix3-delivery/badging.txt
+          grep -qx "native-code: 'arm64-v8a'" ../fix3-delivery/badging.txt
           (cd ../fix3-delivery && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:

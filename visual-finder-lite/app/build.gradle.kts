@@ -14,6 +14,8 @@ val signingProps = Properties().apply {
 fun sp(key: String, env: String): String? = signingProps.getProperty(key) ?: System.getenv(env)
 val engStoreFile = sp("storeFile", "VFL_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
 
+val s22FieldApk = providers.gradleProperty("vfl.standaloneFix").orNull == "true"
+
 android {
     namespace = "com.makeuphouse.visualfinderlite"
     compileSdk = 36
@@ -25,6 +27,7 @@ android {
         targetSdk = 36
         versionCode = 7
         versionName = "2.0.0-dev"
+        if (s22FieldApk) ndk.abiFilters.add("arm64-v8a")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -45,7 +48,7 @@ android {
         }
         create("fieldDebug") {
             initWith(getByName("debug"))
-            val isolatedFix = providers.gradleProperty("vfl.standaloneFix").orNull == "true"
+            val isolatedFix = s22FieldApk
             applicationIdSuffix = if (isolatedFix) ".v2debug.fix3" else ".v2debug"
             manifestPlaceholders["vflFieldLabel"] = if (isolatedFix) "الباحث البصري • Fix 3" else "الباحث البصري V2 — تجربة"
             versionNameSuffix = "-FIELD-DEBUG"
