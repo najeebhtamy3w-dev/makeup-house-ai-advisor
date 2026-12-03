@@ -76,14 +76,29 @@ public final class XlsxPackage implements Closeable {
         try(InputStream in=zip.getInputStream(e)){return bounded(in,MAX_PART);}
     }
     private Document xml(String p)throws Exception{return parse(read(p));}
-    public static Document parse(byte[] b)throws Exception{
+    public static Document parse(byte[] b)throws Exception{return parse(b,DocumentBuilderFactory.newInstance());}
+    /** Android Harmony does not implement Xerces feature URIs. The encoding/DTD gate and
+     * rejecting resolver enforce security even when those optional feature switches are absent. */
+    public static Document parse(byte[] b,DocumentBuilderFactory f)throws Exception{
         if(b.length>MAX_PART)throw new IOException("XML too large");
-        DocumentBuilderFactory f=DocumentBuilderFactory.newInstance();f.setNamespaceAware(true);
-        f.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
-        f.setFeature("http://xml.org/sax/features/external-general-entities",false);
-        f.setFeature("http://xml.org/sax/features/external-parameter-entities",false);
-        f.setXIncludeAware(false);f.setExpandEntityReferences(false);
-        return f.newDocumentBuilder().parse(new ByteArrayInputStream(b));
+        java.nio.charset.Charset charset=StandardCharsets.UTF_8;
+        if(b.length>=2){int a=b[0]&255,c=b[1]&255;
+            if((a==255&&c==254)||(a==60&&c==0))charset=StandardCharsets.UTF_16LE;
+            else if((a==254&&c==255)||(a==0&&c==60))charset=StandardCharsets.UTF_16BE;
+        }
+        String text=charset.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+            .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(b)).toString();
+        if(text.startsWith("\uFEFF"))text=text.substring(1);
+        java.util.regex.Matcher encoding=java.util.regex.Pattern.compile("(?is)^\\s*<\\?xml\\s+[^?]*encoding\\s*=\\s*['\"]([^'\"]+)").matcher(text);
+        if(encoding.find()&&!Arrays.asList("UTF-8","UTF8","UTF-16","UTF-16LE","UTF-16BE").contains(encoding.group(1).toUpperCase(Locale.ROOT)))throw new IOException("Unsupported XML encoding");
+        if(java.util.regex.Pattern.compile("<!\\s*(DOCTYPE|ENTITY)",java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text).find())throw new IOException("DOCTYPE/entities are forbidden");
+        f.setNamespaceAware(true);f.setValidating(false);f.setExpandEntityReferences(false);
+        try{f.setXIncludeAware(false);}catch(UnsupportedOperationException ignored){}
+        String[] features={"http://apache.org/xml/features/disallow-doctype-decl","http://xml.org/sax/features/external-general-entities","http://xml.org/sax/features/external-parameter-entities"};
+        for(int i=0;i<features.length;i++)try{f.setFeature(features[i],i==0);}catch(ParserConfigurationException ignored){}
+        DocumentBuilder builder=f.newDocumentBuilder();
+        builder.setEntityResolver((publicId,systemId)->{throw new org.xml.sax.SAXException("External XML resolution forbidden");});
+        return builder.parse(new org.xml.sax.InputSource(new StringReader(text)));
     }
     private static String textRuns(Element e){StringBuilder s=new StringBuilder();for(Element t:elements(e,"t"))s.append(t.getTextContent());return s.toString();}
     public static List<Element> elements(Node n,String local){

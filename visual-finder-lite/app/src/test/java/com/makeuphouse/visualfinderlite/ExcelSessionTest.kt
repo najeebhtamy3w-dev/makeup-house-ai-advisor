@@ -132,6 +132,14 @@ class ExcelSessionTest {
         }
     }
 
+    @Test fun androidHarmonyParserAcceptsSafeXmlAndRejectsUtf16Doctype(){
+        val factory=Class.forName("org.apache.harmony.xml.parsers.DocumentBuilderFactoryImpl").getDeclaredConstructor().newInstance() as javax.xml.parsers.DocumentBuilderFactory
+        val safe="<worksheet xmlns=\"${XlsxPackage.SS}\"><sheetData/></worksheet>"
+        assertEquals("worksheet",XlsxPackage.parse(safe.toByteArray(),factory).documentElement.localName)
+        val unsafe="<?xml version=\"1.0\" encoding=\"UTF-16\"?><!DOCTYPE x [<!ENTITY bad SYSTEM \"file:///etc/passwd\">]><x>&bad;</x>"
+        assertThrows(java.io.IOException::class.java){XlsxPackage.parse(unsafe.toByteArray(Charsets.UTF_16),factory)}
+    }
+
     @Test fun exportDestinationCannotAliasOriginalSafDocument(){
         val a=Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2Fsource.xlsx")
         val b=Uri.parse("content://com.android.externalstorage.documents/tree/primary%3ADownload/document/primary%3ADownload%2Fsource.xlsx")
