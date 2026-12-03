@@ -42,6 +42,14 @@ android {
         debug {
             if (engStoreFile != null) signingConfig = signingConfigs.getByName("engineering")
         }
+        create("fieldDebug") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".v2debug"
+            versionNameSuffix = "-FIELD-DEBUG"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+            buildConfigField("String", "SOURCE_COMMIT", "\"${System.getenv("GITHUB_SHA") ?: "local-unverified"}\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
