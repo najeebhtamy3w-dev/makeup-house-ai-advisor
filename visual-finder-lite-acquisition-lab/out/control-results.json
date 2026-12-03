@@ -1,0 +1,320 @@
+[
+  {
+    "case": "unavailable 403",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "reason": "unavailable",
+          "kind": "injected control 403"
+        }
+      ]
+    }
+  },
+  {
+    "case": "unavailable 404",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "reason": "unavailable",
+          "kind": "injected control 404"
+        }
+      ]
+    }
+  },
+  {
+    "case": "unavailable 410",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "reason": "unavailable",
+          "kind": "injected control 410"
+        }
+      ]
+    }
+  },
+  {
+    "case": "unavailable timeout",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "reason": "unavailable",
+          "kind": "injected control timeout"
+        }
+      ]
+    }
+  },
+  {
+    "case": "no candidate / genuine existing full",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": []
+    }
+  },
+  {
+    "case": "HTML served with image URL",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "binding": "same-provider-photo-revision",
+          "reason": "unreadable-image",
+          "kind": "UnidentifiedImageError"
+        }
+      ]
+    }
+  },
+  {
+    "case": "byte cap",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "binding": "same-provider-photo-revision",
+          "reason": "unreadable-image",
+          "kind": "ValueError"
+        }
+      ]
+    }
+  },
+  {
+    "case": "identical bytes with different URL",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "binding": "same-provider-photo-revision",
+          "selected_size": [
+            150,
+            200
+          ],
+          "candidate_size": [
+            150,
+            200
+          ],
+          "reason": "already-good-or-no-size-gain"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thumbnail merely enlarged",
+    "passed": true,
+    "evidence": {
+      "selected": null,
+      "decision": "keep-selected",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "binding": "same-provider-photo-revision",
+          "selected_size": [
+            150,
+            200
+          ],
+          "candidate_size": [
+            300,
+            400
+          ],
+          "global_delta": 0.0011343585792928934,
+          "tile_max": 0.005274713505059481,
+          "luma_corr": 0.9999474883079529,
+          "chroma_delta": 0.0005653486587107182,
+          "detail": {
+            "edge_signal": 0.005885629449039698,
+            "flat_noise": 0.00019785508629865944,
+            "edge_ratio": 1.042154172191009,
+            "upsample_edge_mad": 0.0,
+            "passed": false
+          },
+          "reason": "detail-not-proven"
+        }
+      ]
+    }
+  },
+  {
+    "case": "different real product 4602006352921 vs 4602006352952",
+    "passed": true,
+    "evidence": {
+      "selected_size": [
+        71,
+        200
+      ],
+      "candidate_size": [
+        296,
+        840
+      ],
+      "global_delta": 0.05583267658948898,
+      "tile_max": 0.25134292244911194,
+      "luma_corr": 0.9620329737663269,
+      "chroma_delta": 0.012843014672398567,
+      "reason": "match-not-proven",
+      "preview_color_distance": 0.04377297684550285
+    }
+  },
+  {
+    "case": "different real product 4602006352921 vs 4602006352884",
+    "passed": true,
+    "evidence": {
+      "selected_size": [
+        71,
+        200
+      ],
+      "candidate_size": [
+        300,
+        840
+      ],
+      "global_delta": 0.07470695674419403,
+      "tile_max": 0.24722222983837128,
+      "luma_corr": 0.965883195400238,
+      "chroma_delta": 0.022097967565059662,
+      "reason": "match-not-proven",
+      "preview_color_distance": 0.07179202884435654
+    }
+  },
+  {
+    "case": "different real product 4602006352884 vs 4602006352952",
+    "passed": true,
+    "evidence": {
+      "selected_size": [
+        143,
+        400
+      ],
+      "candidate_size": [
+        296,
+        840
+      ],
+      "global_delta": 0.11511405557394028,
+      "tile_max": 0.38419631123542786,
+      "luma_corr": 0.9548905491828918,
+      "chroma_delta": 0.029217278584837914,
+      "reason": "match-not-proven",
+      "preview_color_distance": 0.11010518670082092
+    }
+  },
+  {
+    "case": "different real product 0818253701380 vs 3227013985071",
+    "passed": true,
+    "evidence": {
+      "selected_size": [
+        301,
+        400
+      ],
+      "candidate_size": [
+        896,
+        1190
+      ],
+      "global_delta": 0.22321227192878723,
+      "tile_max": 0.7580524682998657,
+      "luma_corr": 0.25117412209510803,
+      "chroma_delta": 0.057075243443250656,
+      "reason": "match-not-proven",
+      "preview_color_distance": 0.20902138948440552
+    }
+  },
+  {
+    "case": "different real product 4005900546272 vs 5201143734776",
+    "passed": true,
+    "evidence": {
+      "selected_size": [
+        200,
+        197
+      ],
+      "candidate_size": [
+        1786,
+        1762
+      ],
+      "global_delta": 0.26617231965065,
+      "tile_max": 0.6336040496826172,
+      "luma_corr": -0.13401000201702118,
+      "chroma_delta": 0.10080485790967941,
+      "reason": "match-not-proven",
+      "preview_color_distance": 0.23872292041778564
+    }
+  },
+  {
+    "case": "picture/srcset stays bound",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "case": "lazy same-element source",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "case": "ignore unbound OG JSON-LD and unrelated gallery images",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "case": "reject unrelated host, non-HTTPS, local URLs",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "case": "no original claims for unmatched provider revision",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "case": "HTML control can select a legitimate original unchanged",
+    "passed": true,
+    "evidence": {
+      "selected": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+      "decision": "upgrade",
+      "attempts": [
+        {
+          "url": "https://images.openbeautyfacts.org/images/products/506/048/979/4208/front_en.7.full.jpg",
+          "binding": "same-html-image-element",
+          "selected_size": [
+            150,
+            200
+          ],
+          "candidate_size": [
+            2250,
+            3000
+          ],
+          "global_delta": 0.00813068076968193,
+          "tile_max": 0.03168913722038269,
+          "luma_corr": 0.9984627962112427,
+          "chroma_delta": 0.00491404440253973,
+          "detail": {
+            "edge_signal": 0.07687773555517197,
+            "flat_noise": 0.004159231670200825,
+            "edge_ratio": 1.6710554617766413,
+            "upsample_edge_mad": 0.0801510140299797,
+            "passed": true
+          },
+          "reason": "upgrade",
+          "transfer": "original-unmodified-bytes"
+        }
+      ]
+    }
+  }
+]

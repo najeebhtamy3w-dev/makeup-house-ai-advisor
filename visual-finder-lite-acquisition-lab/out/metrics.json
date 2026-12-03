@@ -1,0 +1,43 @@
+{
+  "planned": 40,
+  "baseline_accessible": 36,
+  "upgrades": 27,
+  "higher_resolution_variants_accessible": 32,
+  "already_full": 4,
+  "byte_identical_selected_fallback": 9,
+  "all_cases_rate": 0.675,
+  "available_rate": 0.84375,
+  "extra_wall_p50_ms": 6344.9,
+  "extra_wall_p95_ms": 12259.09,
+  "worker_cpu_p50_ms": 148.25,
+  "worker_cpu_p95_ms": 364.02,
+  "additional_successful_response_bytes_p50": 251631.5,
+  "additional_successful_response_bytes_p95": 663500.35,
+  "output_size_multiple_p50": 15.72,
+  "output_size_multiple_p95": 102.2,
+  "output_long_edge_p50": 1497.0,
+  "baseline_long_edge_p50_of_upgrades": 200.0,
+  "process_peak_rss_KiB_parallel": 292184,
+  "group_counts": {
+    "skin": {
+      "total": 8,
+      "upgraded": 6
+    },
+    "hair": {
+      "total": 8,
+      "upgraded": 3
+    },
+    "makeup": {
+      "total": 8,
+      "upgraded": 7
+    },
+    "fragrance": {
+      "total": 8,
+      "upgraded": 5
+    },
+    "care": {
+      "total": 8,
+      "upgraded": 6
+    }
+  }
+}

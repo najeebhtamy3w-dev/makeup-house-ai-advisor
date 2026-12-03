@@ -1,0 +1,18 @@
+{
+  "deadlines_ms": {
+    "1500": 0,
+    "3000": 0,
+    "5000": 0,
+    "8000": 23,
+    "12000": 27
+  },
+  "n_control_pass": 20,
+  "near_looking_different_pairs": 5,
+  "kept_hashes_verified": 9,
+  "baseline_host_scope": "public Open Beauty Facts variants, not physical phone WebView",
+  "live_provider_observations": {
+    "google": "Images blocked by reCAPTCHA before results. No bypass.",
+    "yandex": "Images result grid appeared with source links, then SmartCaptcha before validating the open/download route. No bypass."
+  },
+  "verdict": "quality signal only; not ready to merge due to measured latency and lack of live end-to-end proof"
+}
