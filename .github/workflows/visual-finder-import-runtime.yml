@@ -17,7 +17,8 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
-      - working-directory: visual-finder-lite
+      - id: compile_runtime
+        working-directory: visual-finder-lite
         run: ./gradlew assembleFieldDebug assembleFieldDebugAndroidTest --stacktrace
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -48,6 +49,8 @@ jobs:
             runtime-files/
             visual-finder-lite/app/build/reports/
       - name: Assemble and verify side-by-side Fix 3 APK
+        id: package_s22
+        if: ${{ !cancelled() && steps.compile_runtime.outcome == 'success' }}
         working-directory: visual-finder-lite
         shell: bash
         run: |
@@ -63,6 +66,7 @@ jobs:
           grep -qx "native-code: 'arm64-v8a'" ../fix3-delivery/badging.txt
           (cd ../fix3-delivery && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.package_s22.outcome == 'success' }}
         with:
           name: Visual-Finder-Lite-V2-Debug-Fix3
           path: fix3-delivery/

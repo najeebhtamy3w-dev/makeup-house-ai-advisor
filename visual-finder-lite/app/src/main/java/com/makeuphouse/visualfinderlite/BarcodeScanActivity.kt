@@ -44,6 +44,7 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import com.google.zxing.BarcodeFormat
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -277,6 +278,49 @@ class BarcodeScanActivity : ComponentActivity() {
     }
 
     private var lastFrame = 0L // Accessed only on the single analysis worker.
+    private var analysisFrames = 0
+
+    private fun readLuma(frame:ImageProxy):com.google.zxing.Result? {
+        val plane=frame.planes.firstOrNull()?:return null
+        val width=frame.width; val height=frame.height
+        val buffer=plane.buffer.duplicate()
+        val start=buffer.position()
+        val last=start+(height-1)*plane.rowStride+(width-1)*plane.pixelStride
+        if(last>=buffer.limit())return null
+        val pixels=ByteArray(width*height)
+        for(y in 0 until height){
+            val begin=start+y*plane.rowStride
+            if(plane.pixelStride==1){
+                buffer.position(begin)
+                buffer.get(pixels,y*width,width)
+            }else for(x in 0 until width)pixels[y*width+x]=buffer.get(begin+x*plane.pixelStride)
+        }
+        return BarcodeReader.decodeLuma(pixels,width,height)
+    }
+
+    private fun complete(value:String,format:Int){
+        runOnUiThread {
+            if(!isFinishing&&ended.compareAndSet(false,true)){
+                setResult(RESULT_OK,Intent().putExtra(EXTRA_BARCODE,value).putExtra(EXTRA_FORMAT,format))
+                finish()
+            }
+        }
+    }
+
+    private fun mlFormat(format:BarcodeFormat):Int=when(format){
+        BarcodeFormat.EAN_13->Barcode.FORMAT_EAN_13
+        BarcodeFormat.EAN_8->Barcode.FORMAT_EAN_8
+        BarcodeFormat.UPC_A->Barcode.FORMAT_UPC_A
+        BarcodeFormat.UPC_E->Barcode.FORMAT_UPC_E
+        BarcodeFormat.CODE_128->Barcode.FORMAT_CODE_128
+        BarcodeFormat.CODE_39->Barcode.FORMAT_CODE_39
+        BarcodeFormat.CODE_93->Barcode.FORMAT_CODE_93
+        BarcodeFormat.ITF->Barcode.FORMAT_ITF
+        BarcodeFormat.CODABAR->Barcode.FORMAT_CODABAR
+        BarcodeFormat.QR_CODE->Barcode.FORMAT_QR_CODE
+        BarcodeFormat.DATA_MATRIX->Barcode.FORMAT_DATA_MATRIX
+        else->Barcode.FORMAT_UNKNOWN
+    }
     @OptIn(ExperimentalGetImage::class)
     private fun analyze(frame: ImageProxy, decoder: BarcodeScanner) {
         val now = SystemClock.elapsedRealtime()
@@ -285,6 +329,15 @@ class BarcodeScanActivity : ComponentActivity() {
             return
         }
         lastFrame = now
+        // Give the bundled model the common fast path; use fewer luminance-only passes as a second decoder.
+        if(++analysisFrames % 5==0){
+            val alternate=runCatching{readLuma(frame)}.getOrNull()
+            if(alternate!=null&&!alternate.text.isNullOrBlank()){
+                frame.close()
+                complete(alternate.text,mlFormat(alternate.barcodeFormat))
+                return
+            }
+        }
         val media = frame.image ?: run { frame.close(); return }
         val rotation = frame.imageInfo.rotationDegrees
         val width = if (rotation == 90 || rotation == 270) frame.height else frame.width
@@ -294,19 +347,14 @@ class BarcodeScanActivity : ComponentActivity() {
             decoder.process(image).addOnCompleteListener { done ->
                 try {
                     if (done.isSuccessful && !ended.get() && !isFinishing) {
-                        val hit = done.result.asSequence()
-                            .filter { !it.rawValue.isNullOrBlank() }
-                            .mapNotNull { barcode ->
-                                val box = barcode.boundingBox ?: return@mapNotNull null
-                                val dx = abs(box.exactCenterX() / width - .5f)
-                                val dy = abs(box.exactCenterY() / height - .5f)
-                                if (dx > .40f || dy > .23f) null else barcode to (dx * dx + dy * dy)
-                            }
-                            .minByOrNull { it.second }?.first
-                        if (hit != null && ended.compareAndSet(false, true)) {
-                            setResult(RESULT_OK, Intent().putExtra(EXTRA_BARCODE, hit.rawValue).putExtra(EXTRA_FORMAT, hit.format))
-                            finish()
-                        }
+                        val candidates=done.result.filter{!it.rawValue.isNullOrBlank()}
+                        val hit=candidates.singleOrNull()?:candidates.mapNotNull{barcode->
+                            val box=barcode.boundingBox?:return@mapNotNull null
+                            val dx=abs(box.exactCenterX()/width-.5f)
+                            val dy=abs(box.exactCenterY()/height-.5f)
+                            if(dx>.40f||dy>.23f)null else barcode to (dx*dx+dy*dy)
+                        }.minByOrNull{it.second}?.first
+                        hit?.rawValue?.let{complete(it,hit.format)}
                     }
                 } finally {
                     frame.close()

@@ -7,6 +7,7 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.LuminanceSource
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
+import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.Result
 import com.google.zxing.common.HybridBinarizer
@@ -36,6 +37,12 @@ internal object BarcodeReader {
         // The SDK's RGBLuminanceSource cannot rotate. Rotate the already converted luminances
         // instead of duplicating the full-resolution bitmap or allocating another ARGB buffer.
         return tryOrientations(QuarterTurn(source))
+    }
+
+    /** Fallback on sampled live Y frames when the primary model has not found a code. */
+    fun decodeLuma(pixels:ByteArray,width:Int,height:Int):Result? {
+        val source=PlanarYUVLuminanceSource(pixels,width,height,0,0,width,height,false)
+        return tryOrientations(source)?:tryOrientations(QuarterTurn(source))
     }
 
     private fun tryOrientations(source: LuminanceSource): Result? {
