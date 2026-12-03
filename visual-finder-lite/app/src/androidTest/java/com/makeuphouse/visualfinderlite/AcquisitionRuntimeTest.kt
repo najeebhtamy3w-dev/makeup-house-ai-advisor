@@ -73,7 +73,7 @@ class AcquisitionRuntimeTest {
   try{
    inst.runOnMainSync{
     val web=activity.findViewById<android.webkit.WebView>(R.id.web)
-    web.loadDataWithBaseURL("https://www.google.com/","""<html><meta name="viewport" content="width=device-width"><body style="margin:0"><a href="https://www.google.com/imgres?imgurl=https%3A%2F%2Fwww.gstatic.com%2Fwebp%2Fgallery%2F1.png"><img alt="preview" width="200" height="180" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="></a></body></html>""","text/html","UTF-8",null)
+    web.loadDataWithBaseURL("https://www.google.com/","""<html><meta name="viewport" content="width=device-width"><body style="margin:0"><a href="https://www.google.com/imgres?imgurl=https%3A%2F%2Fwww.gstatic.com%2Fwebp%2Fgallery%2F1.png"><img alt="preview" width="200" height="180" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC"></a></body></html>""","text/html","UTF-8","https://www.google.com/search?udm=2&q=controlled-fixture")
    }
    val ready=java.util.concurrent.atomic.AtomicBoolean(false)
    await{
@@ -82,7 +82,9 @@ class AcquisitionRuntimeTest {
    }
    val bounds=IntArray(4)
    inst.runOnMainSync{
-    val web=activity.findViewById<android.webkit.WebView>(R.id.web);val location=IntArray(2);web.getLocationOnScreen(location)
+    val web=activity.findViewById<android.webkit.WebView>(R.id.web)
+    assertTrue("Controlled fixture must exercise Google's branch, url=${web.url}",com.makeuphouse.visualfinderlite.lens.GoogleImageChoice.isGooglePage(web.url.orEmpty()))
+    val location=IntArray(2);web.getLocationOnScreen(location)
     bounds[0]=location[0];bounds[1]=location[1];bounds[2]=web.width;bounds[3]=web.height
    }
    assertTrue("Search WebView must be laid out",bounds[2]>0&&bounds[3]>0)
