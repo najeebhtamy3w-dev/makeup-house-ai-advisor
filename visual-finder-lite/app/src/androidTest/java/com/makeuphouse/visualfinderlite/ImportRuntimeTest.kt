@@ -12,7 +12,10 @@ class ImportRuntimeTest {
  private val inst=InstrumentationRegistry.getInstrumentation()
  private val device=UiDevice.getInstance(inst)
  private fun step(s:String){Log.i("VFL_IMPORT_TEST",s)}
- private fun click(s:String){assertTrue("Missing: $s",device.wait(Until.hasObject(By.text(s)),20000));device.findObject(By.text(s)).click();device.waitForIdle()}
+ private fun click(s:String){assertTrue("Missing: $s",device.wait(Until.hasObject(By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(s),java.util.regex.Pattern.CASE_INSENSITIVE or java.util.regex.Pattern.UNICODE_CASE))),20000));device.findObject(By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(s),java.util.regex.Pattern.CASE_INSENSITIVE or java.util.regex.Pattern.UNICODE_CASE))).click();device.waitForIdle()}
+ @org.junit.After fun captureState(){
+ val app=inst.targetContext;device.dumpWindowHierarchy(java.io.File(app.getExternalFilesDir(null),"runtime-state.xml"));device.takeScreenshot(java.io.File(app.getExternalFilesDir(null),"runtime-state.png"))
+ }
  @Test fun importThroughRealSafAndSheetDialogCreatesWorkspace(){
  val app=inst.targetContext;step("OPEN_APP");app.startActivity(Intent(app,ExcelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
  click("استيراد Excel");step("SAF_PICKER")
