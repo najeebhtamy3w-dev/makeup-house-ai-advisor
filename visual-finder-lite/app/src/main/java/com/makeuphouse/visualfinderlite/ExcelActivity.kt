@@ -296,6 +296,7 @@ class ExcelActivity : ComponentActivity() {
                 sessionTools(s,all);return@launch
             }
             row=p.row
+            if(prefs.getString("lastSession",null)!=id)prefs.edit().putString("lastSession",id).commit()
             body.addView(label(p.name.ifBlank{"اسم غير متاح"},21f,true))
             text("صف ${p.row} • ${visible.indexOfFirst{it.row==p.row}+1}/${visible.size} • ${status(p)}")
             if(p.code.isNotBlank())text("الباركود: ${p.code}")

@@ -55,6 +55,7 @@ class RefinementRuntimeTest {
         try{
             app.startActivity(Intent(app,ExcelActivity::class.java).putExtra("session",session.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             assertTrue(device.wait(Until.hasObject(By.text("الصورة الأصلية")),15000))
+            assertEquals("An opened report/session must become the resume target",session.id,app.getSharedPreferences("excel_ui",android.content.Context.MODE_PRIVATE).getString("lastSession",null))
             val original=device.findObject(By.text("الصورة الأصلية")).visibleBounds
             val candidate=device.findObject(By.text("الصورة الجديدة")).visibleBounds
             assertTrue("Original must be physically right",original.centerX()>candidate.centerX())
