@@ -23,7 +23,7 @@ android {
         applicationId = "com.makeuphouse.visualfinderlite"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = "2.0.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,7 +45,7 @@ android {
         }
         create("fieldDebug") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".v2debug"
+            applicationIdSuffix = if (providers.gradleProperty("vfl.standaloneFix").orNull == "true") ".v2debug.fix1" else ".v2debug"
             versionNameSuffix = "-FIELD-DEBUG"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")

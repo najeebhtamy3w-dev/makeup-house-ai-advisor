@@ -44,3 +44,22 @@ jobs:
             runtime-*.txt
             runtime-files/
             visual-finder-lite/app/build/reports/
+      - name: Assemble and verify side-by-side Fix 1 APK
+        working-directory: visual-finder-lite
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew -Pvfl.standaloneFix=true assembleFieldDebug --stacktrace
+          mkdir -p "../fix1-delivery"
+          src=$(find app/build/outputs/apk/fieldDebug -name '*.apk' -print -quit)
+          apk="../fix1-delivery/MAKEUP-HOUSE-VISUAL-FINDER-LITE-V2.0-DEBUG-FIX1.apk"
+          cp "$src" "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee ../fix1-delivery/signature.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > ../fix1-delivery/badging.txt
+          grep -q "package: name='com.makeuphouse.visualfinderlite.v2debug.fix1' versionCode='5'" ../fix1-delivery/badging.txt
+          (cd ../fix1-delivery && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Visual-Finder-Lite-V2-Debug-Fix1
+          path: fix1-delivery/
+          if-no-files-found: error

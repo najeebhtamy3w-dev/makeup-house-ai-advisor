@@ -124,18 +124,47 @@ class ExcelActivity : ComponentActivity() {
             }
         }catch(e:Exception){error(e)}}
     }
-    private fun import(uri:Uri){work("نسخ ملف المصدر وفحصه؛ قد تستغرق الملفات الكبيرة وقتًا"){
-        val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{if(it.moveToFirst())it.getString(0)else null}?:"products.xlsx"
-        val source=withContext(Dispatchers.IO){runInterruptible{store.copySource(uri)}}
-        prefs.edit().putString("sourceUri_${source.parentFile!!.name}",uri.toString()).commit()
-        val sheets=withContext(Dispatchers.IO){XlsxPackage(source).use{it.sheets.map{s->s.name}.toTypedArray()}}
-        fun select(index:Int){work("قراءة أعمدة ورقة المنتجات"){
-            val table=withContext(Dispatchers.IO){runInterruptible{XlsxPackage(source).use{it.table(index,0)}}}
-            mapColumns(source,name,table)
-        }}
-        // Dialog callbacks execute after this job has finished.
-        AlertDialog.Builder(this@ExcelActivity).setTitle("اختر ورقة المنتجات").setItems(sheets){_,i->select(i)}.setNegativeButton("إلغاء"){_,_->source.parentFile?.deleteRecursively()}.show()
+    private fun import(uri:Uri){work("جارٍ قراءة ملف Excel وفحص ورقة المنتجات"){
+        val (name,source,sheets)=withContext(Dispatchers.IO){
+            val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{if(it.moveToFirst())it.getString(0)else null}?: "products.xlsx"
+            val source=runInterruptible{store.copySource(uri)}
+            val sheets=XlsxPackage(source).use{it.sheets.toList()}
+            Triple(name,source,sheets)
+        }
+        prefs.edit().putString("sourceUri_${source.parentFile!!.name}",uri.toString()).apply()
+        if(sheets.size==1){
+            val table=readTable(source,sheets.single().index)
+            val nameCol=table.headers.entries.singleOrNull{XlsxPackage.isName(it.value)}?.key
+            val codeCol=table.headers.entries.singleOrNull{XlsxPackage.isCode(it.value)}?.key
+            val photoCol=table.headers.entries.singleOrNull{XlsxPackage.isPhoto(it.value)}?.key
+            val groupCol=table.headers.entries.singleOrNull{isGroupHeader(it.value)}?.key
+            if(table.products.isNotEmpty() && nameCol!=null && codeCol!=null && photoCol!=null){
+                saveImportedSession(source,name,table,nameCol,codeCol,groupCol?:-1,photoCol,false,-1)
+            }else mapColumns(source,name,table)
+        }else{
+            AlertDialog.Builder(this@ExcelActivity).setTitle("اختر ورقة المنتجات")
+                .setItems(sheets.map{it.name}.toTypedArray()){_,i->work("جارٍ قراءة أعمدة ورقة المنتجات"){
+                    mapColumns(source,name,readTable(source,sheets[i].index))
+                }}.setNegativeButton("إلغاء"){_,_->source.parentFile?.deleteRecursively()}.show()
+        }
     }}
+    private fun isGroupHeader(header:String)=XlsxPackage.normalize(header).let{it.contains("مجموعه")||it=="groupname"||it=="category"}
+    private suspend fun readTable(source:File,index:Int)=withContext(Dispatchers.IO){
+        runInterruptible{XlsxPackage(source).use{it.table(index,0)}}
+    }
+    private suspend fun saveImportedSession(source:File,name:String,table:XlsxPackage.Table,nameCol:Int,codeCol:Int,groupCol:Int,photoCol:Int,added:Boolean,altCol:Int){
+        val session=withContext(Dispatchers.IO){
+            val selectedPhoto=if(added){
+                val maxCell=table.products.maxOfOrNull{it.cells.keys.maxOrNull()?:0}?:0
+                val maxPicture=table.products.maxOfOrNull{it.pictures.maxOfOrNull{p->p.column}?:0}?:0
+                maxOf(table.headers.keys.maxOrNull()?:0,maxCell,maxPicture)+1
+            }else photoCol
+            store.create(source,name,table,nameCol,codeCol,groupCol,selectedPhoto,added,altCol)
+        }
+        sid=session.id;row=session.current;query="";filter="ALL";group=""
+        prefs.edit().putString("lastSession",session.id).apply()
+        showProduct()
+    }
     private fun mapColumns(source:File,name:String,table:XlsxPackage.Table){
         val layout=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(20,8,20,8)}
         val keys=table.headers.keys.sorted();val labels=arrayOf("غير موجود")+keys.map{ "${XlsxPackage.columnName(it)} — ${table.headers[it]}" }
@@ -144,24 +173,21 @@ class ExcelActivity : ComponentActivity() {
         }
         val n=field("اسم الصنف",XlsxPackage::isName);val c=field("الكود / الباركود",XlsxPackage::isCode)
         val alt=field("كود إضافي إن وجد عمود مستقل (اختياري)"){false}
-        val g=field("المجموعة"){XlsxPackage.normalize(it).let{v->v.contains("مجموعه")||v=="groupname"||v=="category"}}
+        val g=field("المجموعة",::isGroupHeader)
         val p=field("تصوير المنتج",XlsxPackage::isPhoto)
         val header=EditText(this@ExcelActivity).apply{hint="رقم صف العناوين";inputType=2;setText(table.headerRow.toString())};layout.addView(header)
         fun col(s:Spinner)=keys.getOrNull(s.selectedItemPosition-1)?:-1
-        val dialog=AlertDialog.Builder(this@ExcelActivity).setTitle("تعيين الأعمدة — لا تتغير بيانات المصدر").setView(layout).setPositiveButton("استيراد",null).setNegativeButton("إلغاء",null).create()
+        val dialog=AlertDialog.Builder(this@ExcelActivity).setTitle("تعيين الأعمدة — لا تتغير بيانات المصدر").setView(ScrollView(this@ExcelActivity).apply{addView(layout)}).setPositiveButton("استيراد",null).setNegativeButton("إلغاء",null).create()
         dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
             val h=header.text.toString().toIntOrNull()?:return@setOnClickListener
             if(h!=table.headerRow){dialog.dismiss();work("قراءة صف العناوين"){val next=withContext(Dispatchers.IO){XlsxPackage(source).use{it.table(table.sheet.index,h)}};mapColumns(source,name,next)};return@setOnClickListener}
             if(col(n)<0 && col(c)<0){message("عيّن اسم الصنف أو الباركود على الأقل");return@setOnClickListener}
-            fun complete(added:Boolean){dialog.dismiss();work("إنشاء جلسة وفهرسة المنتجات"){
-                val s=withContext(Dispatchers.IO){
-                    // Append beyond ALL populated cells and drawing columns, not just headers.
-                    val maxCell=table.products.flatMap{it.cells.keys}.maxOrNull()?:0
-                    val maxPicture=table.products.flatMap{it.pictures}.maxOfOrNull{it.column}?:0
-                    val photo=if(added)maxOf(keys.maxOrNull()?:0,maxCell,maxPicture)+1 else col(p)
-                    store.create(source,name,table,col(n),col(c),col(g),photo,added,col(alt))
-                };sid=s.id;row=s.current;prefs.edit().putString("lastSession",s.id).apply();showProduct()
-            }}
+            fun complete(added:Boolean){
+                val nameCol=col(n);val codeCol=col(c);val groupCol=col(g);val photoCol=col(p);val altCol=col(alt)
+                dialog.dismiss();work("جارٍ فهرسة المنتجات والصور وإنشاء الجلسة"){
+                    saveImportedSession(source,name,table,nameCol,codeCol,groupCol,photoCol,added,altCol)
+                }
+            }
             if(col(p)<0)AlertDialog.Builder(this@ExcelActivity).setMessage("لا يوجد عمود صور معيّن. هل توافق على إضافة عمود تصوير المنتج عند التصدير؟").setPositiveButton("أوافق"){_,_->complete(true)}.setNegativeButton("إلغاء",null).show() else complete(false)
         }};dialog.show()
     }

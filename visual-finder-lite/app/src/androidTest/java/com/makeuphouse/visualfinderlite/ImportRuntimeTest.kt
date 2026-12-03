@@ -16,7 +16,7 @@ class ImportRuntimeTest {
  @org.junit.After fun captureState(){
  val app=inst.targetContext;device.dumpWindowHierarchy(java.io.File(app.getExternalFilesDir(null),"runtime-state.xml"));device.takeScreenshot(java.io.File(app.getExternalFilesDir(null),"runtime-state.png"))
  }
- @Test fun importThroughRealSafAndSheetDialogCreatesWorkspace(){
+ @Test fun importThroughRealSafAutoSelectsSingleSheetAndRestoresSession(){
  val app=inst.targetContext
  val fixture=java.io.File(app.cacheDir,"runtime-input.xlsx");FixtureDocumentsProvider().make(fixture)
  val values=android.content.ContentValues().apply{put(android.provider.MediaStore.Downloads.DISPLAY_NAME,"منتجات_اختبار.xlsx");put(android.provider.MediaStore.Downloads.MIME_TYPE,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");put(android.provider.MediaStore.Downloads.RELATIVE_PATH,"Download");put(android.provider.MediaStore.Downloads.IS_PENDING,1)}
@@ -33,14 +33,19 @@ class ImportRuntimeTest {
  (label.parent?:label).click();device.waitForIdle()
  }
  click("منتجات_اختبار.xlsx");step("FILE_SELECTED")
- if(device.wait(Until.hasObject(By.text("اختر ورقة المنتجات")),5000)){click("تصدير بلاس");step("SHEET_SELECTED")}
+ assertFalse("A recognized one-sheet workbook must not prompt for sheet selection",device.wait(Until.hasObject(By.text("اختر ورقة المنتجات")),2500))
  if(device.wait(Until.hasObject(By.text("تعيين الأعمدة — لا تتغير بيانات المصدر")),120000)){click("استيراد");step("COLUMNS_MAPPED")}
  if(device.wait(Until.hasObject(By.text("أوافق")),5000))click("أوافق")
  val imported=device.wait(Until.hasObject(By.textContains("إجمالي 4328")),30000)
- step("SESSION_VISIBLE=$imported")
+ assertTrue("The session must contain all 4,328 products",imported);step("SESSION_VISIBLE=$imported")
  if(imported&&!device.hasObject(By.textContains("صف 2")))runCatching{UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().textContains("صف 2"))}
  val ok=device.wait(Until.hasObject(By.textContains("صف 2")),20000)
  if(!ok){device.dumpWindowHierarchy(java.io.File(app.getExternalFilesDir(null),"import-failure.xml"));device.takeScreenshot(java.io.File(app.getExternalFilesDir(null),"import-failure.png"))}
  assertTrue("Import never reached first product",ok);step("FIRST_PRODUCT_SHOWN")
+ device.pressBack()
+ assertTrue("Saved session was not listed",device.wait(Until.hasObject(By.textContains("منتجات_اختبار.xlsx — تصدير بلاس")),20000))
+ device.findObject(By.textContains("منتجات_اختبار.xlsx — تصدير بلاس")).click()
+ assertTrue("Saved session did not reopen",device.wait(Until.hasObject(By.textContains("إجمالي 4328")),20000))
+ step("SAVED_SESSION_REOPENED")
  }
 }
