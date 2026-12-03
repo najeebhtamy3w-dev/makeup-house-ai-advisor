@@ -27,8 +27,7 @@ Original Kotlin/AndroidX/coroutines/AGP dependencies retained. ZXing Core 3.5.3 
 addition (offline barcode decoder). No network barcode/AI SDK is introduced. CI resolves and compiles
 the declared artifacts; this is not a comprehensive third-party CVE audit.
 Original signing environment/properties interface remains unchanged; no secret values are logged.
-The original VFL engineering signing archive has not been located in the accessible workspace/files.
-Default debug signatures from internal build verification are not update-compatible release evidence.
+V2.4 explicitly authorizes an isolated .v2debug application with Android Debug signing. The original key is not required and is no longer being searched for. This package is not an update-compatible signature for the original application.
 
 ## Evidence boundaries
 

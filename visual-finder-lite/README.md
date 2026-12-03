@@ -61,4 +61,6 @@ See [architecture](V2_ARCHITECTURE.md), [Arabic guide](V2_USER_GUIDE_AR.md),
 
 `python tools/v2/verify_xlsx.py` runs production Java package code plus an independent openpyxl
 cell/image oracle (JDK required). The development workflow uses the original Gradle/AGP/Kotlin/SDK
-versions. APK delivery remains gated on complete tests and original-signature availability.
+versions. V2.4 field delivery uses the isolated fieldDebug variant (.v2debug) with Android Debug signing; the original signing key is not required for that side-by-side test package.
+
+V2.4 delivery: [Arabic report](V2_DELIVERY_REPORT_AR.md), [T01–T60](V2_ACCEPTANCE_MATRIX.md).
