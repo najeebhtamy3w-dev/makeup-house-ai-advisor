@@ -31,6 +31,7 @@ class ExcelActivity : ComponentActivity() {
     private lateinit var store:SessionStore
     private lateinit var body:LinearLayout
     private lateinit var scroll:ScrollView
+    private lateinit var quick:LinearLayout
     private val prefs by lazy { getSharedPreferences("excel_ui",MODE_PRIVATE) }
     private var sid:String?=null
     private var row=0
@@ -68,8 +69,10 @@ class ExcelActivity : ComponentActivity() {
     }
     override fun onCreate(state:Bundle?){
         super.onCreate(state);store=SessionStore(applicationContext)
-        scroll=ScrollView(this@ExcelActivity);body=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(24,16,24,24)};scroll.addView(body);setContentView(scroll)
-        ViewCompat.setOnApplyWindowInsetsListener(scroll){v,i->val b=i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime());v.updatePadding(top=b.top,bottom=b.bottom,left=b.left,right=b.right);i}
+        scroll=ScrollView(this@ExcelActivity);body=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(24,16,24,24)};scroll.addView(body)
+        quick=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.HORIZONTAL;layoutDirection=View.LAYOUT_DIRECTION_RTL}
+        val root=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.VERTICAL;addView(scroll,LinearLayout.LayoutParams(-1,0,1f));addView(quick,LinearLayout.LayoutParams(-1,-2))};setContentView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root){v,i->val b=i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime());v.updatePadding(top=b.top,bottom=b.bottom,left=b.left,right=b.right);i}
         sid=state?.getString("sid")?:intent.getStringExtra("session")
         row=state?.getInt("row")?:0;query=state?.getString("query").orEmpty();filter=state?.getString("filter")?:"ALL";group=state?.getString("group").orEmpty()
         onBackPressedDispatcher.addCallback(this@ExcelActivity,object:OnBackPressedCallback(true){override fun handleOnBackPressed(){if(busy){message("انتظر اكتمال العملية أو استخدم إلغاء") }else if(sid!=null){sid=null;showSessions()}else finish()}})
@@ -97,7 +100,7 @@ class ExcelActivity : ComponentActivity() {
         val ticket=++generation
         lifecycleScope.launch{try{
             val sessions=withContext(Dispatchers.IO){store.sessions()};if(ticket!=generation)return@launch
-            body.removeAllViews();text("MAKEUP HOUSE\nVISUAL FINDER LITE V2.0\nجلسات Excel")
+            quick.removeAllViews();body.removeAllViews();text("MAKEUP HOUSE\nVISUAL FINDER LITE V2.0\nجلسات Excel")
             button("العودة إلى الرئيسية"){finish()}
             button("استيراد Excel"){importFile.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))}
             if(sessions.isEmpty())text("لا توجد جلسات محفوظة")
@@ -167,7 +170,7 @@ class ExcelActivity : ComponentActivity() {
             }
             if(ticket!=generation || sid!=id)return@launch
             val (s,all,visible)=snapshot.first;val p=snapshot.second;val original=snapshot.third
-            body.removeAllViews();text("${s.name}\n${s.sheetName} • إجمالي ${all.size}")
+            quick.removeAllViews();body.removeAllViews();text("${s.name}\n${s.sheetName} • إجمالي ${all.size}")
             val done=all.count{it.approved!=null};text("معتمد $done • ${if(all.isEmpty())0 else done*100/all.size}% • مؤجل ${all.count{it.status=="DEFERRED"}}\nصور أصلية ${all.count{it.original!=null}} • بدون صور ${all.count{it.original==null}} • أضيفت ${all.count{it.approved!=null&&it.original==null}} • استبدلت ${all.count{it.approved!=null&&it.original!=null}} • غير معالج ${all.count{it.status=="UNPROCESSED"}}\nالحفظ التلقائي: محفوظ محليًا")
             val pendingExport=prefs.getString("exportPath",null)?.let(::File)?.takeIf{it.exists()&&it.parentFile?.name==id}
             if(pendingExport!=null)button("استكمال نسخ التصدير السابق"){saveFile.launch("منتجات_صور_محسنة_${System.currentTimeMillis()}.xlsx")}
@@ -178,6 +181,12 @@ class ExcelActivity : ComponentActivity() {
             button("انتقال إلى رقم صف"){val input=EditText(this@ExcelActivity).apply{inputType=2};AlertDialog.Builder(this@ExcelActivity).setTitle("رقم الصف الأصلي").setView(input).setPositiveButton("انتقال"){_,_->val r=input.text.toString().toIntOrNull();if(visible.any{it.row==r}){row=r!!;showProduct()}else message("الصف غير موجود ضمن التصفية الحالية")}.setNegativeButton("إلغاء",null).show()}
             if(p==null){text("لا توجد منتجات مطابقة للتصفية");button("تصدير Excel"){export()};return@launch}
             row=p.row
+            quick.removeAllViews()
+            fun quickButton(label:String,enabled:Boolean=true,action:()->Unit){quick.addView(Button(this@ExcelActivity).apply{text=label;textSize=12f;isEnabled=enabled;minimumHeight=(48*resources.displayMetrics.density).toInt();setOnClickListener{if(!busy)action()}},LinearLayout.LayoutParams(0,-2,1f))}
+            quickButton("السابق"){move(visible,-1)}
+            quickButton("حفظ ثم التالي",p.candidate!=null){approve(true)}
+            quickButton("التالي"){move(visible,1)}
+            quickButton("الرئيسية"){finish()}
             val duplicates=withContext(Dispatchers.IO){store.duplicateCount(p)}
             text("${p.name.ifBlank{"اسم غير متاح"}}\nالكود / الباركود: ${p.code}\nالمجموعة: ${p.group}\nصف ${p.row} • ${visible.indexOfFirst{it.row==p.row}+1}/${visible.size}\n${status(p)}${if(duplicates>1)"\nتنبيه: كود مكرر في $duplicates صفوف؛ الربط برقم الصف" else ""}")
             val pair=LinearLayout(this@ExcelActivity).apply{orientation=LinearLayout.HORIZONTAL};body.addView(pair)
@@ -196,6 +205,18 @@ class ExcelActivity : ComponentActivity() {
             button("Google Images — بحث نصي"){search(p,"https://www.google.com/search?tbm=isch&q="+Uri.encode(q.text.toString()),null)}
             button("Yandex Images — بحث نصي"){search(p,"https://yandex.com/images/search?text="+Uri.encode(q.text.toString()),null)}
             if(original!=null){button("Google Lens — الصورة الأصلية"){search(p,GoogleLens.WEB_URL,original)};button("Yandex — بحث عكسي بالصورة الأصلية"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,original)}}
+            val workingImage=selected?.let(::File)?:original
+            if(workingImage!=null){
+                if(selected!=null){
+                    button("Google Lens — بالصورة الجديدة"){search(p,GoogleLens.WEB_URL,workingImage)}
+                    button("Yandex — بالصورة الجديدة"){search(p,com.makeuphouse.visualfinderlite.yandex.YandexContract.HOME_URL,workingImage)}
+                }
+                if(GoogleLens.isGoogleAppInstalled(this@ExcelActivity))button("Google Lens — تطبيق Google"){work("تجهيز نسخة البحث لتطبيق Google"){
+                    if(!Network.isOnline(this@ExcelActivity)){message("لا يوجد اتصال بالإنترنت");return@work}
+                    val prepared=withContext(Dispatchers.IO){File(File(store.root,id),"lens_${java.util.UUID.randomUUID()}.jpg").also{out->com.makeuphouse.visualfinderlite.image.ImagePreparer.prepare(contentResolver,uri(workingImage),out).recycle()}}
+                    startActivity(GoogleLens.shareIntent(uri(prepared)));message("بعد البحث عد واختر الصورة المنزلة من المعرض لهذا الصنف")
+                }}
+            }
             button("اختيار صورة بديلة من المعرض / الصور المنزلة"){work("تجهيز اختيار صورة"){val token=withContext(Dispatchers.IO){store.newRequest(id,p.row)};prefs.edit().putString("pickerToken",token).commit();pick.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}}
             button("تصوير المنتج"){capture(false)}
             if(p.candidate!=null){button("اعتماد الصورة وحفظها"){approve(false)};button("حفظ والانتقال إلى التالي"){approve(true)}}
@@ -215,7 +236,14 @@ class ExcelActivity : ComponentActivity() {
         lifecycleScope.launch{val bitmap=withContext(Dispatchers.IO){decode(file,800)};if(view.parent!=null)view.setImageBitmap(bitmap)}
         view.setOnClickListener{val zoom=ImageView(this@ExcelActivity).apply{adjustViewBounds=true};lifecycleScope.launch{zoom.setImageBitmap(withContext(Dispatchers.IO){decode(file,2048)})};AlertDialog.Builder(this@ExcelActivity).setTitle(label).setView(zoom).setPositiveButton("إغلاق",null).show()}
     }
-    private fun decode(f:File,size:Int):android.graphics.Bitmap?{val b=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(f.path,b);val o=BitmapFactory.Options().apply{inSampleSize=1};while(maxOf(b.outWidth,b.outHeight)/o.inSampleSize>size)o.inSampleSize*=2;return BitmapFactory.decodeFile(f.path,o)}
+    private fun decode(f:File,size:Int):android.graphics.Bitmap? = runCatching {
+        android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(f)){decoder,info,_->
+            val factor=(size.toDouble()/maxOf(info.size.width,info.size.height)).coerceAtMost(1.0)
+            decoder.setTargetSize((info.size.width*factor).toInt().coerceAtLeast(1),(info.size.height*factor).toInt().coerceAtLeast(1))
+            decoder.allocator=android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    }.getOrNull()
+
     private fun move(list:List<SessionStore.Product>,delta:Int){val index=list.indexOfFirst{it.row==row};val next=list.getOrNull(index+delta);if(next!=null){row=next.row;showProduct()}else{message("نهاية القائمة الحالية");showProduct()}}
     private fun approve(next:Boolean){val id=sid?:return;val target=row;work("التحقق والحفظ الدائم"){
         val duplicates=withContext(Dispatchers.IO){store.imageDuplicates(store.get(id,target))}

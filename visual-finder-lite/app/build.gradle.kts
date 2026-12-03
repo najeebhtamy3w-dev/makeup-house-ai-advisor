@@ -59,6 +59,7 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { t ->
             // Live Yandex tests run only on demand: ./gradlew testDebugUnitTest -Pvfl.live=true -Pvfl.images=/path/to/jpgs
+            t.systemProperty("vfl.provider", project.findProperty("vfl.provider") ?: "false")
             t.systemProperty("vfl.live", project.findProperty("vfl.live") ?: "false")
             t.systemProperty("vfl.images", project.findProperty("vfl.images") ?: "")
             t.systemProperty("vfl.out", layout.buildDirectory.dir("vfl-evidence").get().asFile.absolutePath)

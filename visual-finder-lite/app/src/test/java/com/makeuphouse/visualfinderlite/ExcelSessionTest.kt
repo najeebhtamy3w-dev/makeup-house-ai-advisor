@@ -69,6 +69,38 @@ class ExcelSessionTest {
             assertEquals(s.id,store.target(t).first)
         }
     }
+
+    @Test fun excelActivityNavigatesAndReturnsToSameRowAfterRecreation(){
+        val store=SessionStore(app);val session=create(store)
+        val intent=android.content.Intent(app,ExcelActivity::class.java).putExtra("session",session.id)
+        androidx.test.core.app.ActivityScenario.launch<ExcelActivity>(intent).use{scenario->
+            fun buttons(v:android.view.View):List<android.widget.Button> = when(v){
+                is android.widget.Button->listOf(v)
+                is android.view.ViewGroup->(0 until v.childCount).flatMap{buttons(v.getChildAt(it))}
+                else->emptyList()
+            }
+            fun waitButton(label:String):android.widget.Button {
+                var found:android.widget.Button?=null
+                val end=System.currentTimeMillis()+15000
+                while(found==null && System.currentTimeMillis()<end){
+                    org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                    scenario.onActivity{a->found=buttons(a.window.decorView).firstOrNull{it.text.toString()==label}}
+                    if(found==null)Thread.sleep(40)
+                }
+                return found?:error("Button missing: $label")
+            }
+            waitButton("التالي").performClick()
+            val deadline=System.currentTimeMillis()+15000
+            while(store.session(session.id).current!=3 && System.currentTimeMillis()<deadline){org.robolectric.shadows.ShadowLooper.idleMainLooper();Thread.sleep(40)}
+            assertEquals(3,store.session(session.id).current)
+            scenario.recreate();waitButton("Google Images — بحث نصي")
+            assertEquals(3,store.session(session.id).current)
+            // Explicit home button exits only the workspace; durable session remains.
+            waitButton("الرئيسية").performClick()
+            assertEquals(3,store.session(session.id).current)
+        };store.close()
+    }
+
     @Test fun queryDoesNotIncludeCommercialValuesAndRecognizesInternalCode(){
         assertTrue(SearchQueries.isRetailBarcode("4006381333931"));assertFalse(SearchQueries.isRetailBarcode("4006381333932"));assertFalse(SearchQueries.isRetailBarcode("A-33"))
         assertEquals(listOf("منتج", "A-33", "منتج A-33"),SearchQueries.variants("منتج","A-33"))

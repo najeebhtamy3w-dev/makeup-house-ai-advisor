@@ -36,11 +36,20 @@ jobs:
       - name: Lint and internal verification package
         working-directory: visual-finder-lite
         run: ./gradlew lintDebug assembleDebug --stacktrace
+      - name: Real Yandex single upload (external availability)
+        continue-on-error: true
+        working-directory: visual-finder-lite
+        run: |
+          cp -R app/build/reports app/build/regression-reports
+          python -c "from PIL import Image; Image.new('RGB',(480,640),'blue').save('tools/v2/results/synthetic.jpg')"
+          ./gradlew testDebugUnitTest --tests '*ProviderSmokeTest' -Pvfl.provider=true -Pvfl.images="$PWD/tools/v2/results" --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: vfl-v2-verification
           path: |
             visual-finder-lite/app/build/reports/
+            visual-finder-lite/app/build/regression-reports/
+            visual-finder-lite/app/build/vfl-evidence/
             visual-finder-lite/tools/v2/results/
           if-no-files-found: warn

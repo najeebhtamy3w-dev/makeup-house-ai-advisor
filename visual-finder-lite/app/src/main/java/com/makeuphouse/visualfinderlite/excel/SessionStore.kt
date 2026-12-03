@@ -15,6 +15,11 @@ import java.util.UUID
 /** All methods are blocking and must be called on IO. Files become durable BEFORE DB references commit. */
 class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vfl_sessions.db", null, 2) {
     val root = File(context.filesDir, "excel_sessions").apply { mkdirs() }
+    override fun onConfigure(db:SQLiteDatabase){db.execSQL("PRAGMA synchronous=FULL")}
+    private fun syncDirectory(dir:File){
+        val fd=android.system.Os.open(dir.absolutePath,android.system.OsConstants.O_RDONLY or android.system.OsConstants.O_DIRECTORY,0)
+        try{android.system.Os.fsync(fd)}finally{android.system.Os.close(fd)}
+    }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sessions(id TEXT PRIMARY KEY,name TEXT NOT NULL,source TEXT NOT NULL,hash TEXT NOT NULL,sheet INTEGER NOT NULL,sheet_name TEXT NOT NULL,header INTEGER NOT NULL,photo INTEGER NOT NULL,added INTEGER NOT NULL,current_row INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL)")
         db.execSQL("CREATE TABLE products(session TEXT NOT NULL,row INTEGER NOT NULL,name TEXT NOT NULL,code TEXT NOT NULL,grp TEXT NOT NULL,original TEXT,image_state TEXT NOT NULL DEFAULT 'UNKNOWN',status TEXT NOT NULL DEFAULT 'UNPROCESSED',candidate TEXT,candidate_source TEXT,approved TEXT,approved_source TEXT,stamp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(session,row))")
@@ -49,7 +54,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
                 while(true){if(Thread.currentThread().isInterrupted)error("تم الإلغاء");val n=input.read(b);if(n<0)break;total+=n;require(total<=512L*1024*1024){"حجم الملف يتجاوز الحد الآمن 512MB"};out.write(b,0,n)}
                 out.fd.sync()
             } }
-            val source=File(dir,"source.xlsx");check(temp.renameTo(source));return source
+            val source=File(dir,"source.xlsx");check(temp.renameTo(source));syncDirectory(dir);return source
         } catch(e:Exception){dir.deleteRecursively();throw e}
     }
     fun create(source:File,name:String,table:XlsxPackage.Table,nameCol:Int,codeCol:Int,groupCol:Int,photoCol:Int,added:Boolean):Session {
@@ -98,6 +103,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             val info=inspect(temp)
             val dest=File(dir,"${info.hash}.${info.extension}")
             if(dest.exists())temp.delete()else check(temp.renameTo(dest))
+            syncDirectory(dir)
             writableDatabase.beginTransaction()
             try {
                 writableDatabase.execSQL("UPDATE products SET candidate=?,candidate_source=?,stamp=? WHERE session=? AND row=?",arrayOf(dest.absolutePath,source,System.currentTimeMillis(),target.first,target.second))
@@ -143,7 +149,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             }
             check(XlsxPackage.sha256(s.source)==s.hash){"فشل فحص سلامة المصدر"}
             FileOutputStream(stage,true).use { it.fd.sync() }
-            val out=File(dir,"export_${System.currentTimeMillis()}.xlsx");check(stage.renameTo(out));return out
+            val out=File(dir,"export_${System.currentTimeMillis()}.xlsx");check(stage.renameTo(out));syncDirectory(dir);return out
         }finally{stage.delete()}
     }
     fun deleteSession(id:String){
@@ -164,7 +170,7 @@ class SessionStore(private val context: Context) : SQLiteOpenHelper(context, "vf
             val head=ByteArray(32);val n=file.inputStream().use { it.read(head) }
             require(n>0 && ImageSniffer.detect(head.copyOf(n))!=null){"الملف ليس صورة"}
             val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true };BitmapFactory.decodeFile(file.path,bounds)
-            require(bounds.outWidth>0 && bounds.outHeight>0 && bounds.outWidth.toLong()*bounds.outHeight<=100_000_000L){"أبعاد الصورة تالفة أو تتجاوز 100 ميجابكسل"}
+            require(bounds.outWidth>0 && bounds.outHeight>0 && bounds.outWidth<=32768 && bounds.outHeight<=32768 && bounds.outWidth.toLong()*bounds.outHeight<=150_000_000L){"أبعاد الصورة تالفة أو تتجاوز الحد الآمن 150 ميجابكسل"}
             require(bounds.outMimeType in setOf("image/jpeg","image/png","image/webp")){"صيغة الصورة غير مدعومة للتضمين؛ اختر JPEG أو PNG أو WebP"}
             val opts=BitmapFactory.Options().apply{inSampleSize=1};while(maxOf(bounds.outWidth,bounds.outHeight)/opts.inSampleSize>512)opts.inSampleSize*=2
             val bitmap=BitmapFactory.decodeFile(file.path,opts)?:error("تعذر فك ترميز الصورة");bitmap.recycle()
