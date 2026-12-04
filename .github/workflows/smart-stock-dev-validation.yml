@@ -1,0 +1,57 @@
+name: SMART STOCK isolated DEV validation
+on:
+  push:
+    branches: [smart-stock/feature/dual-excel-product-photography]
+    paths: ['SMART_STOCK/app/**', 'SMART_STOCK/gradle/**', 'SMART_STOCK/gradlew', 'SMART_STOCK/*.gradle', 'SMART_STOCK/gradle.properties', 'SMART_STOCK/tools/image-tests/**', '.github/workflows/smart-stock-dev-validation.yml']
+permissions:
+  contents: read
+jobs:
+  android-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: SMART_STOCK
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install original SDK level
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Generate synthetic image fixtures
+        run: |
+          python -m pip install openpyxl pillow
+          python tools/image-tests/fixtures.py
+      - name: Package isolation and affected paired-export URI tests
+        run: bash gradlew :app:testDebugUnitTest --tests com.smartstock.ui.TestIsolationTest --tests 'com.smartstock.ui.UiFlowTest.dualImportIsAvailablePlusFirstAndOrdinaryExportUsesBothFiles' -Dsmartstock.out="$PWD/app/build/validation" --stacktrace
+      - name: Internal diagnostic build (not final delivery)
+        run: bash gradlew :app:assembleDebug --stacktrace
+      - name: Verify isolated identity permissions and development signature
+        run: |
+          mkdir -p app/build/validation
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk > app/build/validation/APK_SIGNATURE.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk > app/build/validation/APK_IDENTITY.txt
+          python - <<'PYVERIFY'
+          from pathlib import Path
+          text = Path('app/build/validation/APK_IDENTITY.txt').read_text()
+          assert "package: name='com.smartstock.dev.test'" in text
+          assert "versionName='1.4.0-dev'" in text
+          assert "android.permission.INTERNET" not in text
+          print('PASS: isolated applicationId, development version, no INTERNET permission, APK signature verified')
+          PYVERIFY
+      - name: Retain public APK verifier for final local signing
+        run: cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" app/build/validation/apksigner.jar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SMART-STOCK-DEV-validation
+          path: |
+            SMART_STOCK/app/build/validation/
+            SMART_STOCK/app/build/reports/tests/
+            SMART_STOCK/app/build/test-results/
+            SMART_STOCK/app/build/outputs/apk/debug/

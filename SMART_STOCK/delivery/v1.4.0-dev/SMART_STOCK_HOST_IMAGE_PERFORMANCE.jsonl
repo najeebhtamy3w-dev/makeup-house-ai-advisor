@@ -1,0 +1,5 @@
+{"products":100,"images":100,"image_scan_ms":404,"image_export_verify_ms":291,"source_bytes":35005,"output_bytes":36797,"extracted_unique_bytes":15993,"host_heap_used_bytes":38380240}
+{"products":1000,"images":1000,"image_scan_ms":758,"image_export_verify_ms":1036,"source_bytes":293297,"output_bytes":309489,"extracted_unique_bytes":17600,"host_heap_used_bytes":55507440}
+{"products":4328,"images":1000,"image_scan_ms":424,"image_export_verify_ms":1086,"source_bytes":421891,"output_bytes":438083,"extracted_unique_bytes":17600,"host_heap_used_bytes":59424152}
+{"products":10000,"images":100,"image_scan_ms":115,"image_export_verify_ms":395,"source_bytes":417583,"output_bytes":419375,"extracted_unique_bytes":15993,"host_heap_used_bytes":90867272}
+{"products":50000,"images":100,"image_scan_ms":435,"image_export_verify_ms":1633,"source_bytes":1967269,"output_bytes":1969061,"extracted_unique_bytes":15993,"host_heap_used_bytes":60166640}

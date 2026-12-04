@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+signing.properties
+.idea/
+*.iml
+
+# Reproducible image test workbooks / extracted media.
+tools/image-tests/generated/

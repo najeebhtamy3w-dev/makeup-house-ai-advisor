@@ -1,0 +1,129 @@
+{
+  "run_id": 46952427902,
+  "source_commit": "60bffe2a0a2954f110580f2ffc42a2916ddb6a09",
+  "totals": [
+    70,
+    0,
+    0,
+    0
+  ],
+  "suites": [
+    {
+      "suite": "com.smartstock.core.BomTest",
+      "counts": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.core.ColumnMatcherTest",
+      "counts": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.core.DateColumnTest",
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.core.NumTest",
+      "counts": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.core.ScanConfirmTest",
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.core.XlsxExportTest",
+      "counts": [
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.data.AddItemTest",
+      "counts": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.core.XlsxImportTest",
+      "counts": [
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.data.BomAndroidTest",
+      "counts": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.data.ImageWorkflowTest",
+      "counts": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.data.MergeTest",
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.data.WorkflowTest",
+      "counts": [
+        14,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "com.smartstock.ui.UiFlowTest",
+      "counts": [
+        10,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
