@@ -1,0 +1,21 @@
+{
+  "commit": "f380a398a815fc1c1e8bbb88ff07e06c0c08af27",
+  "run_id": 47034187597,
+  "android_tests": {
+    "executed": 30,
+    "passed": 30,
+    "ignored_opt_in_tests": 4
+  },
+  "provider_smoke": "PASS: one real Yandex upload",
+  "xlsx_cases": 11,
+  "host_6000": {
+    "pictures_original": 302,
+    "engine_milliseconds": 1922,
+    "peak_rss_kib": 443248,
+    "sqlite_import_ms": 398,
+    "lookup_ms": 55,
+    "sqlite_export_ms": 469
+  },
+  "physical_device_test": "NOT TESTED",
+  "source": "GitHub Actions artifacts, not estimated phone measurements"
+}

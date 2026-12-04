@@ -1,0 +1,18 @@
+{
+  "commit": "53de4720d2326b9106424e7472eadac36694a49b",
+  "application_id": "com.makeuphouse.visualfinderlite.v2debug",
+  "version_code": 4,
+  "version_name": "2.0.0-dev-FIELD-DEBUG",
+  "size_bytes": 7814293,
+  "sha256": "effdb9f993459e50d9bcae17876010c62d3068b55ba26be82bc497a01b33ed90",
+  "signing": "Android Debug",
+  "physical_device_test": "NOT TESTED",
+  "emulator_install": "PASS: Android 15 API 35 x86_64",
+  "emulator_launch": "PASS",
+  "field_tests": {
+    "passed": 31,
+    "ignored": 4,
+    "failures": 0
+  },
+  "ci_run": 47070903621
+}

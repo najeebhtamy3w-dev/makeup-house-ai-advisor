@@ -1,0 +1,162 @@
+[
+ {
+  "image": "body-lotion.jpg",
+  "cbir_id": "12730873/ZNE1Una0IlHKnl4d-vQRrQ361",
+  "captcha": false,
+  "http": 200,
+  "cycle": 1,
+  "results": 40
+ },
+ {
+  "image": "cream.jpg",
+  "cbir_id": "13061959/0hExcHEvKbzwCvkqu7jiNA366",
+  "captcha": false,
+  "http": 200,
+  "cycle": 2,
+  "results": 40
+ },
+ {
+  "image": "deodorant.jpg",
+  "cbir_id": "4541870/Bws_rrcfbX7F05HUJ3YWcA370",
+  "captcha": false,
+  "http": 200,
+  "cycle": 3,
+  "results": 40
+ },
+ {
+  "image": "hair-conditioner.jpg",
+  "cbir_id": "1350221/2ofl0_vd0FISN1FgHv8BBg375",
+  "captcha": false,
+  "http": 200,
+  "cycle": 4,
+  "results": 40
+ },
+ {
+  "image": "lipstick.jpg",
+  "cbir_id": "465822/MpDbylXJ1fw2rPOLT8_p2g380",
+  "captcha": false,
+  "http": 200,
+  "cycle": 5,
+  "results": 40
+ },
+ {
+  "image": "mascara.jpg",
+  "cbir_id": "8234513/We3p32L_SU4B6u9iMAuLFA383",
+  "captcha": false,
+  "http": 200,
+  "cycle": 6,
+  "results": 40
+ },
+ {
+  "image": "perfume.jpg",
+  "cbir_id": "5877437/rUAVkXNh93MiAIHX_63khA387",
+  "captcha": false,
+  "http": 200,
+  "cycle": 7,
+  "results": 40
+ },
+ {
+  "image": "serum.jpg",
+  "cbir_id": "4034673/HbBKDZ-yBXGNawcaNpQy3w392",
+  "captcha": false,
+  "http": 200,
+  "cycle": 8,
+  "results": 40
+ },
+ {
+  "image": "shampoo.jpg",
+  "cbir_id": "813584/Bg2uyO4Uwyl-CzYpj3KvSw396",
+  "captcha": false,
+  "http": 200,
+  "cycle": 9,
+  "results": 40
+ },
+ {
+  "image": "shower-gel.jpg",
+  "cbir_id": "2204293/8c8vgvdXpGKodAkNPff_QQ400",
+  "captcha": false,
+  "http": 200,
+  "cycle": 10,
+  "results": 40
+ },
+ {
+  "image": "sunscreen.jpg",
+  "cbir_id": "3957403/6wCoTgFbJhSTQSkB6OZgxA405",
+  "captcha": false,
+  "http": 200,
+  "cycle": 11,
+  "results": 40
+ },
+ {
+  "image": "toothpaste.jpg",
+  "cbir_id": "10260842/o-p0p7ANidi9acrwhkmi8A410",
+  "captcha": false,
+  "http": 200,
+  "cycle": 12,
+  "results": 40
+ },
+ {
+  "image": "body-lotion.jpg",
+  "cbir_id": "1865182/ZNE1Una0IlHKnl4d-vQRrQ415",
+  "captcha": false,
+  "http": 200,
+  "cycle": 13,
+  "results": 40
+ },
+ {
+  "image": "cream.jpg",
+  "cbir_id": "2386642/0hExcHEvKbzwCvkqu7jiNA419",
+  "captcha": false,
+  "http": 200,
+  "cycle": 14,
+  "results": 40
+ },
+ {
+  "image": "deodorant.jpg",
+  "cbir_id": "9416909/Bws_rrcfbX7F05HUJ3YWcA423",
+  "captcha": false,
+  "http": 200,
+  "cycle": 15,
+  "results": 40
+ },
+ {
+  "image": "hair-conditioner.jpg",
+  "cbir_id": "195643/2ofl0_vd0FISN1FgHv8BBg428",
+  "captcha": false,
+  "http": 200,
+  "cycle": 16,
+  "results": 40
+ },
+ {
+  "image": "lipstick.jpg",
+  "cbir_id": "1521747/MpDbylXJ1fw2rPOLT8_p2g432",
+  "captcha": false,
+  "http": 200,
+  "cycle": 17,
+  "results": 40
+ },
+ {
+  "image": "mascara.jpg",
+  "cbir_id": "2359678/We3p32L_SU4B6u9iMAuLFA436",
+  "captcha": false,
+  "http": 200,
+  "cycle": 18,
+  "results": 40
+ },
+ {
+  "image": "perfume.jpg",
+  "cbir_id": "7804085/rUAVkXNh93MiAIHX_63khA441",
+  "captcha": false,
+  "http": 200,
+  "cycle": 19,
+  "results": 40
+ },
+ {
+  "image": "serum.jpg",
+  "cbir_id": "2284063/HbBKDZ-yBXGNawcaNpQy3w445",
+  "captcha": false,
+  "http": 200,
+  "cycle": 20,
+  "results": 40
+ }
+]
